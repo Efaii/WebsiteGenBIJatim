@@ -1,0 +1,26 @@
+# Tuning MySQL untuk VPS kecil (2 vCPU / 2 GB) — diterapkan 12 Okt 2026.
+#
+# Dasar keputusan (diukur pada DB produksi, bukan anjuran umum):
+#   - seluruh database hanya 2,6 MB, sedangkan buffer pool bawaan 128 MB sudah 49x lipatnya;
+#   - rasio cache InnoDB 99,82 % (596.916 permintaan vs 1.059 baca disk) -> query sudah optimal;
+#   - koneksi puncak yang pernah terjadi: 8 dari batas bawaan 151;
+#   - swap host pernah terpakai 484 MB saat pekerjaan berat, jadi kepala ruang memori yang
+#     terbatas lebih berharga daripada tambahan kecepatan yang tidak dibutuhkan.
+#
+# Karena itu tuning ini mengejar STABILITAS, bukan kecepatan:
+#   - performance_schema dimatikan -> penghematan memori terbesar di host 2 GB;
+#   - max_connections 151 -> 30   -> membatasi memori terburuk saat lonjakan atau crawler.
+#
+# SENGAJA TIDAK DIUBAH:
+#   - innodb_buffer_pool_size tetap bawaan (128 MB). Anjuran umum "=1G" akan merebut memori
+#     dari Node/Next.js dan justru memicu OOM host: hasilnya lebih buruk daripada bawaan.
+#   - log_bin tetap ON agar point-in-time recovery tetap tersedia.
+#   - innodb_flush_log_at_trx_commit tetap 1 (durabilitas transaksi).
+#
+# Divalidasi sebelum diterapkan (tanpa menyentuh produksi):
+#   docker run --rm --entrypoint mysqld mysql:8.4 --validate-config \
+#     --lower-case-table-names=1 --max-connections=30 --performance-schema=OFF
+# -> validate_exit=0
+[mysqld]
+max_connections = 30
+performance_schema = OFF

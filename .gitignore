@@ -99,5 +99,6 @@ backups/
 # Production deployment environment and image-transfer artifacts.
 .env.production
 .env.production.*
+!.env.production.example
 *.tar
 *.tar.gz

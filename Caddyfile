@@ -1,13 +1,37 @@
-{$SITE_DOMAIN} {
+{
+	# Tunnel ingress (deployment default, ADR 0019): Cloudflare terminates TLS at the
+	# edge and the tunnel origin is plain HTTP on the private network
+	# (origin: http://caddy:80). See docs/production-deployment.md.
+	#
+	# Dua jebakan nyata yang pernah mematikan deployment (11 Okt 2026):
+	#  1. "auto_https" hanya menerima off | disable_redirects | disable_certs |
+	#     ignore_loaded_certs | prefer_wildcard. Nilai "on" TIDAK sah dan membuat
+	#     Caddy gagal start (restart-loop), jadi nilai cadangan di sini wajib sah.
+	#     docker-compose.yml wajib meneruskan CADDY_AUTO_HTTPS ke container; tanpa
+	#     itu Caddy memakai cadangan ini.
+	#  2. Blok situs wajib berawalan "http://". Tanpa itu Caddy memperlakukan
+	#     hostname sebagai HTTPS dan hanya mendengarkan di 443, sehingga origin
+	#     http://caddy:80 yang dipakai terowongan mati.
+	auto_https {$CADDY_AUTO_HTTPS:off}
+}
+
+http://{$SITE_DOMAIN} {
 	encode zstd gzip
 	request_body {
 		max_size 55MB
 	}
 
+	@proker_hashed path_regexp ^/uploads/proker/.*/[0-9a-f]{64}\.webp$
+	handle @proker_hashed {
+		reverse_proxy web:3000 {
+			header_down Cache-Control "public, max-age=31536000, immutable"
+		}
+	}
+
 	@proker path /uploads/proker/*
 	handle @proker {
 		reverse_proxy web:3000 {
-			header_down Cache-Control "public, max-age=31536000, immutable"
+			header_down Cache-Control "public, max-age=0, must-revalidate"
 		}
 	}
 

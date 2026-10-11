@@ -11,6 +11,11 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.production}
     volumes:
       - mysql_data:/var/lib/mysql
+      # Tuning host kecil: max_connections + performance_schema (lihat mysql-tune.cnf).
+      - ./mysql-tune.cnf:/etc/mysql/conf.d/zz-genbi-tune.cnf:ro
+    # Plafon memori: proses yang kabur dibunuh di cgroup-nya sendiri, bukan memicu OOM
+    # seluruh host yang akan ikut mematikan MySQL dan situs.
+    mem_limit: 768m
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
@@ -55,6 +60,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env.production}
       CORS_ORIGIN: https://${SITE_DOMAIN}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env.production}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       SESSION_COOKIE_SECRET: ${SESSION_COOKIE_SECRET:?Set SESSION_COOKIE_SECRET in .env.production}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.production}
       PUBLIC_STORAGE_ROOT: /data/public
@@ -74,6 +80,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+    # Plafon memori (host 1,9 GB): lihat catatan pada service db.
+    mem_limit: 448m
     stop_grace_period: 30s
     networks: [private]
 
@@ -84,14 +92,17 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: https://${SITE_DOMAIN}/api
-        SITE_URL: https://${SITE_DOMAIN}
+        SITE_URL: ${SITE_URL:?Set SITE_URL in .env.production}
         NEXT_PUBLIC_NEWS_PREVIEW: ${NEXT_PUBLIC_NEWS_PREVIEW:-0}
     restart: unless-stopped
+    # Next.js SSR adalah pemakai memori terbesar kedua setelah MySQL.
+    mem_limit: 512m
     environment:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
       API_URL: http://api:5000/api
+      SITE_URL: ${SITE_URL:?Set SITE_URL in .env.production}
     depends_on:
       api:
         condition: service_healthy
@@ -106,10 +117,24 @@ services:
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env.production}
+      # Wajib diteruskan: tanpa ini Caddy memakai nilai cadangan di Caddyfile dan
+      # sempat restart-loop saat nilainya "on" (tidak sah untuk auto_https).
+      CADDY_AUTO_HTTPS: ${CADDY_AUTO_HTTPS:-off}
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - target: 80
+        published: "${CADDY_HTTP_HOST_PORT:-80}"
+        host_ip: ${CADDY_HTTP_BIND_IP:-0.0.0.0}
+        protocol: tcp
+      - target: 443
+        published: "${CADDY_HTTPS_HOST_PORT:-443}"
+        host_ip: ${CADDY_HTTPS_BIND_IP:-0.0.0.0}
+        protocol: tcp
+      - target: 443
+        published: "${CADDY_HTTPS_UDP_HOST_PORT:-443}"
+        host_ip: ${CADDY_HTTPS_UDP_BIND_IP:-0.0.0.0}
+        protocol: udp
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -119,6 +144,23 @@ services:
         condition: service_healthy
       web:
         condition: service_healthy
+    networks: [private]
+
+  # Optional Cloudflare Tunnel ingress (operator decision). Enable explicitly:
+  #   docker compose --env-file .env.production --profile tunnel up -d
+  # The token is read from TUNNEL_TOKEN so it never appears in container argv.
+  # With this topology set CADDY_AUTO_HTTPS=off and point the tunnel origin at
+  # http://caddy:80; do not publish Caddy's 80/443 to the host.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.0
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env.production}
+    command: ["tunnel", "--no-autoupdate", "run"]
+    depends_on:
+      caddy:
+        condition: service_started
     networks: [private]
 
 volumes:
