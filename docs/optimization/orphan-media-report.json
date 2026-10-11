@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-10-11T14:08:23.288Z",
+  "database": "genbi_jatim_initial_production",
+  "uploadRoot": "apps\\api\\public\\uploads",
+  "filesOnDisk": 65,
+  "referenceCount": 37,
+  "orphanCount": 34,
+  "orphanBytes": 1854662,
+  "orphans": [
+    {
+      "relative": "news/14895066-cdd1-481c-ba94-2a3265906f12.webp",
+      "bytes": 96
+    },
+    {
+      "relative": "news/1771862010779-rapat-kerja-genbi-jawa-timur-cover.webp",
+      "bytes": 129256
+    },
+    {
+      "relative": "news/1771862053438-pelatihan-sertifikasi-bnsp-bidang-manajemen-risiko-genbi-jawa-timur-cover.webp",
+      "bytes": 45376
+    },
+    {
+      "relative": "news/1771862281654-pelatihan-fotografi-genbi-jawa-timur-cover.webp",
+      "bytes": 61250
+    },
+    {
+      "relative": "news/1771862417212-pelatihan-generatif-ai-genbi-jawa-timur-cover.webp",
+      "bytes": 61242
+    },
+    {
+      "relative": "news/1772453997085-remidial-pelatihan-sertifikasi-bnsp-bidang-manajemen-risiko-cover.webp",
+      "bytes": 45376
+    },
+    {
+      "relative": "news/35f6eaef-0ed7-4b2b-a6aa-5ff9af2b01e2.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/3681689d-be30-44f8-b6b7-f95b2232369d.webp",
+      "bytes": 88954
+    },
+    {
+      "relative": "news/3e46d609-fc33-47b1-94c5-f27e4230c940.webp",
+      "bytes": 259516
+    },
+    {
+      "relative": "news/47561eb8-261f-4a85-911a-9326e3f11c14.webp",
+      "bytes": 259516
+    },
+    {
+      "relative": "news/5ae9a431-4407-4455-b16c-0d963aa1031d.webp",
+      "bytes": 114012
+    },
+    {
+      "relative": "news/62cb4ec1-64bd-490d-b671-2587769221de.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/89045af6-07d8-4ef1-90d5-b8c82ac73e11.webp",
+      "bytes": 96
+    },
+    {
+      "relative": "news/891aa477-9de5-4b92-b5dc-00444f0ce9f0.webp",
+      "bytes": 88954
+    },
+    {
+      "relative": "news/8b688af1-c096-4c02-90d1-ac1ca07def26.webp",
+      "bytes": 240806
+    },
+    {
+      "relative": "news/8ec17d9d-ed95-4a5f-a188-e4791f230be4.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/a1993529-2625-4d2c-af43-e2a285d5fbe0.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/aa87214d-2a28-4e39-9ef8-948c07adb35f.webp",
+      "bytes": 96
+    },
+    {
+      "relative": "news/b8a10ac7-ad8e-4e66-8944-f2c6d2d79d8a.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/bb36fcc4-bfa1-45b2-81ea-2c393758ba26.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/c14f16cb-9062-4f3f-8eee-a5fa455ee8e9.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/c2013fc8-5ece-4db1-bc38-a3e0731fe19d.webp",
+      "bytes": 96
+    },
+    {
+      "relative": "news/ce8acf9c-edcc-4161-add1-15e2a37cd0fc.webp",
+      "bytes": 259516
+    },
+    {
+      "relative": "news/d66ea67e-a44e-431c-a036-1a362b330257.webp",
+      "bytes": 96
+    },
+    {
+      "relative": "news/e57bace9-addc-43b9-a8b0-c78c085994ef.webp",
+      "bytes": 96
+    },
+    {
+      "relative": "news/e6e47498-ef66-47c4-bed1-d091a9daf33a.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/ece2b8f7-8a70-4522-a43c-80ac4ac3295d.webp",
+      "bytes": 96
+    },
+    {
+      "relative": "news/f3458b44-1752-45b1-950c-7031faf3c9ad.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "news/fa339da7-fe92-4e94-a8e7-2ed2e117b0d0.webp",
+      "bytes": 94
+    },
+    {
+      "relative": "testimonials/1771857475655-482939465-compressed.webp",
+      "bytes": 33372
+    },
+    {
+      "relative": "testimonials/1771857507081-60828231-compressed.webp",
+      "bytes": 24350
+    },
+    {
+      "relative": "testimonials/1771857533762-95976165-compressed.webp",
+      "bytes": 37666
+    },
+    {
+      "relative": "testimonials/1771857620589-545469601-compressed.webp",
+      "bytes": 66222
+    },
+    {
+      "relative": "testimonials/1771857651089-311235013-compressed.webp",
+      "bytes": 37666
+    }
+  ],
+  "destructiveOperations": 0,
+  "note": "Reporting only. Media files are never deleted by this script or by the test-record purge."
+}

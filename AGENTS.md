@@ -16,7 +16,8 @@ Monorepo: npm workspaces + turbo. Root scripts: `npm run dev`, `build`, `lint`.
 
 1. **Laragon** MySQL running (port **3306**).
 2. Database: `genbi_jatim` (utf8mb4).
-3. Node ≥ 18.
+3. Node ≥ 20.9 (the Next.js 16 workspace requires it; `.nvmrc` and Docker use Node 22).
+4. Run API unit tests with `npm test --workspace=apps/api`; this uses a dummy, isolated test-only DB URL and does not connect to MySQL. Integration/restore commands remain separate and require a reviewed test database.
 
 Default Laragon URL (no password):
 

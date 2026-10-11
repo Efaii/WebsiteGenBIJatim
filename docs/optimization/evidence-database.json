@@ -1,0 +1,754 @@
+{
+  "collectedAt": "2026-10-11T07:25:13.003Z",
+  "scope": "Local configured DB, read-only audit; not remote deployed production; aggregate data only",
+  "database": "genbi_jatim_initial_production",
+  "server": [
+    {
+      "version": "8.4.3",
+      "lowerCaseTableNames": 1,
+      "maxConnections": 151
+    }
+  ],
+  "poolLimitConfigured": "not explicitly set",
+  "variables": [
+    {
+      "Variable_name": "innodb_buffer_pool_instances",
+      "Value": "1"
+    },
+    {
+      "Variable_name": "innodb_buffer_pool_size",
+      "Value": "134217728"
+    },
+    {
+      "Variable_name": "innodb_flush_log_at_trx_commit",
+      "Value": "1"
+    },
+    {
+      "Variable_name": "long_query_time",
+      "Value": "10.000000"
+    },
+    {
+      "Variable_name": "max_heap_table_size",
+      "Value": "16777216"
+    },
+    {
+      "Variable_name": "performance_schema",
+      "Value": "ON"
+    },
+    {
+      "Variable_name": "slow_query_log",
+      "Value": "OFF"
+    },
+    {
+      "Variable_name": "tmp_table_size",
+      "Value": "16777216"
+    }
+  ],
+  "connectionStatusBefore": [
+    {
+      "Variable_name": "Max_used_connections",
+      "Value": "12"
+    },
+    {
+      "Variable_name": "Threads_connected",
+      "Value": "12"
+    },
+    {
+      "Variable_name": "Threads_running",
+      "Value": "2"
+    }
+  ],
+  "counts": {
+    "programs": 155,
+    "publicPrograms": 139,
+    "photos": 431,
+    "memberships": 633,
+    "activePublishedMemberships": 623,
+    "news": 29,
+    "publishedNews": 11,
+    "testPrograms": 2,
+    "testMemberships": 10,
+    "testNews": 8,
+    "markedPublishedNews": 7
+  },
+  "statusDistribution": [
+    {
+      "status": "Completed",
+      "executionStatus": "COMPLETED",
+      "publicationStatus": "PUBLISHED",
+      "total": 139
+    },
+    {
+      "status": "Cancelled",
+      "executionStatus": "CANCELLED",
+      "publicationStatus": "ARCHIVED",
+      "total": 12
+    },
+    {
+      "status": "PLANNED",
+      "executionStatus": "PLANNED",
+      "publicationStatus": "DRAFT",
+      "total": 1
+    },
+    {
+      "status": "On Progress",
+      "executionStatus": "ONGOING",
+      "publicationStatus": "ARCHIVED",
+      "total": 2
+    },
+    {
+      "status": "PLANNED",
+      "executionStatus": "PLANNED",
+      "publicationStatus": "SUBMITTED",
+      "total": 1
+    }
+  ],
+  "membershipDistribution": [
+    {
+      "slug": "its",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 87
+    },
+    {
+      "slug": "pens",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 48
+    },
+    {
+      "slug": "uin-madura",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 50
+    },
+    {
+      "slug": "uinsa",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 83
+    },
+    {
+      "slug": "unair",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 114
+    },
+    {
+      "slug": "unesa",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 66
+    },
+    {
+      "slug": "unugiri",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 50
+    },
+    {
+      "slug": "upnvjt",
+      "publicationStatus": "SUBMITTED",
+      "membershipStatus": "ACTIVE",
+      "total": 5
+    },
+    {
+      "slug": "upnvjt",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 50
+    },
+    {
+      "slug": "upnvjt",
+      "publicationStatus": "DRAFT",
+      "membershipStatus": "ACTIVE",
+      "total": 5
+    },
+    {
+      "slug": "utm",
+      "publicationStatus": "PUBLISHED",
+      "membershipStatus": "ACTIVE",
+      "total": 75
+    }
+  ],
+  "invariants": {
+    "publishedCancelled": 0,
+    "statusDisagreement": 0,
+    "programsMissingPeriod": 0,
+    "programDivisionScopeMismatch": 0,
+    "membershipDivisionScopeMismatch": 0,
+    "membershipPeriodScopeMismatch": 0
+  },
+  "indexes": {
+    "program_kerja": [
+      {
+        "Table": "program_kerja",
+        "Non_unique": 0,
+        "Key_name": "PRIMARY",
+        "Seq_in_index": 1,
+        "Column_name": "id",
+        "Collation": "A",
+        "Cardinality": 142,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja",
+        "Non_unique": 1,
+        "Key_name": "program_kerja_commissariatId_idx",
+        "Seq_in_index": 1,
+        "Column_name": "commissariatId",
+        "Collation": "A",
+        "Cardinality": 9,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja",
+        "Non_unique": 1,
+        "Key_name": "program_kerja_tanggalProker_idx",
+        "Seq_in_index": 1,
+        "Column_name": "tanggalProker",
+        "Collation": "A",
+        "Cardinality": 79,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "YES",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja",
+        "Non_unique": 1,
+        "Key_name": "program_kerja_periodId_idx",
+        "Seq_in_index": 1,
+        "Column_name": "periodId",
+        "Collation": "A",
+        "Cardinality": 9,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "YES",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja",
+        "Non_unique": 1,
+        "Key_name": "program_kerja_divisionId_idx",
+        "Seq_in_index": 1,
+        "Column_name": "divisionId",
+        "Collation": "A",
+        "Cardinality": 3,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "YES",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja",
+        "Non_unique": 1,
+        "Key_name": "program_kerja_authorAccountId_fkey",
+        "Seq_in_index": 1,
+        "Column_name": "authorAccountId",
+        "Collation": "A",
+        "Cardinality": 4,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "YES",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      }
+    ],
+    "news": [
+      {
+        "Table": "news",
+        "Non_unique": 0,
+        "Key_name": "PRIMARY",
+        "Seq_in_index": 1,
+        "Column_name": "id",
+        "Collation": "A",
+        "Cardinality": 27,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "news",
+        "Non_unique": 0,
+        "Key_name": "news_slug_key",
+        "Seq_in_index": 1,
+        "Column_name": "slug",
+        "Collation": "A",
+        "Cardinality": 27,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "news",
+        "Non_unique": 1,
+        "Key_name": "news_authorAccountId_fkey",
+        "Seq_in_index": 1,
+        "Column_name": "authorAccountId",
+        "Collation": "A",
+        "Cardinality": 5,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "YES",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "news",
+        "Non_unique": 1,
+        "Key_name": "news_commissariatId_idx",
+        "Seq_in_index": 1,
+        "Column_name": "commissariatId",
+        "Collation": "A",
+        "Cardinality": 3,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "YES",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      }
+    ],
+    "Membership": [
+      {
+        "Table": "membership",
+        "Non_unique": 0,
+        "Key_name": "PRIMARY",
+        "Seq_in_index": 1,
+        "Column_name": "id",
+        "Collation": "A",
+        "Cardinality": 623,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "membership",
+        "Non_unique": 1,
+        "Key_name": "Membership_commissariatId_periodId_idx",
+        "Seq_in_index": 1,
+        "Column_name": "commissariatId",
+        "Collation": "A",
+        "Cardinality": 9,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "membership",
+        "Non_unique": 1,
+        "Key_name": "Membership_commissariatId_periodId_idx",
+        "Seq_in_index": 2,
+        "Column_name": "periodId",
+        "Collation": "A",
+        "Cardinality": 9,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "membership",
+        "Non_unique": 1,
+        "Key_name": "Membership_divisionId_idx",
+        "Seq_in_index": 1,
+        "Column_name": "divisionId",
+        "Collation": "A",
+        "Cardinality": 61,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "YES",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "membership",
+        "Non_unique": 1,
+        "Key_name": "Membership_publicationStatus_membershipStatus_idx",
+        "Seq_in_index": 1,
+        "Column_name": "publicationStatus",
+        "Collation": "A",
+        "Cardinality": 1,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "membership",
+        "Non_unique": 1,
+        "Key_name": "Membership_publicationStatus_membershipStatus_idx",
+        "Seq_in_index": 2,
+        "Column_name": "membershipStatus",
+        "Collation": "A",
+        "Cardinality": 1,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "membership",
+        "Non_unique": 1,
+        "Key_name": "Membership_periodId_fkey",
+        "Seq_in_index": 1,
+        "Column_name": "periodId",
+        "Collation": "A",
+        "Cardinality": 9,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      }
+    ],
+    "program_kerja_photo": [
+      {
+        "Table": "program_kerja_photo",
+        "Non_unique": 0,
+        "Key_name": "PRIMARY",
+        "Seq_in_index": 1,
+        "Column_name": "id",
+        "Collation": "A",
+        "Cardinality": 431,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja_photo",
+        "Non_unique": 0,
+        "Key_name": "program_kerja_photo_programKerjaId_fileHash_key",
+        "Seq_in_index": 1,
+        "Column_name": "programKerjaId",
+        "Collation": "A",
+        "Cardinality": 102,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja_photo",
+        "Non_unique": 0,
+        "Key_name": "program_kerja_photo_programKerjaId_fileHash_key",
+        "Seq_in_index": 2,
+        "Column_name": "fileHash",
+        "Collation": "A",
+        "Cardinality": 431,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja_photo",
+        "Non_unique": 1,
+        "Key_name": "program_kerja_photo_programKerjaId_createdAt_idx",
+        "Seq_in_index": 1,
+        "Column_name": "programKerjaId",
+        "Collation": "A",
+        "Cardinality": 102,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      },
+      {
+        "Table": "program_kerja_photo",
+        "Non_unique": 1,
+        "Key_name": "program_kerja_photo_programKerjaId_createdAt_idx",
+        "Seq_in_index": 2,
+        "Column_name": "createdAt",
+        "Collation": "A",
+        "Cardinality": 431,
+        "Sub_part": null,
+        "Packed": null,
+        "Null": "",
+        "Index_type": "BTREE",
+        "Comment": "",
+        "Index_comment": "",
+        "Visible": "YES",
+        "Expression": null
+      }
+    ]
+  },
+  "actualProgramList": {
+    "rows": 139,
+    "databaseQueries": 3,
+    "queries": [
+      {
+        "sql": "SELECT `genbi_jatim_initial_production`.`program_kerja`.`id`, `genbi_jatim_initial_production`.`program_kerja`.`programKe`, `genbi_jatim_initial_production`.`program_kerja`.`namaProker`, `genbi_jatim_initial_production`.`program_kerja`.`divisi`, `genbi_jatim_initial_production`.`program_kerja`.`tanggalProker`, `genbi_jatim_initial_production`.`program_kerja`.`dateLabel`, `genbi_jatim_initial_production`.`program_kerja`.`formatPelaksanaan`, `genbi_jatim_initial_production`.`program_kerja`.`status`, `genbi_jatim_initial_production`.`program_kerja`.`deskripsiProker`, `genbi_jatim_initial_production`.`program_kerja`.`kpiTukTarget`, `genbi_jatim_initial_production`.`program_kerja`.`dampak`, `genbi_jatim_initial_production`.`program_kerja`.`evaluasi`, `genbi_jatim_initial_production`.`program_kerja`.`foto1`, `genbi_jatim_initial_production`.`program_kerja`.`foto2`, `genbi_jatim_initial_production`.`program_kerja`.`foto3`, `genbi_jatim_initial_production`.`program_kerja`.`foto4`, `genbi_jatim_initial_production`.`program_kerja`.`foto5`, `genbi_jatim_initial_production`.`program_kerja`.`foto6`, `genbi_jatim_initial_production`.`program_kerja`.`createdAt`, `genbi_jatim_initial_production`.`program_kerja`.`updatedAt`, `genbi_jatim_initial_production`.`program_kerja`.`periodId`, `genbi_jatim_initial_production`.`program_kerja`.`divisionId`, `genbi_jatim_initial_production`.`program_kerja`.`publicationStatus`, `genbi_jatim_initial_production`.`program_kerja`.`rejectionReason`, `genbi_jatim_initial_production`.`program_kerja`.`authorAccountId`, `genbi_jatim_initial_production`.`program_kerja`.`objectives`, `genbi_jatim_initial_production`.`program_kerja`.`startDate`, `genbi_jatim_initial_production`.`program_kerja`.`endDate`, `genbi_jatim_initial_production`.`program_kerja`.`executionStatus`, `genbi_jatim_initial_production`.`program_kerja`.`commissariatId` FROM `genbi_jatim_initial_production`.`program_kerja` WHERE (`genbi_jatim_initial_production`.`program_kerja`.`publicationStatus` = ? AND `genbi_jatim_initial_production`.`program_kerja`.`executionStatus` <> ? AND `genbi_jatim_initial_production`.`program_kerja`.`status` NOT LIKE ?) ORDER BY `genbi_jatim_initial_production`.`program_kerja`.`tanggalProker` DESC, `genbi_jatim_initial_production`.`program_kerja`.`programKe` ASC",
+        "prismaDurationMs": 1
+      },
+      {
+        "sql": "SELECT `genbi_jatim_initial_production`.`Commissariat`.`id`, `genbi_jatim_initial_production`.`Commissariat`.`name`, `genbi_jatim_initial_production`.`Commissariat`.`slug` FROM `genbi_jatim_initial_production`.`Commissariat` WHERE `genbi_jatim_initial_production`.`Commissariat`.`id` IN (?,?,?,?,?,?,?,?,?)",
+        "prismaDurationMs": 0
+      },
+      {
+        "sql": "SELECT `genbi_jatim_initial_production`.`program_kerja_photo`.`id`, `genbi_jatim_initial_production`.`program_kerja_photo`.`programKerjaId`, `genbi_jatim_initial_production`.`program_kerja_photo`.`filePath`, `genbi_jatim_initial_production`.`program_kerja_photo`.`fileHash`, `genbi_jatim_initial_production`.`program_kerja_photo`.`createdAt` FROM `genbi_jatim_initial_production`.`program_kerja_photo` WHERE `genbi_jatim_initial_production`.`program_kerja_photo`.`programKerjaId` IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ORDER BY `genbi_jatim_initial_production`.`program_kerja_photo`.`createdAt` ASC",
+        "prismaDurationMs": 4
+      }
+    ]
+  },
+  "queryPlans": [
+    {
+      "sql": "SELECT `genbi_jatim_initial_production`.`program_kerja`.`id`, `genbi_jatim_initial_production`.`program_kerja`.`programKe`, `genbi_jatim_initial_production`.`program_kerja`.`namaProker`, `genbi_jatim_initial_production`.`program_kerja`.`divisi`, `genbi_jatim_initial_production`.`program_kerja`.`tanggalProker`, `genbi_jatim_initial_production`.`program_kerja`.`dateLabel`, `genbi_jatim_initial_production`.`program_kerja`.`formatPelaksanaan`, `genbi_jatim_initial_production`.`program_kerja`.`status`, `genbi_jatim_initial_production`.`program_kerja`.`deskripsiProker`, `genbi_jatim_initial_production`.`program_kerja`.`kpiTukTarget`, `genbi_jatim_initial_production`.`program_kerja`.`dampak`, `genbi_jatim_initial_production`.`program_kerja`.`evaluasi`, `genbi_jatim_initial_production`.`program_kerja`.`foto1`, `genbi_jatim_initial_production`.`program_kerja`.`foto2`, `genbi_jatim_initial_production`.`program_kerja`.`foto3`, `genbi_jatim_initial_production`.`program_kerja`.`foto4`, `genbi_jatim_initial_production`.`program_kerja`.`foto5`, `genbi_jatim_initial_production`.`program_kerja`.`foto6`, `genbi_jatim_initial_production`.`program_kerja`.`createdAt`, `genbi_jatim_initial_production`.`program_kerja`.`updatedAt`, `genbi_jatim_initial_production`.`program_kerja`.`periodId`, `genbi_jatim_initial_production`.`program_kerja`.`divisionId`, `genbi_jatim_initial_production`.`program_kerja`.`publicationStatus`, `genbi_jatim_initial_production`.`program_kerja`.`rejectionReason`, `genbi_jatim_initial_production`.`program_kerja`.`authorAccountId`, `genbi_jatim_initial_production`.`program_kerja`.`objectives`, `genbi_jatim_initial_production`.`program_kerja`.`startDate`, `genbi_jatim_initial_production`.`program_kerja`.`endDate`, `genbi_jatim_initial_production`.`program_kerja`.`executionStatus`, `genbi_jatim_initial_production`.`program_kerja`.`commissariatId` FROM `genbi_jatim_initial_production`.`program_kerja` WHERE (`genbi_jatim_initial_production`.`program_kerja`.`publicationStatus` = ? AND `genbi_jatim_initial_production`.`program_kerja`.`executionStatus` <> ? AND `genbi_jatim_initial_production`.`program_kerja`.`status` NOT LIKE ?) ORDER BY `genbi_jatim_initial_production`.`program_kerja`.`tanggalProker` DESC, `genbi_jatim_initial_production`.`program_kerja`.`programKe` ASC",
+      "explain": [
+        {
+          "f0": 1,
+          "f1": "SIMPLE",
+          "f2": "program_kerja",
+          "f3": null,
+          "f4": "ALL",
+          "f5": null,
+          "f6": null,
+          "f7": null,
+          "f8": null,
+          "f9": 142,
+          "f10": 11.111249923706055,
+          "f11": "Using where; Using filesort"
+        }
+      ],
+      "analyze": [
+        {
+          "f0": "-> Sort: program_kerja.tanggalProker DESC, program_kerja.programKe  (cost=6.83 rows=142) (actual time=0.674..0.91 rows=139 loops=1)\n    -> Filter: ((program_kerja.publicationStatus = 'PUBLISHED') and (program_kerja.executionStatus <> 'CANCELLED') and (not((program_kerja.`status` like '%cancel%'))))  (cost=6.83 rows=142) (actual time=0.068..0.49 rows=139 loops=1)\n        -> Table scan on program_kerja  (cost=6.83 rows=142) (actual time=0.0606..0.412 rows=155 loops=1)\n"
+        }
+      ]
+    },
+    {
+      "sql": "SELECT `genbi_jatim_initial_production`.`Commissariat`.`id`, `genbi_jatim_initial_production`.`Commissariat`.`name`, `genbi_jatim_initial_production`.`Commissariat`.`slug` FROM `genbi_jatim_initial_production`.`Commissariat` WHERE `genbi_jatim_initial_production`.`Commissariat`.`id` IN (?,?,?,?,?,?,?,?,?)",
+      "explain": [
+        {
+          "f0": 1,
+          "f1": "SIMPLE",
+          "f2": "Commissariat",
+          "f3": null,
+          "f4": "range",
+          "f5": "PRIMARY",
+          "f6": "PRIMARY",
+          "f7": "766",
+          "f8": null,
+          "f9": 9,
+          "f10": 100,
+          "f11": "Using where"
+        }
+      ],
+      "analyze": [
+        {
+          "f0": "-> Filter: (commissariat.id in ('0293bfc9-d3a3-4489-9dcf-94b512b0ee78','9215f15d-7ad6-405b-8da5-654863b50345','00311780-6152-4906-8109-02d9ec81344d','b4d771dc-3fa8-45ec-bf11-2110eb31d474','978fcad9-24bb-4d1a-af17-10a27e8987a3','518b5f30-1925-4b3f-a116-794c3004540a','0b868353-483b-4f5c-a7ee-67a24ba0e8f0','bb6abbc8-dd18-4fd1-afce-68b456354db3','45b62fe6-ec84-4330-9a4a-93a7ba8f2b5e'))  (cost=4.06 rows=9) (actual time=0.0458..0.0681 rows=9 loops=1)\n    -> Index range scan on Commissariat using PRIMARY over (id = '00311780-6152-4906-8109-02d9ec81344d') OR (id = '0293bfc9-d3a3-4489-9dcf-94b512b0ee78') OR (7 more)  (cost=4.06 rows=9) (actual time=0.0429..0.061 rows=9 loops=1)\n"
+        }
+      ]
+    },
+    {
+      "sql": "SELECT `genbi_jatim_initial_production`.`program_kerja_photo`.`id`, `genbi_jatim_initial_production`.`program_kerja_photo`.`programKerjaId`, `genbi_jatim_initial_production`.`program_kerja_photo`.`filePath`, `genbi_jatim_initial_production`.`program_kerja_photo`.`fileHash`, `genbi_jatim_initial_production`.`program_kerja_photo`.`createdAt` FROM `genbi_jatim_initial_production`.`program_kerja_photo` WHERE `genbi_jatim_initial_production`.`program_kerja_photo`.`programKerjaId` IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ORDER BY `genbi_jatim_initial_production`.`program_kerja_photo`.`createdAt` ASC",
+      "explain": [
+        {
+          "f0": 1,
+          "f1": "SIMPLE",
+          "f2": "program_kerja_photo",
+          "f3": null,
+          "f4": "ALL",
+          "f5": "program_kerja_photo_programKerjaId_fileHash_key,program_kerja_photo_programKerjaId_createdAt_idx",
+          "f6": null,
+          "f7": null,
+          "f8": null,
+          "f9": 431,
+          "f10": 100,
+          "f11": "Using where; Using filesort"
+        }
+      ],
+      "analyze": [
+        {
+          "f0": "-> Sort: program_kerja_photo.createdAt  (cost=45.6 rows=431) (actual time=1.03..1.09 rows=431 loops=1)\n    -> Filter: (program_kerja_photo.programKerjaId in ('db21dd39-4dad-4800-a297-4ad5aead4714','cc9869e9-d213-4456-9902-ef9c6c78f3b4','9cf7c1ce-8d8f-4998-84dd-042f00a6adcb','a1c514ba-0f15-4e35-aa53-0efcc73f5917','8d7fe7d7-bece-4c79-aa48-9b21c825779b','055914ad-5424-4e9b-a67b-460eb84e824a','26e2a8a8-c0e8-4572-8f94-2a72ebaaa997','c19f463a-8f96-412d-a511-239096070385','40d9fb8c-5c45-4765-93c9-8950ab70e235','fa5c0a82-b75f-465f-96b7-a8260debfb41','dfbab638-96f7-434d-b026-62ecb4bd954c','e654bfa0-c0ba-4ff4-b49d-6fbb3de97f2c','1cd138ef-b103-4811-bf27-8966ac099f63','c0a5425f-0d5b-4964-841f-06964bfc4326','65bcfdf0-5483-4250-814f-7b9df7bba9d4','64ae0a0d-87fe-4d02-9d2f-99c86d876bf6','7e92baec-7f1b-48c1-894f-7e9da0f6c0a6','dceaf633-f4e3-4fa9-b891-47e7cfbefc9f','d7905675-084f-4d22-8c43-6eca5548a4b5','863526b2-9f28-4659-bb94-0faa2fefb426','e3d292a0-12c5-4202-95c5-20f22023411a','5f1b01b7-d39c-4e93-a6f7-b422177e7681','c2b4e86e-d198-4db0-a62c-b6cda7c58c27','d4482d25-a43c-4d66-a430-11687fd8c310','02a74b94-4664-4d7c-9c19-e681c91eee44','fe39fb91-00fd-4b7a-95ed-5e386825d57d','f1fc3c97-9862-4eef-9026-d855e86d41ca','73277e39-cb97-4f08-9290-62656c0fa743','747caf32-4116-4a59-a934-419b64def412','7597a0a2-1124-4cd8-8243-2e990d8f7927','97e6d109-8394-4461-bd07-b28618876c60','1c1f5311-a7fb-4448-b3ca-56e1e70036a7','f2c1f745-c937-4ab7-b0f5-32c0b8971637','3d52e450-4dd8-4d2a-871a-1b7c6b79a962','e1b57b6c-d7f0-4539-b4c6-937e6c280cb9','e0f1530a-ab09-4500-ad58-c0d9fbad6e3e','c7f05b9a-79f6-4bd9-a1b4-4634ef54f355','a916bdd6-6658-4841-9861-4019cf657f92','5da6c251-ca80-463c-accd-f768aaa7ba25','616cc811-0031-46f4-846f-0989d83dc94b','6a61e2dd-e8cf-406f-89f0-ea49abcf84c6','105fd2dc-2d82-4e5e-901e-a02a69800da4','461df9cd-e0bf-442d-833e-a1dab6f896ea','186395b5-d485-43a4-97fc-eea4181a4580','b1219f57-65ec-4e4c-b322-20e38cec9ae5','2791b052-4209-42fa-9ce8-1b4fd5b68446','e2822dc4-0811-40d6-a4dd-89f6c06550e6','b2d51d81-9f1f-48b9-be20-38793bff0578','c1460492-b7d6-42dc-aa84-fd7a0b4f30ea','b574ada0-68a7-4341-b51a-1377c8c54dcf','1efb64d9-8031-4143-a3ad-f70ea02b0ede','79f57dd8-357d-4170-9a66-e47eb84249d7','870a07e9-c549-49a5-94c7-2b3f3950e895','641dd640-2b5e-413c-9b0f-145d5221a20b','e38f1ead-bc01-4de1-8f8d-7c3c77f9ec47','b7a6caf2-e02b-4910-84df-3dd23261fb6b','ae889d1c-b5e2-4a12-ab54-f225bf98d442','130261bf-2d80-4661-8b5e-c23d0f927eba','e37d8dc3-d98b-45a1-9a32-5d4815f336d2','06df2e7d-9515-4918-9250-4783a7b255d4','f3799c32-f5a2-4889-8ac6-8b63bd28d47f','f53e50d5-2167-47c6-a6d0-6c4cefed08c2','beff313d-1e5d-4872-afd5-094318879de8','6d196912-ff12-4005-b1ef-35d9e20e7fec','b70e4101-91ad-48da-9eed-b06829bddd27','839e9e6f-7300-4086-9ee6-7ee7a026c715','b9893dbb-6c25-41e2-8076-d28b88771c42','de379c96-408a-4bae-ba78-4a7d5d9cccaa','3ddbf90f-85db-473c-8993-a5d69b994ed4','d34e9413-173a-46da-9bc2-e00dcaecc97a','faaafd7e-32f8-461b-a5b4-df0079839e93','562b4fea-6ffb-4d31-ba8e-b7f491304f6a','41fb9e07-3188-4f68-8dd2-d3d6d4a34594','cb88be55-891b-416d-b548-eff197786bc2','2f691ae5-06e1-4bfa-a459-54baf31aafec','0238747b-4d16-4098-94d2-be96c2c2eb0a','c168b9cb-98e4-4a58-b9bd-2f28c2d78869','27f53bf9-7aaa-4490-9b03-ac5800abf390','8ce6d0bc-d97c-4343-8317-42bf305a383b','b609cbf5-904d-4847-b181-b2ce14ea54a4','04f6fbcc-ac5b-4efb-9149-d2a1c0b97c16','f25baa22-83e7-4561-b69a-7894e0d34607','2cfd162a-29be-4692-b206-ae7af9a4b2bb','b434a694-e28f-4629-afc8-6f8ae266da04','4dd0979a-2cb5-4ad6-9933-40689c6fc50c','eeaac7f7-c9b1-411c-8111-dbb36b7e1207','562ec5ca-5d46-433c-9496-4caea915ae54','66a8fdb4-39b2-463a-a01a-b6535cc29672','d3fefcec-fde5-4ccd-9e43-730160fd130e','bec9931a-91b2-4b19-ac2f-3da74f2e618f','6d6a8135-3e27-4ebc-bc81-7fdbd3b979b4','18b59915-86ac-4bed-99bc-88d9db636cd6','c69165b0-badb-4025-8c1d-4616f7850fa3','e99dba1a-53a9-4df6-91b2-76df106b6219','266d6bc9-f39a-4587-823c-813a5333912b','fd3137f7-2d73-4cbf-a67f-d8b91b6719de','edea9e73-b1b9-43e3-8131-2a7e53c48f7d','04e91f2c-5e6f-4523-93f0-4e2087da6930','dc2e30c5-560d-4689-9efe-408074ecd48a','0218409c-c602-44ab-ac76-a2237dd02ad9','d1922f82-b8a2-44ca-947d-b1895158d5e7','6d607144-7dfb-479c-af03-ee27a96da5ee','5b9541ad-151d-4f23-82a1-323bb2e0d1a4','98dd65cc-1292-46f5-a242-0f352865a948','0ddb95d3-2087-4d2c-a54f-c090dc831a55','eb88e05f-94ea-47a1-b53c-09ea88944849','146e2a13-1f5c-461d-af28-a0c1f0b3dd3b','1ea05c84-2f55-45da-ab83-8932099598e9','d34c93be-6993-4e67-804f-2d0e03139572','782de9ff-57bb-467e-9fcc-78375db3176b','d9eb51f4-6e8f-4690-838f-6093ecc13473','09b58959-b3b7-4663-b4ca-1945cc31d315','3497f045-9512-4f41-882d-e09e94eea0bb','8c6d774b-6b77-4aea-9dc0-69cb952c3d68','1c5de645-590b-4120-bbfc-184e81ae1ad4','9481cc67-df16-421a-b645-302ddab35328','ff52fea9-915c-4385-a15f-05d498acaa5a','59d8e0ea-e6cd-4cbb-b258-8d1a18d206e2','a7f4a72b-c681-4bde-ac4d-f7d0b9623a4d','fab54125-d015-4b89-9860-3ca4a1000383','039162ee-bcd1-46e4-9308-c15477a369e1','8cbe3312-13da-42f3-9c50-9e4d732a6787','e6bacd38-2064-4b30-88a4-824d0b22d579','3c3302b7-588b-4ff8-8469-932c8e70950f','fbfb4fb0-460a-4509-a9da-160360285567','c121cc3f-ef5b-4041-8b99-21ccf8deb753','57cde3bf-fd3e-4fd2-b0c2-a452fc4e36c0','789a3157-5f03-4e22-86cf-c2bd69b264fe','afc7fa2a-1a00-4d58-8df6-11b563fc4d06','4e38fc9f-8d7c-4bb8-bf52-78c8db8ca688','10a03cee-e01b-44cc-aa79-3609e55402d5','4e1f7740-e023-469e-bf6f-c82c3862735f','836a3c8a-f2e1-432a-abc5-6d38c660a994','96e2c320-d654-4af3-8cec-0f9b92fc33a4','488e0957-9fc6-4c49-aff5-af575da57a32','b1cbe527-30db-4353-8217-e7b8aba13760','1f49a4af-31c1-40ba-96da-befd68b106eb','7d66f947-80ce-4330-8c09-57b32f45a1f7','1e0d1c27-3302-4289-943d-da5196029943'))  (cost=45.6 rows=431) (actual time=0.0604..0.808 rows=431 loops=1)\n        -> Table scan on program_kerja_photo  (cost=45.6 rows=431) (actual time=0.0536..0.312 rows=431 loops=1)\n"
+        }
+      ]
+    },
+    {
+      "name": "publicNews",
+      "sql": "SELECT id,title,slug,publishedAt FROM news WHERE publicationStatus='PUBLISHED' AND deletedAt IS NULL ORDER BY publishedAt DESC,id DESC LIMIT 25",
+      "explain": [
+        {
+          "f0": 1,
+          "f1": "SIMPLE",
+          "f2": "news",
+          "f3": null,
+          "f4": "ALL",
+          "f5": null,
+          "f6": null,
+          "f7": null,
+          "f8": null,
+          "f9": 27,
+          "f10": 3.7037036418914795,
+          "f11": "Using where; Using filesort"
+        }
+      ],
+      "note": "Representative parent SELECT, not full Prisma include workload"
+    },
+    {
+      "name": "featuredNews",
+      "sql": "SELECT id,title,slug,featuredOrder FROM news WHERE publicationStatus='PUBLISHED' AND deletedAt IS NULL AND featuredOrder IS NOT NULL ORDER BY featuredOrder ASC,id ASC LIMIT 3",
+      "explain": [
+        {
+          "f0": 1,
+          "f1": "SIMPLE",
+          "f2": "news",
+          "f3": null,
+          "f4": "ALL",
+          "f5": null,
+          "f6": null,
+          "f7": null,
+          "f8": null,
+          "f9": 27,
+          "f10": 3.7037036418914795,
+          "f11": "Using where; Using filesort"
+        }
+      ],
+      "note": "Representative parent SELECT, not full Prisma include workload"
+    },
+    {
+      "name": "cmsNews",
+      "sql": "SELECT id,title,updatedAt FROM news WHERE deletedAt IS NULL ORDER BY updatedAt DESC,id DESC LIMIT 25",
+      "explain": [
+        {
+          "f0": 1,
+          "f1": "SIMPLE",
+          "f2": "news",
+          "f3": null,
+          "f4": "ALL",
+          "f5": null,
+          "f6": null,
+          "f7": null,
+          "f8": null,
+          "f9": 27,
+          "f10": 10,
+          "f11": "Using where; Using filesort"
+        }
+      ],
+      "note": "Representative parent SELECT, not full Prisma include workload"
+    }
+  ],
+  "photoIntegrity": {
+    "checked": 431,
+    "missing": 0,
+    "hashMismatches": 0,
+    "unsafePaths": 0,
+    "hashedBasenames": 207
+  },
+  "connectionStatusAfter": [
+    {
+      "Variable_name": "Max_used_connections",
+      "Value": "12"
+    },
+    {
+      "Variable_name": "Threads_connected",
+      "Value": "12"
+    },
+    {
+      "Variable_name": "Threads_running",
+      "Value": "2"
+    }
+  ],
+  "connectionsByCommand": [
+    {
+      "COMMAND": "Sleep",
+      "total": 11
+    },
+    {
+      "COMMAND": "Execute",
+      "total": 1
+    }
+  ],
+  "duplicateMembershipGroups": 0,
+  "duplicateFeaturedSlots": []
+}

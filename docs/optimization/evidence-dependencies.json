@@ -1,0 +1,23 @@
+{
+  "collectedAt": "2026-10-11",
+  "command": "npm audit --omit=dev --json",
+  "exitCode": 1,
+  "registrySummary": { "critical": 2, "high": 2, "moderate": 1, "totalPackages": 5 },
+  "scopeNote": "Workspace production dependency inventory; advisories do not establish exploitability or compromise. Docker-pruned trees were not separately rebuilt/audited.",
+  "packages": [
+    { "name": "next", "installed": "16.3.5", "registrySeverity": "critical", "reportedRange": "16.0.0 - 16.3.7", "minimumPatchedForReportedNextRanges": "16.3.8", "npmSuggestedVersion": "16.4.0", "advisories": [
+      { "id": "GHSA-vcvr-r3jv-pc5j", "url": "https://github.com/advisories/GHSA-vcvr-r3jv-pc5j", "severity": "critical", "patched": "16.3.6", "primaryPageRead": true, "projectAssessment": "OG ImageResponse source is static; attacker-controlled SVG/content/style precondition not found" },
+      { "id": "GHSA-3w37-wq28-93x7", "url": "https://github.com/advisories/GHSA-3w37-wq28-93x7", "severity": "moderate", "patched": "16.3.8", "projectAssessment": "use cache and Draft Mode flow not found; registry result only" },
+      { "id": "GHSA-4jqv-mc3x-m676", "url": "https://github.com/advisories/GHSA-4jqv-mc3x-m676", "severity": "moderate", "patched": "16.3.8", "primaryPageRead": true, "projectAssessment": "Pages Router prerequisite does not match App Router inventory" },
+      { "id": "GHSA-39w2-rjm5-chcv", "url": "https://github.com/advisories/GHSA-39w2-rjm5-chcv", "severity": "low", "patched": "16.3.8", "projectAssessment": "Development endpoint; production uses standalone, not next dev" },
+      { "id": "GHSA-f87g-xv8r-7p7x", "url": "https://github.com/advisories/GHSA-f87g-xv8r-7p7x", "severity": "moderate", "patched": "16.3.8", "projectAssessment": "Metadata image route exists; exact dynamicParams exploit prerequisites not fully validated" },
+      { "id": "GHSA-mcj8-r9mp-w47p", "url": "https://github.com/advisories/GHSA-mcj8-r9mp-w47p", "severity": "moderate", "patched": "16.3.8", "primaryPageRead": true, "projectAssessment": "Root catch-all prerequisite not found" },
+      { "id": "GHSA-cjq9-62q9-8jv4", "url": "https://github.com/advisories/GHSA-cjq9-62q9-8jv4", "severity": "high", "patched": "16.3.8", "primaryPageRead": true, "projectAssessment": "remotePatterns restricted to API host; attacker DNS control not demonstrated" }
+    ] },
+    { "name": "proxy-addr", "installed": "2.0.7", "registrySeverity": "critical", "patched": "2.0.8", "advisory": "https://github.com/advisories/GHSA-jqcg-44mw-7w3h", "projectAssessment": "Numeric proxy hops, not trust subnet matcher; exact exposure not demonstrated" },
+    { "name": "sharp", "installed": "0.35.4", "registrySeverity": "high", "patched": "0.35.5", "advisory": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w", "projectAssessment": "Public/operator runtime upload allowlist uses raster input; arbitrary malicious SVG reachability not demonstrated" },
+    { "name": "source-map-js", "installed": "1.2.1", "registrySeverity": "high", "patched": "1.2.2", "advisory": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q", "projectAssessment": "Untrusted source-map processing at runtime not demonstrated; build-tooling boundary must be checked" },
+    { "name": "multer", "installed": "2.3.0", "registrySeverity": "moderate", "patched": "2.4.0", "advisory": "https://github.com/advisories/GHSA-3pph-fpjx-jg34", "projectAssessment": "Runtime memoryStorage, not diskStorage; advisory-specific disk write exposure not demonstrated" }
+  ],
+  "actionsExecuted": "Audit and version inspection only; no dependency or lockfile changes"
+}

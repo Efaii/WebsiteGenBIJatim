@@ -1,0 +1,21 @@
+{
+  "repairedAt": "2026-10-11T15:35:07.101Z",
+  "status": "repaired",
+  "database": "genbi_jatim_initial_production",
+  "trigger": "CmsAssignment_set_active_key_insert",
+  "table": "cmsassignment",
+  "definer": "root@localhost",
+  "replacedBodySha256": "29e72b5a3ea45312cd82da6f24475a1197b387fbb7ecc52b046f2a5c1e178918",
+  "storedBefore": "SET NEW.`activeAccountKey` = IF(NEW.`active`, NEW.`cmsAccountId`, NULL);",
+  "storedAfter": "SET NEW.`activeAccountKey` = IF(NEW.`active`, NEW.`cmsAccountId`, NULL)",
+  "bytesBefore": 72,
+  "bytesAfter": 71,
+  "triggerCountAfter": 2,
+  "dumpSafe": true,
+  "sessionCharsetBefore": {
+    "characterSetClient": "utf8mb4",
+    "collationConnection": "utf8mb4_general_ci"
+  },
+  "migrationSource": "apps\\api\\prisma\\migrations\\20260922170000_enforce_active_cms_assignment\\migration.sql",
+  "note": "Satu karakter `;` di akhir body dihapus; perilaku trigger tidak berubah. Charset sesi saat pembuatan memakai utf8mb4 dari klien; body tidak memuat literal string."
+}

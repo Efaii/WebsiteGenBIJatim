@@ -1,0 +1,54 @@
+{
+  "collectedAt": "2026-10-11T14:06:58.863Z",
+  "scope": "Read-only inventory of [UJI] test records in the local configured snapshot. Not remote production.",
+  "database": "genbi_jatim_initial_production",
+  "destructiveOperations": 0,
+  "server": [
+    {
+      "version": "8.4.3",
+      "lowerCaseTableNames": 1
+    }
+  ],
+  "tablesPresent": {
+    "ProgramKerjaRevision": true,
+    "ProgramArtifact": true,
+    "NewsRevision": true,
+    "NewsCoverAsset": true,
+    "NewsSlugAlias": true,
+    "MembershipImportPreview": true,
+    "MembershipImportRow": true,
+    "MembershipImportAlias": true
+  },
+  "programs": [],
+  "memberships": [],
+  "news": [],
+  "membershipImports": {
+    "previews": [],
+    "previewCount": 0,
+    "rowCount": 0,
+    "aliasCount": 0
+  },
+  "summary": {
+    "programUji": 0,
+    "programUjiPublished": 0,
+    "programUjiPhotoRows": 0,
+    "membershipUji": 0,
+    "membershipUjiPublished": 0,
+    "newsUjiMarked": 0,
+    "newsUjiPubliclyVisible": 0,
+    "newsUjiFeatured": 0,
+    "importPreviews": 0,
+    "importRows": 0
+  },
+  "cleanupOrder": [
+    "Back up database and media off-host; record the dump SHA-256 before any deletion.",
+    "Approve this manifest (hash below) as the exact ID allow-list; ids not listed must never be deleted.",
+    "Delete only the listed news rows first (cascades to revisions/cover assets/slug aliases where those tables exist).",
+    "Delete only the listed program_kerja rows (cascades to program_kerja_photo; also removes their media references, not the files on disk).",
+    "Delete only the listed Membership rows.",
+    "Review membership import preview/row/alias leftovers; delete only if the approved manifest says so.",
+    "Re-run scripts/verify-initial-production.mjs and node docs/optimization/audit-readonly-db.cjs to confirm 153 programs / 431 photos / 623 memberships.",
+    "Media files are NOT deleted by this plan; any file cleanup needs its own reviewed manifest."
+  ],
+  "manifestSha256": "3c23160e40de9f2a2ce3a5365f0a5b7ef5bd2f51967bb02b6e0336415443ddaa"
+}

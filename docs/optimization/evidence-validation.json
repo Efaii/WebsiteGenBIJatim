@@ -1,0 +1,46 @@
+{
+  "collectedAt": "2026-10-11",
+  "commit": "80f6c0a9c21f547f3b5aa436f3dee5c825a37299",
+  "runtime": { "localNode": "24.17.0", "localNpm": "11.13.0", "dockerNodeTarget": "22", "next": "16.3.5", "prisma": "5.22.0" },
+  "tests": {
+    "apiBuild": "PASS",
+    "apiDefaultCommand": "FAIL: DATABASE_URL not preloaded for cms-assignment test",
+    "apiPreloadedEnvironmentWithoutDummySecrets": "FAIL: SESSION_COOKIE_SECRET required for storage test with NODE_ENV=test",
+    "apiWithExplicitEnvironmentAndTestOnlyDummySecrets": "PASS: all 27 test entry files in workspace test script",
+    "rootDeploymentGuardTests": { "passed": 25, "failed": 0 },
+    "webTests": { "passed": 3, "failed": 0 },
+    "webLint": { "errors": 0, "warnings": 6 },
+    "webBuildApiOffline": "PASS with empty generateStaticParams warnings; not sufficient for deployment readiness"
+  },
+  "productionDetailReproduction": {
+    "buildCondition": "API unavailable during build; available during runtime",
+    "nextStart": { "programDetailStatus": 500, "commissariatDetailStatus": 500 },
+    "supportedStandaloneEntry": { "programDetailStatus": 500, "commissariatDetailStatus": 500, "serverErrorDigest": "DYNAMIC_SERVER_USAGE" },
+    "matchingApiDetailStatus": 200,
+    "comparisonApiOnlineBuild": { "buildExitCode": 0, "programDetailRouteMode": "dynamic", "commissariatDetailRouteMode": "dynamic", "standaloneProgramDetailStatus": 200, "standaloneCommissariatDetailStatus": 200, "nonexistentProgramStatus": 200, "nonexistentProgramHasNoindexAnd404StreamMarker": true, "applicationSourceChanges": false },
+    "rootCauseStatus": "Controlled offline versus online build comparison reproduces classification difference: empty static params create fallback static/dynamic conflict with connection. Offline build is not runtime safe; online rebuild restores valid detail200 without source changes. Exact patch strategy not tested."
+  },
+  "schemaDiff": {
+    "command": "prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script",
+    "output": "-- This is an empty migration.",
+    "exitCode": 0,
+    "scope": "Read-only introspection of configured local snapshot, no SQL applied",
+    "conclusion": "No schema drift proven; indexes absent as explicit @@index are accounted for by MySQL relation/index inference. Do not claim db push will drop those indexes."
+  },
+  "composeNormalized": {
+    "template": ".env.production.example",
+    "caddyEnvironmentPresent": false,
+    "caddyReceivesSiteDomain": false,
+    "webRuntimeHasSiteUrl": false,
+    "webBuildHasSiteUrl": true,
+    "caddyPublishedPorts": [80, 443, 443],
+    "scope": "docker compose config only; no deployment or container state changes"
+  },
+  "limits": [
+    "No browser DOM, responsive, screen-reader, Lighthouse, LCP/INP/CLS field measurement",
+    "No 5/15/30 VU load testing against snapshot or production",
+    "No current Linux Docker image rebuild, real tunnel/domain verification, backup restore, or mutation integration test",
+    "No successful authenticated CMS user-flow validation",
+    "No schema, imports, media, application source, or production data changes"
+  ]
+}

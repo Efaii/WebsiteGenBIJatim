@@ -25,11 +25,13 @@ Program Kerja: total 153, PUBLISHED 139, ARCHIVED 14, executionStatus CANCELLED 
 
 Photos: 431 child rows, 431 distinct `(programKerjaId, fileHash)` pairs, 0 missing files, 0 SHA-256 mismatches, all stored as WebP.
 
-Membership: 619 records, all `ACTIVE` and `PUBLISHED`, 127 without a division, and per-commissariat counts matching the approved baseline (ITS 87, PENS 48, UIN Madura 50, UINSA 83, UNAIR 112, UNESA 64, UNUGIRI 50, UPN Veteran Jatim 50, UTM 75).
+Membership: 623 records, all `ACTIVE` and `PUBLISHED`, 101 without a division, and per-commissariat counts matching the approved release definition in `apps/api/src/domain/membership-release.ts` (ITS 87, PENS 48, UIN Madura 50, UINSA 83, UNAIR 114, UNESA 66, UNUGIRI 50, UPN Veteran Jatim 50, UTM 75).
 
 Hygiene: no test period `2099/2100`, no test commissariat slug, no `BPH 1/2/3` or `Linkungan` division names, no leftover `.proker-stage-*` directories, and the 186 source images under `data/proker/Dokumentasi Proker` are preserved.
 
-Public API (when `INITIAL_PRODUCTION_API_URL` is set): `/health`, `/api/commissariats/proker` list (139) and detail, `/api/v1/memberships` (619), and `/api/awardee` (619). Awardee is projected from Membership, so mock Awardee data is not used.
+Public API (when `INITIAL_PRODUCTION_API_URL` is set): `/health`, `/api/commissariats/proker` list (139) and detail, `/api/v1/memberships` (623), and `/api/awardee` (623). Awardee is projected from Membership, so mock Awardee data is not used.
+
+The earlier 619/127/unair-112/unesa-64 literals in `scripts/verify-initial-production.mjs` predated the UNAIR 114 + UNESA 66 release and were corrected on 2026-10-11 to mirror the API release constants. After the reviewed test-record purge, `npm run verify:initial-production` reports `status: verified` with zero discrepancies (153 programs, 431 photos, 623 memberships, no `[UJI]` records).
 
 ## Orphan files
 

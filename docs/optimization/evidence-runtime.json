@@ -1,0 +1,2064 @@
+{
+  "collectedAt": "2026-10-11T07:19:42.164Z",
+  "scope": "Local production Next build and local API; GET only; serial smoke timings, no load test",
+  "routes": [
+    {
+      "layer": "API",
+      "route": "/health",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 84,
+        "gzipBytes": 97,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 9.82370000000003,
+          "totalMs": 11.277600000000007,
+          "status": 200
+        },
+        {
+          "ttfbMs": 23.124799999999993,
+          "totalMs": 24.061300000000017,
+          "status": 200
+        },
+        {
+          "ttfbMs": 5.897199999999998,
+          "totalMs": 6.558499999999981,
+          "status": 200
+        },
+        {
+          "ttfbMs": 19.64930000000004,
+          "totalMs": 20.303499999999985,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.155900000000088,
+          "totalMs": 14.643800000000056,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.40160000000003,
+          "totalMs": 14.937099999999987,
+          "status": 200
+        },
+        {
+          "ttfbMs": 18.098100000000045,
+          "totalMs": 20.727899999999977,
+          "status": 200
+        },
+        {
+          "ttfbMs": 9.718799999999987,
+          "totalMs": 10.183499999999981,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 14.40160000000003,
+      "sampleP95TtfbMs": 23.124799999999993,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/ready",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 87,
+        "gzipBytes": 97,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 23.238200000000006,
+          "totalMs": 23.565699999999993,
+          "status": 200
+        },
+        {
+          "ttfbMs": 37.656600000000026,
+          "totalMs": 38.01190000000008,
+          "status": 200
+        },
+        {
+          "ttfbMs": 21.02979999999991,
+          "totalMs": 21.447199999999953,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.669300000000021,
+          "totalMs": 12.077400000000011,
+          "status": 200
+        },
+        {
+          "ttfbMs": 13.338899999999967,
+          "totalMs": 13.710900000000038,
+          "status": 200
+        },
+        {
+          "ttfbMs": 17.29740000000004,
+          "totalMs": 17.578100000000063,
+          "status": 200
+        },
+        {
+          "ttfbMs": 16.772699999999986,
+          "totalMs": 17.026200000000017,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.44010000000003,
+          "totalMs": 11.70130000000006,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 17.29740000000004,
+      "sampleP95TtfbMs": 37.656600000000026,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/commissariats",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 3094,
+        "gzipBytes": 797,
+        "itemCount": 9,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 27.913900000000012,
+          "totalMs": 28.29690000000005,
+          "status": 200
+        },
+        {
+          "ttfbMs": 30.8288,
+          "totalMs": 31.15370000000007,
+          "status": 200
+        },
+        {
+          "ttfbMs": 25.790700000000015,
+          "totalMs": 26.912700000000086,
+          "status": 200
+        },
+        {
+          "ttfbMs": 26.28570000000002,
+          "totalMs": 26.7432,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.212099999999964,
+          "totalMs": 14.60820000000001,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.681400000000053,
+          "totalMs": 11.877500000000055,
+          "status": 200
+        },
+        {
+          "ttfbMs": 17.32650000000001,
+          "totalMs": 17.639400000000023,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.532300000000077,
+          "totalMs": 14.839200000000005,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 25.790700000000015,
+      "sampleP95TtfbMs": 30.8288,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/commissariats/stats",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 61,
+        "gzipBytes": 70,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 24.264800000000037,
+          "totalMs": 24.536800000000085,
+          "status": 200
+        },
+        {
+          "ttfbMs": 17.27819999999997,
+          "totalMs": 17.542799999999943,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.38530000000003,
+          "totalMs": 14.681900000000041,
+          "status": 200
+        },
+        {
+          "ttfbMs": 18.292100000000005,
+          "totalMs": 19.077999999999975,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.198200000000043,
+          "totalMs": 11.429800000000114,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.890900000000101,
+          "totalMs": 16.22400000000016,
+          "status": 200
+        },
+        {
+          "ttfbMs": 6.117300000000114,
+          "totalMs": 6.576600000000099,
+          "status": 200
+        },
+        {
+          "ttfbMs": 8.91229999999996,
+          "totalMs": 9.07470000000012,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 15.890900000000101,
+      "sampleP95TtfbMs": 24.264800000000037,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/commissariats/proker",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 260316,
+        "gzipBytes": 72967,
+        "itemCount": 139,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 142.92830000000004,
+          "totalMs": 145.46550000000002,
+          "status": 200
+        },
+        {
+          "ttfbMs": 130.16899999999987,
+          "totalMs": 132.99720000000002,
+          "status": 200
+        },
+        {
+          "ttfbMs": 116.98130000000015,
+          "totalMs": 118.7514000000001,
+          "status": 200
+        },
+        {
+          "ttfbMs": 147.3886,
+          "totalMs": 149.31860000000006,
+          "status": 200
+        },
+        {
+          "ttfbMs": 129.20299999999997,
+          "totalMs": 140.4405999999999,
+          "status": 200
+        },
+        {
+          "ttfbMs": 143.82369999999992,
+          "totalMs": 144.9441999999999,
+          "status": 200
+        },
+        {
+          "ttfbMs": 116.64159999999993,
+          "totalMs": 139.11990000000014,
+          "status": 200
+        },
+        {
+          "ttfbMs": 127.5595000000003,
+          "totalMs": 128.6559000000002,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 130.16899999999987,
+      "sampleP95TtfbMs": 147.3886,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/commissariats/proker/cc9869e9-d213-4456-9902-ef9c6c78f3b4",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 1474,
+        "gzipBytes": 798,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 37.04369999999972,
+          "totalMs": 37.329099999999926,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.638299999999617,
+          "totalMs": 14.763500000000022,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.59940000000006,
+          "totalMs": 12.778699999999844,
+          "status": 200
+        },
+        {
+          "ttfbMs": 9.11259999999993,
+          "totalMs": 9.376600000000053,
+          "status": 200
+        },
+        {
+          "ttfbMs": 9.591699999999946,
+          "totalMs": 9.745400000000245,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.086399999999685,
+          "totalMs": 14.309599999999591,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.211899999999787,
+          "totalMs": 11.34979999999996,
+          "status": 200
+        },
+        {
+          "ttfbMs": 17.885099999999966,
+          "totalMs": 18.035100000000057,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 14.086399999999685,
+      "sampleP95TtfbMs": 37.04369999999972,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/commissariats/unair",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 55038,
+        "gzipBytes": 14454,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 65.45289999999977,
+          "totalMs": 65.98099999999977,
+          "status": 200
+        },
+        {
+          "ttfbMs": 63.39300000000003,
+          "totalMs": 63.81050000000005,
+          "status": 200
+        },
+        {
+          "ttfbMs": 47.74110000000019,
+          "totalMs": 47.94830000000002,
+          "status": 200
+        },
+        {
+          "ttfbMs": 42.008600000000115,
+          "totalMs": 42.297199999999975,
+          "status": 200
+        },
+        {
+          "ttfbMs": 42.7817,
+          "totalMs": 43.021999999999935,
+          "status": 200
+        },
+        {
+          "ttfbMs": 42.362800000000334,
+          "totalMs": 43.00370000000021,
+          "status": 200
+        },
+        {
+          "ttfbMs": 32.492499999999836,
+          "totalMs": 33.12739999999985,
+          "status": 200
+        },
+        {
+          "ttfbMs": 33.21149999999989,
+          "totalMs": 33.69370000000026,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 42.7817,
+      "sampleP95TtfbMs": 65.45289999999977,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/v1/news",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 18673,
+        "gzipBytes": 6818,
+        "itemCount": 11,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 19.120300000000043,
+          "totalMs": 19.48700000000008,
+          "status": 200
+        },
+        {
+          "ttfbMs": 25.349199999999655,
+          "totalMs": 25.653599999999642,
+          "status": 200
+        },
+        {
+          "ttfbMs": 29.329199999999673,
+          "totalMs": 30.033500000000004,
+          "status": 200
+        },
+        {
+          "ttfbMs": 25.02559999999994,
+          "totalMs": 25.311299999999846,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.406600000000253,
+          "totalMs": 12.577600000000075,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.906199999999899,
+          "totalMs": 16.0621000000001,
+          "status": 200
+        },
+        {
+          "ttfbMs": 18.792299999999614,
+          "totalMs": 18.984699999999975,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.658699999999953,
+          "totalMs": 12.835300000000188,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 19.120300000000043,
+      "sampleP95TtfbMs": 29.329199999999673,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/v1/news?featured=1&pageSize=3",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 10495,
+        "gzipBytes": 4214,
+        "itemCount": 3,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 20.452000000000226,
+          "totalMs": 20.662300000000414,
+          "status": 200
+        },
+        {
+          "ttfbMs": 32.64879999999994,
+          "totalMs": 32.84529999999995,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.870099999999638,
+          "totalMs": 13.16840000000002,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.008700000000317,
+          "totalMs": 11.139599999999973,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.549399999999878,
+          "totalMs": 12.68159999999989,
+          "status": 200
+        },
+        {
+          "ttfbMs": 13.35380000000032,
+          "totalMs": 13.489300000000185,
+          "status": 200
+        },
+        {
+          "ttfbMs": 20.867099999999937,
+          "totalMs": 21.183700000000044,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.187800000000152,
+          "totalMs": 12.397599999999784,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 13.35380000000032,
+      "sampleP95TtfbMs": 32.64879999999994,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/v1/home",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 3604,
+        "gzipBytes": 1430,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 33.75559999999996,
+          "totalMs": 33.96279999999979,
+          "status": 200
+        },
+        {
+          "ttfbMs": 21.47510000000011,
+          "totalMs": 21.847299999999905,
+          "status": 200
+        },
+        {
+          "ttfbMs": 17.29549999999972,
+          "totalMs": 17.429200000000037,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.002700000000004,
+          "totalMs": 15.13319999999976,
+          "status": 200
+        },
+        {
+          "ttfbMs": 4.154500000000098,
+          "totalMs": 4.3793000000000575,
+          "status": 200
+        },
+        {
+          "ttfbMs": 9.619200000000092,
+          "totalMs": 9.946699999999964,
+          "status": 200
+        },
+        {
+          "ttfbMs": 16.163200000000415,
+          "totalMs": 16.408500000000004,
+          "status": 200
+        },
+        {
+          "ttfbMs": 4.828899999999976,
+          "totalMs": 5.05639999999994,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 16.163200000000415,
+      "sampleP95TtfbMs": 33.75559999999996,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/v1/faqs",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 2502,
+        "gzipBytes": 1101,
+        "itemCount": 5,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 14.733999999999924,
+          "totalMs": 14.928199999999833,
+          "status": 200
+        },
+        {
+          "ttfbMs": 10.215400000000045,
+          "totalMs": 10.522599999999784,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.955399999999827,
+          "totalMs": 16.2216999999996,
+          "status": 200
+        },
+        {
+          "ttfbMs": 13.883699999999862,
+          "totalMs": 14.139000000000124,
+          "status": 200
+        },
+        {
+          "ttfbMs": 16.40859999999975,
+          "totalMs": 16.797999999999774,
+          "status": 200
+        },
+        {
+          "ttfbMs": 13.963799999999992,
+          "totalMs": 14.216499999999996,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.367099999999937,
+          "totalMs": 15.62119999999959,
+          "status": 200
+        },
+        {
+          "ttfbMs": 5.21369999999979,
+          "totalMs": 5.830199999999877,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 14.733999999999924,
+      "sampleP95TtfbMs": 16.40859999999975,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/v1/periods",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 134,
+        "gzipBytes": 129,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 9.652000000000044,
+          "totalMs": 9.755299999999806,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.26260000000002,
+          "totalMs": 12.456000000000131,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.82490000000007,
+          "totalMs": 15.94900000000007,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.182400000000143,
+          "totalMs": 15.389700000000175,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.411399999999958,
+          "totalMs": 15.614300000000185,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.055699999999888,
+          "totalMs": 15.242600000000039,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.734899999999925,
+          "totalMs": 15.92599999999993,
+          "status": 200
+        },
+        {
+          "ttfbMs": 3.4682999999999993,
+          "totalMs": 3.8243999999999687,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 15.182400000000143,
+      "sampleP95TtfbMs": 15.82490000000007,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/v1/awardees",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 148441,
+        "gzipBytes": 29149,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 124.5028000000002,
+          "totalMs": 125.99200000000019,
+          "status": 200
+        },
+        {
+          "ttfbMs": 102.99990000000025,
+          "totalMs": 104.17759999999998,
+          "status": 200
+        },
+        {
+          "ttfbMs": 95.20190000000002,
+          "totalMs": 96.3390000000004,
+          "status": 200
+        },
+        {
+          "ttfbMs": 116.88940000000002,
+          "totalMs": 117.64069999999992,
+          "status": 200
+        },
+        {
+          "ttfbMs": 115.32450000000017,
+          "totalMs": 116.66570000000002,
+          "status": 200
+        },
+        {
+          "ttfbMs": 110.75839999999971,
+          "totalMs": 112.10619999999972,
+          "status": 200
+        },
+        {
+          "ttfbMs": 197.10370000000012,
+          "totalMs": 198.45969999999988,
+          "status": 200
+        },
+        {
+          "ttfbMs": 136.34719999999925,
+          "totalMs": 137.41669999999976,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 116.88940000000002,
+      "sampleP95TtfbMs": 197.10370000000012,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "API",
+      "route": "/api/v1/commissariats/unair/structure",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": null,
+          "content-type": "application/json; charset=utf-8",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "bytes": 5616,
+        "gzipBytes": 1611,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 28.07849999999962,
+          "totalMs": 28.572400000000016,
+          "status": 200
+        },
+        {
+          "ttfbMs": 19.388999999999214,
+          "totalMs": 19.80199999999968,
+          "status": 200
+        },
+        {
+          "ttfbMs": 29.496299999999792,
+          "totalMs": 29.720099999999547,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.505600000000413,
+          "totalMs": 15.979299999999967,
+          "status": 200
+        },
+        {
+          "ttfbMs": 32.31410000000051,
+          "totalMs": 32.42079999999987,
+          "status": 200
+        },
+        {
+          "ttfbMs": 33.72099999999955,
+          "totalMs": 33.94849999999951,
+          "status": 200
+        },
+        {
+          "ttfbMs": 29.127300000000105,
+          "totalMs": 29.230199999999968,
+          "status": 200
+        },
+        {
+          "ttfbMs": 30.1878999999999,
+          "totalMs": 30.492299999999886,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 29.496299999999792,
+      "sampleP95TtfbMs": 33.72099999999955,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "s-maxage=60, stale-while-revalidate=31535940",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": "STALE",
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 105924,
+        "gzipBytes": 16956,
+        "itemCount": null,
+        "homeNewsError": true,
+        "homeFaqError": true,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 172.89640000000054,
+          "totalMs": 188.01580000000013,
+          "status": 200
+        },
+        {
+          "ttfbMs": 36.95259999999962,
+          "totalMs": 49.84850000000006,
+          "status": 200
+        },
+        {
+          "ttfbMs": 223.67100000000028,
+          "totalMs": 244.35379999999986,
+          "status": 200
+        },
+        {
+          "ttfbMs": 28.954600000000028,
+          "totalMs": 44.17730000000029,
+          "status": 200
+        },
+        {
+          "ttfbMs": 25.78399999999965,
+          "totalMs": 29.8153999999995,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 36.95259999999962,
+      "sampleP95TtfbMs": 223.67100000000028,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/program",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 84033,
+        "gzipBytes": 13972,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": true
+      },
+      "samples": [
+        {
+          "ttfbMs": 92.84469999999965,
+          "totalMs": 99.71180000000004,
+          "status": 200
+        },
+        {
+          "ttfbMs": 51.492699999999786,
+          "totalMs": 61.307300000000396,
+          "status": 200
+        },
+        {
+          "ttfbMs": 69.91850000000068,
+          "totalMs": 78.625,
+          "status": 200
+        },
+        {
+          "ttfbMs": 82.62870000000021,
+          "totalMs": 92.91359999999986,
+          "status": 200
+        },
+        {
+          "ttfbMs": 77.05619999999999,
+          "totalMs": 84.96330000000034,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 77.05619999999999,
+      "sampleP95TtfbMs": 92.84469999999965,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/program/cc9869e9-d213-4456-9902-ef9c6c78f3b4",
+      "first": {
+        "status": 500,
+        "headers": {
+          "cache-control": null,
+          "content-type": "text/plain",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 21,
+        "gzipBytes": 41,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 122.49139999999989,
+          "totalMs": 122.97500000000036,
+          "status": 500
+        },
+        {
+          "ttfbMs": 60.30209999999988,
+          "totalMs": 60.49399999999969,
+          "status": 500
+        },
+        {
+          "ttfbMs": 60.579899999999725,
+          "totalMs": 60.86329999999998,
+          "status": 500
+        },
+        {
+          "ttfbMs": 48.141099999999824,
+          "totalMs": 48.33690000000024,
+          "status": 500
+        },
+        {
+          "ttfbMs": 60.2479000000003,
+          "totalMs": 60.57970000000023,
+          "status": 500
+        }
+      ],
+      "medianTtfbMs": 60.30209999999988,
+      "sampleP95TtfbMs": 122.49139999999989,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/commissariat",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 106244,
+        "gzipBytes": 18356,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 65.08050000000003,
+          "totalMs": 111.8134,
+          "status": 200
+        },
+        {
+          "ttfbMs": 57.39900000000034,
+          "totalMs": 65.44830000000002,
+          "status": 200
+        },
+        {
+          "ttfbMs": 53.4972000000007,
+          "totalMs": 60.0600000000004,
+          "status": 200
+        },
+        {
+          "ttfbMs": 50.95309999999972,
+          "totalMs": 57.491399999999885,
+          "status": 200
+        },
+        {
+          "ttfbMs": 54.14460000000054,
+          "totalMs": 63.61540000000059,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 54.14460000000054,
+      "sampleP95TtfbMs": 65.08050000000003,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/commissariat/unair",
+      "first": {
+        "status": 500,
+        "headers": {
+          "cache-control": null,
+          "content-type": "text/plain",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 21,
+        "gzipBytes": 41,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 111.35320000000047,
+          "totalMs": 111.54480000000058,
+          "status": 500
+        },
+        {
+          "ttfbMs": 58.114700000000084,
+          "totalMs": 58.79740000000038,
+          "status": 500
+        },
+        {
+          "ttfbMs": 64.26470000000063,
+          "totalMs": 64.40419999999995,
+          "status": 500
+        },
+        {
+          "ttfbMs": 52.639900000000125,
+          "totalMs": 52.98289999999997,
+          "status": 500
+        },
+        {
+          "ttfbMs": 47.46639999999934,
+          "totalMs": 47.66159999999945,
+          "status": 500
+        }
+      ],
+      "medianTtfbMs": 58.114700000000084,
+      "sampleP95TtfbMs": 111.35320000000047,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/profil",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 111805,
+        "gzipBytes": 13916,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 60.86149999999998,
+          "totalMs": 231.03279999999995,
+          "status": 200
+        },
+        {
+          "ttfbMs": 58.11290000000008,
+          "totalMs": 64.6241,
+          "status": 200
+        },
+        {
+          "ttfbMs": 57.1256999999996,
+          "totalMs": 61.19959999999992,
+          "status": 200
+        },
+        {
+          "ttfbMs": 50.21209999999974,
+          "totalMs": 55.1255000000001,
+          "status": 200
+        },
+        {
+          "ttfbMs": 62.60019999999986,
+          "totalMs": 67.82430000000022,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 58.11290000000008,
+      "sampleP95TtfbMs": 62.60019999999986,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/profil/2025-2026",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 127105,
+        "gzipBytes": 17441,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 61.493099999999686,
+          "totalMs": 70.47699999999986,
+          "status": 200
+        },
+        {
+          "ttfbMs": 59.621799999999894,
+          "totalMs": 64.61049999999977,
+          "status": 200
+        },
+        {
+          "ttfbMs": 46.88680000000022,
+          "totalMs": 60.74000000000069,
+          "status": 200
+        },
+        {
+          "ttfbMs": 55.640300000000025,
+          "totalMs": 59.216699999999946,
+          "status": 200
+        },
+        {
+          "ttfbMs": 47.05329999999958,
+          "totalMs": 53.40739999999914,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 55.640300000000025,
+      "sampleP95TtfbMs": 61.493099999999686,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/awardee",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 148116,
+        "gzipBytes": 19358,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 175.47719999999936,
+          "totalMs": 181.79299999999967,
+          "status": 200
+        },
+        {
+          "ttfbMs": 58.57459999999992,
+          "totalMs": 67.50040000000081,
+          "status": 200
+        },
+        {
+          "ttfbMs": 51.51500000000033,
+          "totalMs": 60.07560000000012,
+          "status": 200
+        },
+        {
+          "ttfbMs": 54.83359999999993,
+          "totalMs": 63.67789999999968,
+          "status": 200
+        },
+        {
+          "ttfbMs": 49.939400000000205,
+          "totalMs": 55.923799999999574,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 54.83359999999993,
+      "sampleP95TtfbMs": 175.47719999999936,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/news",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 102483,
+        "gzipBytes": 19690,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 43.26310000000012,
+          "totalMs": 82.19729999999981,
+          "status": 200
+        },
+        {
+          "ttfbMs": 48.97940000000017,
+          "totalMs": 54.47700000000077,
+          "status": 200
+        },
+        {
+          "ttfbMs": 30.32800000000043,
+          "totalMs": 39.5634,
+          "status": 200
+        },
+        {
+          "ttfbMs": 47.46010000000024,
+          "totalMs": 51.17840000000069,
+          "status": 200
+        },
+        {
+          "ttfbMs": 37.58899999999994,
+          "totalMs": 43.500599999999395,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 43.26310000000012,
+      "sampleP95TtfbMs": 48.97940000000017,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/news/uji-debug-form-1790781167800",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 89512,
+        "gzipBytes": 12598,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 53.29979999999978,
+          "totalMs": 110.72779999999875,
+          "status": 200
+        },
+        {
+          "ttfbMs": 36.52450000000135,
+          "totalMs": 41.29449999999997,
+          "status": 200
+        },
+        {
+          "ttfbMs": 37.61979999999858,
+          "totalMs": 40.67989999999918,
+          "status": 200
+        },
+        {
+          "ttfbMs": 29.419799999999668,
+          "totalMs": 33.94590000000062,
+          "status": 200
+        },
+        {
+          "ttfbMs": 31.20550000000003,
+          "totalMs": 35.74930000000131,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 36.52450000000135,
+      "sampleP95TtfbMs": 53.29979999999978,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/contact",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "s-maxage=31536000",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": "HIT",
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 43694,
+        "gzipBytes": 9291,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 14.65730000000076,
+          "totalMs": 15.671800000000076,
+          "status": 200
+        },
+        {
+          "ttfbMs": 17.602199999999357,
+          "totalMs": 19.14589999999953,
+          "status": 200
+        },
+        {
+          "ttfbMs": 12.928599999999278,
+          "totalMs": 14.79030000000057,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.54529999999977,
+          "totalMs": 17.786599999999453,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.918299999999363,
+          "totalMs": 12.855100000000675,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 14.65730000000076,
+      "sampleP95TtfbMs": 17.602199999999357,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/robots.txt",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "text/plain",
+          "content-encoding": null,
+          "x-nextjs-cache": "HIT",
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 130,
+        "gzipBytes": 102,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 36.046400000001086,
+          "totalMs": 37.397899999999936,
+          "status": 200
+        },
+        {
+          "ttfbMs": 7.005999999999403,
+          "totalMs": 7.324199999999109,
+          "status": 200
+        },
+        {
+          "ttfbMs": 13.74829999999929,
+          "totalMs": 14.128000000000611,
+          "status": 200
+        },
+        {
+          "ttfbMs": 14.231900000000678,
+          "totalMs": 14.702300000000832,
+          "status": 200
+        },
+        {
+          "ttfbMs": 16.763299999998708,
+          "totalMs": 17.183399999999892,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 14.231900000000678,
+      "sampleP95TtfbMs": 36.046400000001086,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/sitemap.xml",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "application/xml",
+          "content-encoding": null,
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 32303,
+        "gzipBytes": 4076,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": false,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 46.75639999999839,
+          "totalMs": 47.1255000000001,
+          "status": 200
+        },
+        {
+          "ttfbMs": 19.138300000000527,
+          "totalMs": 19.587600000000748,
+          "status": 200
+        },
+        {
+          "ttfbMs": 10.352699999999459,
+          "totalMs": 10.940199999999095,
+          "status": 200
+        },
+        {
+          "ttfbMs": 11.871100000000297,
+          "totalMs": 12.373300000001109,
+          "status": 200
+        },
+        {
+          "ttfbMs": 18.119799999998577,
+          "totalMs": 18.534200000000055,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 18.119799999998577,
+      "sampleP95TtfbMs": 46.75639999999839,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/admin",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": null,
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 13354,
+        "gzipBytes": 2943,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": true,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 49.776200000000244,
+          "totalMs": 51.07350000000042,
+          "status": 200
+        },
+        {
+          "ttfbMs": 13.435999999999694,
+          "totalMs": 14.897000000000844,
+          "status": 200
+        },
+        {
+          "ttfbMs": 19.750299999999697,
+          "totalMs": 21.427200000000084,
+          "status": 200
+        },
+        {
+          "ttfbMs": 28.635200000000623,
+          "totalMs": 30.332500000000437,
+          "status": 200
+        },
+        {
+          "ttfbMs": 31.184800000000905,
+          "totalMs": 32.88670000000093,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 28.635200000000623,
+      "sampleP95TtfbMs": 49.776200000000244,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    },
+    {
+      "layer": "WEB",
+      "route": "/admin/login",
+      "first": {
+        "status": 200,
+        "headers": {
+          "cache-control": "s-maxage=31536000",
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "gzip",
+          "x-nextjs-cache": "HIT",
+          "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+          "x-content-type-options": null,
+          "content-security-policy": null,
+          "x-frame-options": null
+        },
+        "bytes": 18838,
+        "gzipBytes": 4051,
+        "itemCount": null,
+        "homeNewsError": false,
+        "homeFaqError": false,
+        "canonical": null,
+        "robotsNoindex": true,
+        "hasProgramCards": false
+      },
+      "samples": [
+        {
+          "ttfbMs": 22.105600000000777,
+          "totalMs": 22.740300000001298,
+          "status": 200
+        },
+        {
+          "ttfbMs": 8.09059999999954,
+          "totalMs": 8.90389999999934,
+          "status": 200
+        },
+        {
+          "ttfbMs": 15.295899999999165,
+          "totalMs": 16.40349999999853,
+          "status": 200
+        },
+        {
+          "ttfbMs": 19.972900000000664,
+          "totalMs": 21.08560000000034,
+          "status": 200
+        },
+        {
+          "ttfbMs": 9.16780000000108,
+          "totalMs": 10.149300000000949,
+          "status": 200
+        }
+      ],
+      "medianTtfbMs": 15.295899999999165,
+      "sampleP95TtfbMs": 22.105600000000777,
+      "note": "Small serial sample, not traffic p95; includes warm cache after first request"
+    }
+  ],
+  "probes": [
+    {
+      "route": "/api/v1/news?page=1.5",
+      "status": 200,
+      "headers": {
+        "cache-control": null,
+        "content-type": "application/json; charset=utf-8",
+        "content-encoding": null,
+        "x-nextjs-cache": null,
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "errorCode": null
+    },
+    {
+      "route": "/api/v1/news?page=Infinity",
+      "status": 400,
+      "headers": {
+        "cache-control": null,
+        "content-type": "application/json; charset=utf-8",
+        "content-encoding": null,
+        "x-nextjs-cache": null,
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "errorCode": "VALIDATION_ERROR"
+    },
+    {
+      "route": "/api/v1/news?pageSize=2.5",
+      "status": 200,
+      "headers": {
+        "cache-control": null,
+        "content-type": "application/json; charset=utf-8",
+        "content-encoding": null,
+        "x-nextjs-cache": null,
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "errorCode": null
+    },
+    {
+      "route": "/api/v1/news?page=999999999999999999999",
+      "status": 400,
+      "headers": {
+        "cache-control": null,
+        "content-type": "application/json; charset=utf-8",
+        "content-encoding": null,
+        "x-nextjs-cache": null,
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "errorCode": "VALIDATION_ERROR"
+    },
+    {
+      "route": "/api/v1/awardees?page=1.5",
+      "status": 200,
+      "headers": {
+        "cache-control": null,
+        "content-type": "application/json; charset=utf-8",
+        "content-encoding": null,
+        "x-nextjs-cache": null,
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "errorCode": null
+    },
+    {
+      "route": "/api/v1/overview",
+      "status": 401,
+      "headers": {
+        "cache-control": null,
+        "content-type": "application/json; charset=utf-8",
+        "content-encoding": null,
+        "x-nextjs-cache": null,
+        "vary": "Origin",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "errorCode": "UNAUTHENTICATED"
+    }
+  ],
+  "assets": {
+    "publicFileCount": 706,
+    "publicBytes": 219510649,
+    "prokerFileCount": 661,
+    "prokerBytes": 208979823,
+    "largest": [
+      {
+        "path": "apps/web/public/assets/videos/hero.mp4",
+        "bytes": 5692913
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri/616cc811-0031-46f4-846f-0989d83dc94b/1998994414c91a5fec44e845d81a92d9c9bc46e1ef17eecce3be35b98fdf28de.webp",
+        "bytes": 3749282
+      },
+      {
+        "path": "apps/web/public/uploads/proker/uin-madura/d34c93be-6993-4e67-804f-2d0e03139572/c6a8184e423d655a1d122b8ef18c63d27be1ec546318226767aeb8452f73870d.webp",
+        "bytes": 3693678
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri-seminar-branding-digital-ini-mengangkat-tema-digital-authority-strategi-pemanfaatan-media-sosial-untuk-membangun-brand-value-organisasi-dan-personal-credibility/img1.jpeg",
+        "bytes": 3511484
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri-seminar-branding-digital-ini-mengangkat-tema-digital-authority-strategi-pemanfaatan-media-sosial-untuk-membangun-brand-value-organisasi-dan-personal-credibility/img2.jpeg",
+        "bytes": 3379595
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri/616cc811-0031-46f4-846f-0989d83dc94b/e01bec33aea80aa9cd96f8af5c8a9f4236dd67ec090bd0239051f5efb99694c9.webp",
+        "bytes": 3293064
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri/a1c514ba-0f15-4e35-aa53-0efcc73f5917/8ae550128e42a6926dc6be8665a5b49e4a9f4d21b581d5891bbeee3425c67f72.webp",
+        "bytes": 3286962
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri-seminar-branding-digital-ini-mengangkat-tema-digital-authority-strategi-pemanfaatan-media-sosial-untuk-membangun-brand-value-organisasi-dan-personal-credibility/img3.jpeg",
+        "bytes": 3133828
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri/616cc811-0031-46f4-846f-0989d83dc94b/427149f83683f3f9575c135e232c9404d4dfdc10c58e82e87e3af74d7ecc25dc.webp",
+        "bytes": 3121994
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri-seminar-branding-digital-ini-mengangkat-tema-digital-authority-strategi-pemanfaatan-media-sosial-untuk-membangun-brand-value-organisasi-dan-personal-credibility/img4.jpeg",
+        "bytes": 3100405
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri-seminar-branding-digital-ini-mengangkat-tema-digital-authority-strategi-pemanfaatan-media-sosial-untuk-membangun-brand-value-organisasi-dan-personal-credibility/img5.jpeg",
+        "bytes": 3096490
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri/616cc811-0031-46f4-846f-0989d83dc94b/83db61fe055a3243e449654d7df458f856e4674e5ff0d74a02aeab464f2dea92.webp",
+        "bytes": 2735044
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri/e2822dc4-0811-40d6-a4dd-89f6c06550e6/0c9484925347a8eafc55c35260892a992be2917e950370f6209c2aff258e9687.webp",
+        "bytes": 2727246
+      },
+      {
+        "path": "apps/web/public/uploads/proker/uin-madura/98dd65cc-1292-46f5-a242-0f352865a948/a7cc1151d5cc269d3a9315545fc6174f9f4816058699d571a5eef6f986e4d44d.webp",
+        "bytes": 2690618
+      },
+      {
+        "path": "apps/web/public/uploads/proker/unugiri-seminar-branding-digital-ini-mengangkat-tema-digital-authority-strategi-pemanfaatan-media-sosial-untuk-membangun-brand-value-organisasi-dan-personal-credibility/img6.jpeg",
+        "bytes": 2686881
+      }
+    ],
+    "jsChunkCount": 52,
+    "jsChunkBytes": 1296273,
+    "largestChunks": [
+      {
+        "file": "apps/web/.next/static/chunks/42oi50140zl7n.js",
+        "bytes": 228922,
+        "gzipBytes": 71576,
+        "brotliBytes": 61132
+      },
+      {
+        "file": "apps/web/.next/static/chunks/07--efgj7ugp6.js",
+        "bytes": 159932,
+        "gzipBytes": 43823,
+        "brotliBytes": 37192
+      },
+      {
+        "file": "apps/web/.next/static/chunks/2-ujz3w2kmk9r.js",
+        "bytes": 124105,
+        "gzipBytes": 41453,
+        "brotliBytes": 36460
+      },
+      {
+        "file": "apps/web/.next/static/chunks/0cz1d0mv5g_q7.js",
+        "bytes": 112594,
+        "gzipBytes": 39627,
+        "brotliBytes": 35158
+      },
+      {
+        "file": "apps/web/.next/static/chunks/0pqk77d0hc8l2.js",
+        "bytes": 49946,
+        "gzipBytes": 18565,
+        "brotliBytes": 16781
+      },
+      {
+        "file": "apps/web/.next/static/chunks/0aztpmcmyaml5.js",
+        "bytes": 40965,
+        "gzipBytes": 14395,
+        "brotliBytes": 12976
+      },
+      {
+        "file": "apps/web/.next/static/chunks/1a7ptp1ghp9w7.js",
+        "bytes": 37287,
+        "gzipBytes": 10272,
+        "brotliBytes": 9198
+      },
+      {
+        "file": "apps/web/.next/static/chunks/3xre5m3wu3od8.js",
+        "bytes": 34436,
+        "gzipBytes": 9458,
+        "brotliBytes": 8474
+      },
+      {
+        "file": "apps/web/.next/static/chunks/2ek316kpyipu8.js",
+        "bytes": 32109,
+        "gzipBytes": 9266,
+        "brotliBytes": 8290
+      },
+      {
+        "file": "apps/web/.next/static/chunks/1pfatuad4p3j0.js",
+        "bytes": 27692,
+        "gzipBytes": 9749,
+        "brotliBytes": 8634
+      }
+    ]
+  },
+  "requestIdEcho": [
+    {
+      "responseHeader": "audit-repeated-id",
+      "envelopeId": "audit-repeated-id"
+    },
+    {
+      "responseHeader": "audit-repeated-id",
+      "envelopeId": "audit-repeated-id"
+    }
+  ],
+  "imageProbe": {
+    "source": "/uploads/proker/uin-madura/cc9869e9-d213-4456-9902-ef9c6c78f3b4/afb17ff638e7d613b058be0d32fb017f7087889d4e9247d9e405a35124d36bf8.webp",
+    "sourceStatus": 200,
+    "sourceHeaders": {
+      "cache-control": "public, max-age=0",
+      "content-type": "image/webp",
+      "content-encoding": null,
+      "x-nextjs-cache": null,
+      "vary": null,
+      "x-content-type-options": null,
+      "content-security-policy": null,
+      "x-frame-options": null
+    },
+    "sourceBytes": 29944,
+    "optimizedStatus": 200,
+    "optimizedBytes": 17700,
+    "optimizedType": "image/webp",
+    "note": "Single image sample; source get text was discarded; compare multiple dimensions and CPU before tuning"
+  }
+}

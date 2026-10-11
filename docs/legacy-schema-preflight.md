@@ -4,11 +4,12 @@ This is an operator-only preparation workflow for the active legacy MySQL databa
 
 ## 1. Restore and verify a backup
 
-Use a temporary database name with the required `genbi_restore_` prefix. The target must not already exist.
+Use a fresh run-specific database name: `genbi_restore_` followed by 32 hexadecimal UUID characters. Generate a new name for every attempt; the target must not already exist.
 
 ```powershell
 $env:DATABASE_URL = "mysql://root:@localhost:3306/genbi_jatim"
-npm run preflight:legacy-schema -- restore .\backups\legacy.sql genbi_restore_issue18
+$restoreTarget = "genbi_restore_$([guid]::NewGuid().ToString('N'))"
+npm run preflight:legacy-schema -- restore .\backups\legacy.sql $restoreTarget
 ```
 
 The command compares the source and restored database for:
@@ -23,6 +24,11 @@ The backup SHA-256 and both inspection reports are printed as JSON. The temporar
 Successful verification writes `artifacts/migration/restore-verification.json` with the backup SHA-256, source/restored reports, source-after-restore check, target database, and an expiry. A new restore attempt first replaces older evidence with `status: "blocked"`, so stale successful evidence cannot authorize a later schema apply.
 
 The restore connects to the configured server but imports into the isolated temporary database only. It does not write to the source database.
+
+Two sanitizer rules matter when a dump is rejected or misbehaves:
+
+- `mysqldump --triggers/--routines/--events` wraps each trigger in `/*!50003 … */` and saves/restores the session mode through `@saved_sql_mode`. That pattern is accepted, but only when the same dump set the variable from `@@sql_mode` first; a `SET sql_mode = @some_variable` the dump never captured is still refused as ambiguous.
+- A trigger whose stored body ends with `;` cannot be re-created from its own textual dump: MySQL rejects it (`ERROR 1064 ... near '*/'`). Without `--force` the restore fails loudly, which is intended. A restore that *does* pass `--force` silently skips that one object, so always compare the trigger/routine/event inventory too — `npm run verify:backup-file` does that on a throwaway database for local backup files. Repair such definitions with `node scripts/repair-trigger-definition.mjs`, which requires the SHA-256 of the stored definition as its approval value.
 
 ## 2. Inspect the active schema and migration history
 
@@ -98,9 +104,10 @@ $env:MYSQL_BIN = "C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe"
 $env:BASELINE_REPORT_PATH = ".\artifacts\migration\issue18-legacy-schema-baseline.json"
 $env:RESTORE_EVIDENCE_PATH = ".\artifacts\migration\issue18-restore-verification.json"
 
+$restoreTarget = "genbi_restore_$([guid]::NewGuid().ToString('N'))"
 npm run preflight:legacy-schema -- restore `
   .\backups\genbi_jatim_pre_proker_reconciliation_20260923_141942.sql `
-  genbi_restore_issue18_local
+  $restoreTarget
 npm run preflight:legacy-schema -- inspect
 npm run preflight:legacy-schema -- baseline
 ```
