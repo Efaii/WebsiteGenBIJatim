@@ -216,16 +216,288 @@ export function compareRestore(source, restored) {
   return differences;
 }
 
+function tokenizeBackupSql(sql, startOffset = 0, executableContainer = null) {
+  const tokens = [];
+  let index = 0;
+  const isWordStart = (char) => /[a-zA-Z_$]/.test(char ?? '');
+  const isWordPart = (char) => /[a-zA-Z0-9_$]/.test(char ?? '');
+  const push = (kind, value, start, end, extra = {}) => tokens.push({
+    kind, value, start: startOffset + start, end: startOffset + end,
+    containerStart: executableContainer?.start ?? startOffset + start,
+    containerEnd: executableContainer?.end ?? startOffset + end,
+    versionTrusted: executableContainer?.versionTrusted ?? true,
+    ...extra,
+  });
+
+  while (index < sql.length) {
+    const char = sql[index];
+    if (/\s/.test(char)) { index += 1; continue; }
+    if (char === '#' || (char === '-' && sql[index + 1] === '-' && /[\s\x00-\x20]/.test(sql[index + 2] ?? ''))) {
+      const newline = sql.indexOf('\n', index + 1);
+      index = newline < 0 ? sql.length : newline + 1;
+      continue;
+    }
+    if (char === '/' && sql[index + 1] === '*') {
+      const close = sql.indexOf('*/', index + 2);
+      if (close < 0) throw new Error('Backup contains an unterminated block comment; refusing to restore it.');
+      const marker = sql.slice(index, index + 3).toLowerCase();
+      const mariaMarker = sql.slice(index, index + 4).toLowerCase() === '/*m!';
+      if (marker === '/*!' || mariaMarker) {
+        const bodyStart = index + (mariaMarker ? 4 : 3);
+        const body = sql.slice(bodyStart, close);
+        const version = /^\s*(\d{5,6})/.exec(body);
+        const versionLength = version?.[0].length ?? 0;
+        const executableStart = bodyStart + versionLength;
+        const parentVersionTrusted = executableContainer?.versionTrusted ?? true;
+        const versionTrusted = parentVersionTrusted && !mariaMarker && (!version || Number(version[1]) <= 80000);
+        tokens.push(...tokenizeBackupSql(sql.slice(executableStart, close), startOffset + executableStart, {
+          start: startOffset + index, end: startOffset + close + 2, versionTrusted,
+        }));
+      } else if (sql.slice(index + 2, close).includes('/*')) {
+        throw new Error('Backup contains nested non-executable block comments; refusing ambiguous SQL.');
+      }
+      index = close + 2;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') {
+      const quote = char;
+      const start = index++;
+      let value = '';
+      let closed = false;
+      let backslashEscapedQuote = false;
+      while (index < sql.length) {
+        if (sql[index] === '\\' && index + 1 < sql.length && quote !== '`') {
+          if (sql[index + 1] === quote) backslashEscapedQuote = true;
+          value += sql[index + 1];
+          index += 2;
+        } else if (sql[index] === quote && sql[index + 1] === quote) {
+          value += quote;
+          index += 2;
+        } else if (sql[index] === quote) {
+          index += 1;
+          closed = true;
+          break;
+        } else {
+          value += sql[index++];
+        }
+      }
+      if (!closed) throw new Error('Backup contains an unterminated quoted value; refusing to restore it.');
+      push(quote === "'" ? 'string' : 'identifier', value, start, index, { backslashEscapedQuote });
+      continue;
+    }
+    if (isWordStart(char)) {
+      const start = index++;
+      while (isWordPart(sql[index])) index += 1;
+      push('word', sql.slice(start, index), start, index);
+      continue;
+    }
+    push('symbol', char, index, index + 1);
+    index += 1;
+  }
+  return tokens;
+}
+
+const tokenWord = (token) => token?.kind === 'word' ? token.value.toLowerCase() : '';
+const isWord = (token, word) => tokenWord(token) === word;
+const isObjectIdentifier = (token) => token?.kind === 'word' || token?.kind === 'identifier';
+const isQualifiedObjectAt = (tokens, index) => isObjectIdentifier(tokens[index])
+  && tokens[index + 1]?.value === '.' && isObjectIdentifier(tokens[index + 2]);
+const isCrossDatabaseExpressionAt = (tokens, index) => isObjectIdentifier(tokens[index])
+  && tokens[index + 1]?.value === '.' && isObjectIdentifier(tokens[index + 2])
+  && ((tokens[index + 3]?.value === '.' && (isObjectIdentifier(tokens[index + 4]) || tokens[index + 4]?.value === '*'))
+    || tokens[index + 3]?.value === '(');
+
+function assertNoQualifiedObjectReferences(tokens) {
+  const rejectAt = (index) => {
+    if (isQualifiedObjectAt(tokens, index)) {
+      throw new Error(`Backup contains schema-qualified object reference through database ${tokens[index].value}; refusing a cross-database restore.`);
+    }
+  };
+  const skipModifiers = (index, modifiers) => {
+    let cursor = index;
+    while (modifiers.includes(tokenWord(tokens[cursor]))) cursor += 1;
+    return cursor;
+  };
+  const rejectCommaTargets = (start, stopWords) => {
+    let depth = 0;
+    for (let cursor = start; cursor < tokens.length; cursor += 1) {
+      const token = tokens[cursor];
+      const word = tokenWord(token);
+      if (depth === 0 && stopWords.includes(word)) break;
+      if (token.value === '(') depth += 1;
+      else if (token.value === ')') depth = Math.max(0, depth - 1);
+      else if (depth === 0 && token.value === ',') rejectAt(cursor + 1);
+    }
+  };
+  for (let index = 0; index < tokens.length; index += 1) {
+    const word = tokenWord(tokens[index]);
+    if (isCrossDatabaseExpressionAt(tokens, index)) {
+      throw new Error(`Backup contains schema-qualified object reference through database ${tokens[index].value}; refusing a cross-database restore.`);
+    }
+    if (word === 'truncate') {
+      const target = isWord(tokens[index + 1], 'table') ? index + 2 : index + 1;
+      rejectAt(target);
+    }
+    if (['from', 'join', 'references', 'call', 'table', 'tables', 'view', 'trigger', 'procedure', 'function', 'event'].includes(word)) {
+      let cursor = index + 1;
+      if (word === 'table') cursor = skipModifiers(cursor, ['if', 'not', 'exists', 'temporary']);
+      rejectAt(cursor);
+      if (word === 'from') rejectCommaTargets(cursor + 1, ['where', 'group', 'order', 'having', 'limit', 'union', 'set', 'returning', 'window', 'for', 'into', 'on']);
+      if (['table', 'tables'].includes(word) && tokens.slice(0, index).some((token) => ['drop', 'lock', 'rename'].some((candidate) => isWord(token, candidate)))) rejectCommaTargets(cursor + 1, ['to', 'using']);
+    }
+    if (word === 'update') {
+      const target = skipModifiers(index + 1, ['low_priority', 'ignore']);
+      rejectAt(target);
+      rejectCommaTargets(target + 1, ['set']);
+    }
+    if (word === 'delete') {
+      const target = skipModifiers(index + 1, ['low_priority', 'quick', 'ignore']);
+      rejectAt(target);
+      rejectCommaTargets(target + 1, ['from']);
+    }
+    if (word === 'insert' || word === 'replace') {
+      const into = tokens.findIndex((token, cursor) => cursor > index && isWord(token, 'into'));
+      if (into > index) rejectAt(into + 1);
+    }
+    if (word === 'rename' && isWord(tokens[index + 1], 'table')) {
+      for (let cursor = index + 2; cursor < tokens.length; cursor += 1) {
+        if (isWord(tokens[cursor], 'to')) rejectAt(cursor + 1);
+        else if (tokens[cursor].value === ',') rejectAt(cursor + 1);
+      }
+    }
+    if (word === 'to' && tokens.slice(0, index).some((token) => isWord(token, 'alter'))
+      && tokens.slice(0, index).some((token) => isWord(token, 'table'))) rejectAt(index + 1);
+    if (word === 'like' && tokens.slice(0, index).some((token) => isWord(token, 'create'))
+      && tokens.slice(0, index).some((token) => isWord(token, 'table'))) rejectAt(index + 1);
+    if (word === 'on' && tokens.slice(0, index).some((token) => isWord(token, 'trigger') || isWord(token, 'index'))) rejectAt(index + 1);
+  }
+}
+
 export function sanitizeBackupSql(sql, sourceDatabase) {
-  const escapedDatabase = sourceDatabase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const quotedSource = '(?:`?' + escapedDatabase + '`?)';
-  const sourceCreateDatabase = new RegExp('(^|\\n)\\s*CREATE\\s+(?:DATABASE|SCHEMA)\\s+(?:(?:/\\*!\\d+\\s+IF\\s+NOT\\s+EXISTS\\s*\\*/\\s*)|(?:IF\\s+NOT\\s+EXISTS\\s+))?' + quotedSource + '[^;]*;\\s*', 'gim');
-  const sourceUseDatabase = new RegExp('(^|\\n)\\s*USE\\s+' + quotedSource + '\\s*;\\s*', 'gim');
-  const sanitized = sql.replace(sourceCreateDatabase, '$1').replace(sourceUseDatabase, '$1');
-  const unsafe = /(^|\n)\s*(?:USE\s+|CREATE\s+(?:DATABASE|SCHEMA)\b|DROP\s+(?:DATABASE|SCHEMA)\b|ALTER\s+(?:DATABASE|SCHEMA)\b|RENAME\s+DATABASE\b)/im;
-  if (unsafe.test(sanitized)) throw new Error('Backup contains database-selection or database-DDL statements that do not target the configured source database; refusing to execute it in an isolated restore.');
-  const qualifiedSource = new RegExp('(?:`?' + escapedDatabase + '`?)\\s*\\.', 'i');
-  if (qualifiedSource.test(sanitized)) throw new Error(`Backup contains qualified references to source database ${sourceDatabase}; refusing to restore it.`);
+  if (typeof sql !== 'string' || typeof sourceDatabase !== 'string' || !/^[a-zA-Z0-9_]+$/.test(sourceDatabase)) {
+    throw new Error('Backup SQL and a simple source database name are required.');
+  }
+  const tokens = tokenizeBackupSql(sql);
+  const removals = [];
+  let statement = [];
+  let backslashEscapesKnown = false;
+  let oldSqlModeCaptured = false;
+  let savedSqlModeCaptured = false;
+  let savedSqlModeEscapes = false;
+  const inspectStatement = (delimiter) => {
+    if (!statement.length) return;
+    const firstWord = tokenWord(statement[0]);
+    if (statement.some((token) => token.backslashEscapedQuote) && !backslashEscapesKnown) {
+      throw new Error('Backup contains backslash-escaped quotes before a safe SQL_MODE is established; refusing ambiguous SQL.');
+    }
+    if (firstWord === 'set') {
+      const assignmentOperatorIndex = (index) => statement[index + 1]?.value === '=' ? index + 1
+        : statement[index + 1]?.value === ':' && statement[index + 2]?.value === '=' ? index + 2 : -1;
+      const assignmentValue = (operatorIndex) => {
+        let end = operatorIndex + 1;
+        while (end < statement.length && statement[end].value !== ',') end += 1;
+        return statement.slice(operatorIndex + 1, end);
+      };
+      /*
+       * mysqldump memakai dua variabel sesi: `@OLD_SQL_MODE` di header dump dan
+       * `@saved_sql_mode` di blok trigger/routine/event. Keduanya hanya boleh
+       * dipercaya bila dump ini sendiri yang menetapkannya dari @@SQL_MODE,
+       * sehingga nilai yang dipulihkan tidak berasal dari luar dump.
+       */
+      for (let index = 0; index < statement.length; index += 1) {
+        const operatorIndex = assignmentOperatorIndex(index);
+        const capturedName = isWord(statement[index], 'old_sql_mode') ? 'old_sql_mode'
+          : isWord(statement[index], 'saved_sql_mode') ? 'saved_sql_mode' : null;
+        if (!capturedName || statement[index - 1]?.value !== '@' || operatorIndex < 0) continue;
+        const value = assignmentValue(operatorIndex);
+        const capturesSessionMode = value.length === 3 && value[0].value === '@' && value[1].value === '@' && isWord(value[2], 'sql_mode');
+        const capturesQualifiedSessionMode = value.length === 5 && value[0].value === '@' && value[1].value === '@'
+          && isWord(value[2], 'session') && value[3].value === '.' && isWord(value[4], 'sql_mode');
+        if (!capturesSessionMode && !capturesQualifiedSessionMode) {
+          throw new Error(capturedName === 'saved_sql_mode'
+            ? 'Backup assigns @saved_sql_mode from an unverified value; refusing ambiguous SQL.'
+            : 'Backup assigns @OLD_SQL_MODE from an unverified value; refusing ambiguous SQL.');
+        }
+        if (statement.slice(index - 1, operatorIndex + 1 + value.length).every((part) => part.versionTrusted)) {
+          if (capturedName === 'saved_sql_mode') {
+            savedSqlModeCaptured = true;
+            // `@@sql_mode` adalah mode sesi dump; status escape yang sudah kita
+            // lacak sekarang disimpan untuk dipulihkan di akhir blok trigger.
+            savedSqlModeEscapes = backslashEscapesKnown;
+          } else oldSqlModeCaptured = true;
+        }
+      }
+      for (let index = 0; index < statement.length; index += 1) {
+        if (!isWord(statement[index], 'sql_mode')) continue;
+        const operatorIndex = assignmentOperatorIndex(index);
+        if (operatorIndex < 0) continue;
+        const value = assignmentValue(operatorIndex);
+        if (value.length === 1 && value[0].kind === 'string') {
+          if (/NO_BACKSLASH_ESCAPES/i.test(value[0].value)) throw new Error('Backup enables NO_BACKSLASH_ESCAPES; refusing ambiguous SQL parsing.');
+          if (statement.slice(index, operatorIndex + 1 + value.length).every((part) => part.versionTrusted)) backslashEscapesKnown = true;
+        } else if (value.length === 2 && value[0].value === '@' && isWord(value[1], 'old_sql_mode') && oldSqlModeCaptured) {
+          backslashEscapesKnown = false;
+        } else if (value.length === 2 && value[0].value === '@' && isWord(value[1], 'saved_sql_mode') && savedSqlModeCaptured) {
+          // Blok trigger/routine memulihkan mode sesi yang ia tangkap sendiri di
+          // atas; hasilnya hanya boleh sekuat status yang tersimpan saat itu.
+          backslashEscapesKnown = savedSqlModeEscapes;
+        } else {
+          throw new Error('Backup contains an unsupported dynamic SQL_MODE assignment; refusing ambiguous SQL.');
+        }
+      }
+    }
+    const useIndexes = statement.flatMap((token, index) => isWord(token, 'use') ? [index] : []);
+    const databaseCreateIndex = statement.findIndex((token, index) => isWord(token, 'create') && ['database', 'schema'].includes(tokenWord(statement[index + 1])));
+    const unsafeDdl = statement.some((token, index) => {
+      const word = tokenWord(token);
+      const next = tokenWord(statement[index + 1]);
+      return ((word === 'drop' || word === 'alter') && ['database', 'schema', 'user', 'role', 'server', 'tablespace'].includes(next))
+        || ((word === 'create' || word === 'rename') && ['user', 'role', 'server', 'tablespace'].includes(next))
+        || (word === 'rename' && next === 'database')
+        || (word === 'set' && statement.slice(index + 1, index + 6).some((part) => ['global', 'persist', 'persist_only', 'gtid_purged', 'sql_log_bin', 'password'].includes(tokenWord(part))))
+        || ['grant', 'revoke', 'flush', 'reset', 'shutdown', 'install', 'uninstall', 'prepare', 'execute'].includes(word);
+    });
+    const mysqlClientCommand = ['source', 'system', 'connect', 'quit', 'exit'].includes(firstWord)
+      || statement[0].value === '\\';
+    if (unsafeDdl || mysqlClientCommand) throw new Error('Backup contains unsafe database-control DDL, server-wide SET, or mysql-client commands; refusing to restore it.');
+
+    let strip = false;
+    if (useIndexes.length) {
+      if (useIndexes.length !== 1 || useIndexes[0] !== 0 || statement.length !== 2 || !isObjectIdentifier(statement[1])
+        || statement[1].value.toLowerCase() !== sourceDatabase.toLowerCase()) {
+        throw new Error('Backup contains database-selection directives other than USE of the configured source database; refusing to restore it.');
+      }
+      strip = true;
+    }
+    if (databaseCreateIndex >= 0) {
+      if (databaseCreateIndex !== 0 || !isWord(statement[1], 'database') && !isWord(statement[1], 'schema')) {
+        throw new Error('Backup contains database-selection or database-DDL statements outside the expected source CREATE DATABASE; refusing to restore it.');
+      }
+      let databaseIndex = 2;
+      if (isWord(statement[databaseIndex], 'if') && isWord(statement[databaseIndex + 1], 'not') && isWord(statement[databaseIndex + 2], 'exists')) databaseIndex += 3;
+      if (!isObjectIdentifier(statement[databaseIndex]) || statement[databaseIndex].value.toLowerCase() !== sourceDatabase.toLowerCase()) {
+        throw new Error('Backup CREATE DATABASE/SCHEMA does not target the configured source database; refusing to restore it.');
+      }
+      strip = true;
+    }
+    if (useIndexes.length && firstWord !== 'use') throw new Error('Backup contains an unexpected database-selection directive; refusing to restore it.');
+    if (strip) {
+      const start = Math.min(...statement.map((token) => token.containerStart));
+      const end = Math.max(delimiter?.end ?? statement.at(-1).end, ...statement.map((token) => token.containerEnd));
+      removals.push([start, end]);
+    } else {
+      assertNoQualifiedObjectReferences(statement);
+    }
+    statement = [];
+  };
+
+  for (const token of tokens) {
+    if (token.value === ';') inspectStatement(token);
+    else statement.push(token);
+  }
+  inspectStatement(null);
+  let sanitized = sql;
+  for (const [start, end] of removals.sort((left, right) => right[0] - left[0])) sanitized = `${sanitized.slice(0, start)}${sanitized.slice(end)}`;
   return sanitized;
 }
 
@@ -386,39 +658,51 @@ export async function inspect(connection) {
   };
 }
 
+export function validateLegacyRestoreDatabaseName(name, sourceDatabase) {
+  if (typeof name !== 'string' || !/^genbi_restore_[0-9a-f]{32}$/i.test(name)) {
+    throw new Error('Restore target must use the run-unique genbi_restore_<uuidhex> format.');
+  }
+  const canonical = name.toLowerCase();
+  if (canonical === String(sourceDatabase ?? '').toLowerCase()) {
+    throw new Error('Restore database must not alias the source database (case-insensitive).');
+  }
+  return canonical;
+}
+
 async function restoreBackup(connection, dumpFile, restoreDatabase) {
-  if (!/^genbi_restore_[a-zA-Z0-9_]+$/.test(restoreDatabase)) throw new Error('Restore target must use the isolated genbi_restore_ prefix.');
-  if (restoreDatabase === connection.database) throw new Error('Restore database must not be the source/production database.');
-  await writeRestoreEvidence({ status: 'blocked', updatedAt: new Date().toISOString(), sourceDatabase: connection.database, restoreDatabase, reason: 'Restore verification is in progress; evidence is not ready for schema or data migration.' });
-  const exists = await query(connection, `SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='${restoreDatabase}'`);
-  if (exists.length) throw new Error(`Restore target ${restoreDatabase} already exists; refusing to overwrite or drop it.`);
+  const targetDatabase = validateLegacyRestoreDatabaseName(restoreDatabase, connection.database);
+  await writeRestoreEvidence({ status: 'blocked', updatedAt: new Date().toISOString(), sourceDatabase: connection.database, restoreDatabase: targetDatabase, reason: 'Restore verification is in progress; evidence is not ready for schema or data migration.' });
+  const exists = await query(connection, `SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE LOWER(SCHEMA_NAME)=LOWER('${targetDatabase}')`);
+  if (exists.length) throw new Error(`Restore target ${targetDatabase} already exists; refusing to overwrite or drop it.`);
   const originalDump = await readFile(dumpFile);
   const dump = sanitizeBackupSql(originalDump.toString('utf8'), connection.database);
   if (!dump.length) throw new Error('Backup file is empty; refusing to restore it.');
   const sourceReport = await inspect(connection);
   const checksum = createHash('sha256').update(originalDump).digest('hex');
-  await runMysql(mysqlArgs(connection, ['-e', `CREATE DATABASE ${quoteIdentifier(restoreDatabase)} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`]), { capture: false });
+  let restoreDatabaseCreated = false;
+  await runMysql(mysqlArgs(connection, ['-e', `CREATE DATABASE ${quoteIdentifier(targetDatabase)} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`]), { capture: false });
+  restoreDatabaseCreated = true;
   let verified = false;
   let restoredReport;
   try {
-    await runMysql(mysqlArgs({ ...connection, database: restoreDatabase }, [], true), { input: Buffer.from(`USE \`${restoreDatabase}\`;\n${dump}`), capture: false });
-    const report = await inspect({ ...connection, database: restoreDatabase });
+    await runMysql(mysqlArgs({ ...connection, database: targetDatabase }, [], true), { input: Buffer.from(`USE \`${targetDatabase}\`;\n${dump}`), capture: false });
+    const report = await inspect({ ...connection, database: targetDatabase });
     const differences = compareRestore(sourceReport, report);
     if (differences.length) throw new Error(`Restore verification mismatch: ${differences.join('; ')}.`);
     restoredReport = report;
     verified = true;
   } catch (error) {
-    throw new Error(`Backup restore/verification failed. Temporary database ${restoreDatabase} was ${process.env.KEEP_RESTORE_DATABASE === '1' ? 'retained for diagnosis' : 'created only for this failed check and is eligible for cleanup'}; it was not marked ready for data migration. ${error.message}`);
+    throw new Error(`Backup restore/verification failed. Temporary database ${targetDatabase} was ${process.env.KEEP_RESTORE_DATABASE === '1' ? 'retained for diagnosis' : 'created only for this failed check and is eligible for cleanup'}; it was not marked ready for data migration. ${error.message}`);
   } finally {
-    if (verified || process.env.KEEP_RESTORE_DATABASE !== '1') {
-      await runMysql(mysqlArgs(connection, ['-e', `DROP DATABASE ${quoteIdentifier(restoreDatabase)}`]), { capture: false });
+    if (restoreDatabaseCreated && (verified || process.env.KEEP_RESTORE_DATABASE !== '1')) {
+      await runMysql(mysqlArgs(connection, ['-e', `DROP DATABASE ${quoteIdentifier(targetDatabase)}`]), { capture: false });
     }
   }
   const sourceAfter = await inspect(connection);
   const sourceDifferences = compareRestore(sourceReport, sourceAfter);
   if (sourceDifferences.length) throw new Error(`Source database changed during restore verification: ${sourceDifferences.join('; ')}.`);
   const restoreTtlMs = Number(process.env.RESTORE_EVIDENCE_TTL_MS ?? defaultRestoreEvidenceTtlMs);
-  const unsignedEvidence = { status: 'verified', verifiedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + (Number.isFinite(restoreTtlMs) && restoreTtlMs > 0 ? restoreTtlMs : defaultRestoreEvidenceTtlMs)).toISOString(), sourceDatabase: connection.database, restoreDatabase, backupSha256: checksum, source: sourceReport, restoredDatabase: restoredReport, sourceAfter };
+  const unsignedEvidence = { status: 'verified', verifiedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + (Number.isFinite(restoreTtlMs) && restoreTtlMs > 0 ? restoreTtlMs : defaultRestoreEvidenceTtlMs)).toISOString(), sourceDatabase: connection.database, restoreDatabase: targetDatabase, backupSha256: checksum, source: sourceReport, restoredDatabase: restoredReport, sourceAfter };
   const evidence = { ...unsignedEvidence, evidenceSha256: restoreEvidenceSha256(unsignedEvidence) };
   await writeRestoreEvidence(evidence);
   console.log(JSON.stringify(evidence, null, 2));
@@ -437,7 +721,7 @@ async function main() {
   const connection = parseDatabaseUrl(process.env.DATABASE_URL ?? '');
   if (command === 'restore') {
     const [dumpFile, restoreDatabase] = args;
-    if (!dumpFile || !restoreDatabase) throw new Error('Usage: node scripts/legacy-schema-preflight.mjs restore <backup.sql> <genbi_restore_name>');
+    if (!dumpFile || !restoreDatabase) throw new Error('Usage: node scripts/legacy-schema-preflight.mjs restore <backup.sql> <genbi_restore_32_hex_uuid>');
     await restoreBackup(connection, path.resolve(dumpFile), restoreDatabase);
     return;
   }

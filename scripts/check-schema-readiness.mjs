@@ -51,6 +51,7 @@ export function databaseNameFromUrl(value) {
 }
 
 const restoreEvidenceFields = ['status', 'sourceDatabase', 'restoreDatabase', 'backupSha256', 'verifiedAt', 'expiresAt', 'evidenceSha256'];
+const isolatedRestoreDatabasePattern = /^genbi_restore_[0-9a-f]{32}$/i;
 
 const assertSameRestoreEvidence = (left, right) => {
   if (restoreEvidenceFields.some((field) => left?.[field] !== right?.[field])) throw new Error('Schema readiness restore evidence does not match the current restore verification; deployment is blocked.');
@@ -69,7 +70,7 @@ export function validateSchemaReadiness(readiness, { database, planHash, restore
   if (readiness.migrationSetHash !== prismaMigrationSetHash(readiness.migrationSet)) throw new Error('Schema readiness Prisma migration inventory digest is invalid; deployment is blocked.');
   const recordedRestore = readiness.restoreEvidence;
   const recordedRestoreExpiry = Date.parse(recordedRestore?.expiresAt ?? '');
-  if (!recordedRestore || recordedRestore.status !== 'verified' || recordedRestore.sourceDatabase !== database || !recordedRestore.backupSha256 || !/^[a-f0-9]{64}$/i.test(recordedRestore.backupSha256) || !recordedRestore.restoreDatabase || !/^genbi_restore_[a-zA-Z0-9_]+$/.test(recordedRestore.restoreDatabase) || !recordedRestore.verifiedAt || !Number.isFinite(Date.parse(recordedRestore.verifiedAt)) || !recordedRestore.expiresAt || !Number.isFinite(recordedRestoreExpiry) || recordedRestoreExpiry <= now || !recordedRestore.evidenceSha256 || !/^[a-f0-9]{64}$/i.test(recordedRestore.evidenceSha256)) throw new Error('Schema readiness does not bind a current restore verification; deployment is blocked.');
+  if (!recordedRestore || recordedRestore.status !== 'verified' || recordedRestore.sourceDatabase !== database || !recordedRestore.backupSha256 || !/^[a-f0-9]{64}$/i.test(recordedRestore.backupSha256) || !recordedRestore.restoreDatabase || !isolatedRestoreDatabasePattern.test(recordedRestore.restoreDatabase) || recordedRestore.restoreDatabase.toLowerCase() === database.toLowerCase() || !recordedRestore.verifiedAt || !Number.isFinite(Date.parse(recordedRestore.verifiedAt)) || !recordedRestore.expiresAt || !Number.isFinite(recordedRestoreExpiry) || recordedRestoreExpiry <= now || !recordedRestore.evidenceSha256 || !/^[a-f0-9]{64}$/i.test(recordedRestore.evidenceSha256)) throw new Error('Schema readiness does not bind a current restore verification; deployment is blocked.');
   if (!restoreEvidence) throw new Error('Schema readiness is missing current restore verification; deployment is blocked.');
   assertSameRestoreEvidence(recordedRestore, restoreEvidence);
   return readiness;
@@ -79,7 +80,7 @@ export function validateRestoreEvidence(evidence, { database, now = Date.now() }
   if (evidence.status !== 'verified') throw new Error(`Backup restore evidence is ${String(evidence.status ?? 'missing')}; deployment is blocked.`);
   if (evidence.sourceDatabase !== database) throw new Error(`Backup restore evidence targets ${String(evidence.sourceDatabase ?? 'unknown')}, not ${database}; deployment is blocked.`);
   if (!evidence.backupSha256 || !/^[a-f0-9]{64}$/i.test(evidence.backupSha256)) throw new Error('Backup restore evidence is missing a valid SHA-256; deployment is blocked.');
-  if (!evidence.restoreDatabase || !/^genbi_restore_[a-zA-Z0-9_]+$/.test(evidence.restoreDatabase)) throw new Error('Backup restore evidence is missing a valid isolated restore database; deployment is blocked.');
+  if (!evidence.restoreDatabase || !isolatedRestoreDatabasePattern.test(evidence.restoreDatabase) || evidence.restoreDatabase.toLowerCase() === database.toLowerCase()) throw new Error('Backup restore evidence is missing a valid run-unique isolated restore database; deployment is blocked.');
   if (!evidence.verifiedAt || !Number.isFinite(Date.parse(evidence.verifiedAt))) throw new Error('Backup restore evidence is missing a valid verification timestamp; deployment is blocked.');
   if (!evidence.evidenceSha256 || !/^[a-f0-9]{64}$/i.test(evidence.evidenceSha256) || evidence.evidenceSha256 !== restoreEvidenceSha256(evidence)) throw new Error('Backup restore evidence digest is missing or invalid; deployment is blocked.');
   const expiry = Date.parse(evidence.expiresAt ?? '');

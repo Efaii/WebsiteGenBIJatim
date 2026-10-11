@@ -14,11 +14,14 @@
     "evidence:readiness": "node scripts/write-readiness-evidence.mjs",
     "guard:staging-reset": "node scripts/guard-staging-reset.mjs",
     "verify:backup-restore": "node scripts/verify-mysql-backup-restore.mjs",
+    "verify:backup-file": "node scripts/verify-backup-file-restore.mjs",
+    "verify:production-env": "node scripts/validate-production-env.mjs",
     "preflight:legacy-schema": "node scripts/legacy-schema-preflight.mjs",
     "check:schema-readiness": "node scripts/check-schema-readiness.mjs",
     "test:legacy-schema-preflight": "node --test scripts/legacy-schema-preflight.test.mjs",
     "test:proker-promotion": "node --test scripts/proker-promotion.test.mjs",
     "verify:initial-production": "node scripts/verify-initial-production.mjs",
+    "smoke:runtime": "node docs/optimization/phase0-runtime-smoke.mjs",
     "test:initial-production-verification": "node --test scripts/verify-initial-production.test.mjs",
     "proker-promotion": "node scripts/proker-promotion.mjs",
     "check:migration-mode": "node scripts/check-migration-mode.mjs",
@@ -29,7 +32,7 @@
     "turbo": "2.11.2"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.9.0"
   },
   "packageManager": "npm@10.0.0"
 }

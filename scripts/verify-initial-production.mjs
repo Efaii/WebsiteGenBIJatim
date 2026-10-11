@@ -11,29 +11,32 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_TARGET_DATABASE_URL = 'mysql://root:@localhost:3306/genbi_jatim_initial_production';
 export const DEVELOPMENT_DATABASE_NAMES = new Set(['genbi_jatim', 'genbi_jatim_shadow', 'genbi_jatim_test']);
 
+// Mirrors the approved release definition in apps/api/src/domain/membership-release.ts
+// (MEMBERSHIP_EXPECTED_TOTAL = 623, MEMBERSHIP_EXPECTED_NO_DIVISION_TOTAL = 101).
+// The earlier 619/127/unair-112/unesa-64 literals predated the UNAIR 114 + UNESA 66 release.
 export const APPROVED_BASELINE = Object.freeze({
   programTotal: 153,
   programPublished: 139,
   programArchived: 14,
   programExecutionCancelled: 12,
   childPhotoRows: 431,
-  membershipTotal: 619,
-  membershipNoDivision: 127,
+  membershipTotal: 623,
+  membershipNoDivision: 101,
   membershipByCommissariat: Object.freeze({
     its: 87,
     pens: 48,
     'uin-madura': 50,
     uinsa: 83,
-    unair: 112,
-    unesa: 64,
+    unair: 114,
+    unesa: 66,
     unugiri: 50,
     upnvjt: 50,
     utm: 75,
   }),
   sourceImages: 186,
   publicProgramList: 139,
-  publicAwardee: 619,
-  publicMembership: 619,
+  publicAwardee: 623,
+  publicMembership: 623,
 });
 
 export const assertCleanTargetDatabase = (databaseName, { allowedPrefix = 'genbi_jatim_initial_production' } = {}) => {
