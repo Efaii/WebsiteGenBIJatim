@@ -81,9 +81,10 @@ export function AccountManager({
   const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<CreateForm>({ ...EMPTY_FORM });
-  const [divisions, setDivisions] = useState<
-    Array<{ id: string; name: string }>
-  >([]);
+  const [divisionOptions, setDivisionOptions] = useState<{
+    scopeKey: string;
+    divisions: Array<{ id: string; name: string }>;
+  } | null>(null);
   const [resetTarget, setResetTarget] = useState<CmsOperatorAccount | null>(
     null,
   );
@@ -103,6 +104,14 @@ export function AccountManager({
     () => periods.filter((item) => item.commissariatId === form.commissariatId),
     [periods, form.commissariatId],
   );
+  const divisionScopeKey =
+    form.role === "SEKRETARIS_DIVISI" && form.commissariatId && form.periodId
+      ? `${form.commissariatId}\u0000${form.periodId}`
+      : null;
+  const divisions =
+    divisionScopeKey && divisionOptions?.scopeKey === divisionScopeKey
+      ? divisionOptions.divisions
+      : [];
 
   useEffect(() => {
     if (
@@ -110,9 +119,9 @@ export function AccountManager({
       !form.commissariatId ||
       !form.periodId
     ) {
-      setDivisions([]);
       return;
     }
+    const scopeKey = `${form.commissariatId}\u0000${form.periodId}`;
     let cancelled = false;
     void (async () => {
       try {
@@ -120,9 +129,9 @@ export function AccountManager({
           form.commissariatId,
           form.periodId,
         );
-        if (!cancelled) setDivisions(scoped.divisions);
+        if (!cancelled) setDivisionOptions({ scopeKey, divisions: scoped.divisions });
       } catch {
-        if (!cancelled) setDivisions([]);
+        if (!cancelled) setDivisionOptions({ scopeKey, divisions: [] });
       }
     })();
     return () => {
@@ -131,6 +140,7 @@ export function AccountManager({
   }, [form.role, form.commissariatId, form.periodId]);
 
   const openCreate = () => {
+    setDivisionOptions(null);
     setForm({ ...EMPTY_FORM });
     setCreateOpen(true);
     setResetTarget(null);
@@ -328,13 +338,14 @@ export function AccountManager({
                   id="akun-role"
                   className={`${FIELD} mt-1`}
                   value={form.role}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    setDivisionOptions(null);
                     setForm((prev) => ({
                       ...prev,
                       role: event.target.value as CmsOperatorRole,
                       divisionId: "",
-                    }))
-                  }
+                    }));
+                  }}
                 >
                   {ROLE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -354,14 +365,15 @@ export function AccountManager({
                       id="akun-komisariat"
                       className={`${FIELD} mt-1`}
                       value={form.commissariatId}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        setDivisionOptions(null);
                         setForm((prev) => ({
                           ...prev,
                           commissariatId: event.target.value,
                           periodId: "",
                           divisionId: "",
-                        }))
-                      }
+                        }));
+                      }}
                       required
                     >
                       <option value="">Pilih komisariat</option>
@@ -381,13 +393,14 @@ export function AccountManager({
                       id="akun-periode"
                       className={`${FIELD} mt-1`}
                       value={form.periodId}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        setDivisionOptions(null);
                         setForm((prev) => ({
                           ...prev,
                           periodId: event.target.value,
                           divisionId: "",
-                        }))
-                      }
+                        }));
+                      }}
                       required
                     >
                       <option value="">Pilih periode</option>

@@ -1,4 +1,5 @@
 import { CommissariatData } from "@repo/types";
+import { apiFetch } from "./api-fetch.mjs";
 
 const API_BASE =
   process.env.API_URL ||
@@ -20,20 +21,20 @@ export type CommissariatSummary = {
 };
 
 export const getAllCommissariats = async (): Promise<CommissariatSummary[]> => {
-  const res = await fetch(`${API_BASE}/commissariats`, PUBLIC_CACHE);
+  const res = await apiFetch(`${API_BASE}/commissariats`, PUBLIC_CACHE);
   if (!res.ok) throw new Error(`Failed to fetch commissariats: ${res.status}`);
   return await res.json();
 };
 
 export const getCommissariatBySlug = async (slug: string): Promise<CommissariatData | null> => {
-  const res = await fetch(`${API_BASE}/commissariats/${slug}`, PUBLIC_CACHE);
+  const res = await apiFetch(`${API_BASE}/commissariats/${encodeURIComponent(slug)}`, PUBLIC_CACHE);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Failed to fetch commissariat ${slug}: ${res.status}`);
   return await res.json();
 };
 
 export const getCommissariatCount = async (): Promise<number> => {
-  const res = await fetch(`${API_BASE}/commissariats`, PUBLIC_CACHE);
+  const res = await apiFetch(`${API_BASE}/commissariats`, PUBLIC_CACHE);
   if (!res.ok) throw new Error(`Failed to fetch commissariats: ${res.status}`);
   const data = await res.json();
   return Array.isArray(data) ? data.length : 0;
@@ -44,7 +45,7 @@ export const getGlobalCommissariatStats = async (): Promise<{
   totalCommissariats: number;
   totalMembers: number;
 }> => {
-  const res = await fetch(`${API_BASE}/commissariats/stats`, PUBLIC_CACHE);
+  const res = await apiFetch(`${API_BASE}/commissariats/stats`, PUBLIC_CACHE);
   if (!res.ok) throw new Error(`Failed to fetch commissariat stats: ${res.status}`);
   return await res.json();
 };
@@ -61,8 +62,8 @@ export const getCommissariatStructure = async (
   slug: string,
   period: string,
 ): Promise<CommissariatStructure | null> => {
-  const res = await fetch(
-    `${API_BASE}/v1/commissariats/${slug}/structure?period=${encodeURIComponent(period)}`,
+  const res = await apiFetch(
+    `${API_BASE}/v1/commissariats/${encodeURIComponent(slug)}/structure?period=${encodeURIComponent(period)}`,
     PUBLIC_CACHE,
   );
   if (res.status === 404) return null;
@@ -84,7 +85,7 @@ export const getCommissariatAwardees = async (
   slug: string,
   period: string,
 ): Promise<CommissariatAwardee[]> => {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/v1/awardees?period=${encodeURIComponent(period)}&commissariatSlug=${encodeURIComponent(slug)}`,
     PUBLIC_CACHE,
   );

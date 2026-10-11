@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -14,7 +13,6 @@ import {
 } from "@/components/MotionWrapper";
 import { PageBackground } from "@/components/PageBackground";
 import Image from "next/image";
-import { BPHMember } from "@/components/MemberDetailModal";
 import {
   Crown,
   Shield,
@@ -24,7 +22,6 @@ import {
   Megaphone,
   Rocket,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 const commissariats = [
   { id: "unair", name: "Universitas Airlangga", logo: "/assets/logos/unair.webp" },
@@ -38,53 +35,7 @@ const commissariats = [
   { id: "upnvjt", name: "UPN Veteran Jawa Timur", logo: "/assets/logos/upnvjt.webp" },
 ];
 
-const MemberListItem = ({
-  member,
-  onClick,
-  hideRole = false,
-}: {
-  member: BPHMember;
-  onClick: () => void;
-  hideRole?: boolean;
-}) => {
-  return (
-    <div
-      onClick={onClick}
-      className={cn(
-        "flex items-center gap-4 p-4 rounded-xl border border-transparent hover:bg-white/5 hover:border-cyan-500/20 transition-all cursor-pointer group/item",
-        hideRole ? "py-4" : "",
-      )}
-    >
-      <div className="w-12 h-12 rounded-full overflow-hidden border border-white/20 flex-shrink-0 group-hover/item:border-cyan-400 transition-colors">
-        <Image
-          src={member.image}
-          alt={member.name}
-          width={48}
-          height={48}
-          className="w-full h-full object-cover"
-        />
-      </div>
-      <div className="flex-1 text-left flex flex-col justify-center min-h-[3rem]">
-        <p className="font-bold text-white text-sm group-hover/item:text-cyan-200 transition-colors line-clamp-1 leading-tight">
-          {member.name}
-        </p>
-        {!hideRole && (
-          <p className="text-xs text-blue-200/60 mt-0.5 leading-snug">
-            {member.role}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-};
-
 export default function AboutClient() {
-  const scrollAnchorRef = useRef<HTMLDivElement>(null);
-  const [selectedMember, setSelectedMember] = useState<BPHMember | null>(null);
-  const [activeTab, setActiveTab] = useState<"struktur" | "proker" | "arsip">(
-    "struktur",
-  );
-
   return (
     <div className="flex min-h-screen flex-col bg-transparent text-white selection:bg-cyan-500 selection:text-white relative">
       <Navbar />

@@ -18,10 +18,7 @@ import { FadeIn, SlideUp } from "@/components/MotionWrapper";
 import { cn, normalizeAssetUrl } from "@/lib/utils";
 import type { GalleryImage } from "@/types/news-gallery.types";
 
-import {
-  getProgramById,
-  getAllProgramIds,
-} from "@/lib/services/program.service";
+import { getProgramById } from "@/lib/services/program.service";
 import {
   isPublicProgramItem,
   programDateLabel,
@@ -88,7 +85,12 @@ export async function generateMetadata({
   await connection();
   const { id } = await params;
   const program = await getProgramById(id);
-  if (!program) return { title: "Program kerja tidak ditemukan | GenBI Jatim" };
+  if (!program) {
+    return {
+      title: "Program kerja tidak ditemukan | GenBI Jatim",
+      robots: { index: false, follow: false },
+    };
+  }
 
   const description =
     typeof program.description === "string" && program.description.length > 0
@@ -99,19 +101,6 @@ export async function generateMetadata({
     title: `${program.title} | Program Kerja GenBI Jatim`,
     description,
   };
-}
-
-export async function generateStaticParams() {
-  // Build produksi tidak boleh gagal hanya karena API mati (S6): kembalikan
-  // daftar kosong dan biarkan route dirender on-demand.
-  try {
-    return await getAllProgramIds();
-  } catch {
-    console.warn(
-      "[program/[id]] generateStaticParams: API tidak tersedia, route dirender on-demand.",
-    );
-    return [];
-  }
 }
 
 function getStatusPresentation(status: string) {

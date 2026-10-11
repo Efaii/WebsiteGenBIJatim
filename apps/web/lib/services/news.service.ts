@@ -1,3 +1,6 @@
+import { apiFetch } from "./api-fetch.mjs";
+import { collectPaginatedItems } from "./news-pagination.mjs";
+
 const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 const API_URL =
   (typeof window === "undefined" ? process.env.API_URL : undefined) ||
@@ -43,7 +46,7 @@ const publicGet = async <T>(
   for (const [key, value] of Object.entries(params ?? {})) {
     url.searchParams.set(key, String(value));
   }
-  const response = await fetch(
+  const response = await apiFetch(
     url,
     options.fresh ? { cache: "no-store" } : { next: { revalidate: PUBLIC_REVALIDATE_SECONDS } },
   );
@@ -57,6 +60,41 @@ const publicGet = async <T>(
   return body.data as T;
 };
 
+const getPublishedNewsPage = async (page: number, pageSize: number) => {
+  const url = new URL(API_URL.replace(/\/$/, "") + "/v1/news");
+  url.searchParams.set("page", String(page));
+  url.searchParams.set("pageSize", String(pageSize));
+
+  const response = await apiFetch(url, {
+    next: { revalidate: PUBLIC_REVALIDATE_SECONDS },
+  });
+  if (!response.ok) {
+    throw new Error(`Public news API error: ${response.status}`);
+  }
+
+  const body = (await response.json()) as {
+    data?: unknown;
+    meta?: {
+      pagination?: {
+        page?: unknown;
+        hasNextPage?: unknown;
+      };
+    };
+  };
+  if (!Array.isArray(body.data)) {
+    throw new Error("Public news API returned an invalid page");
+  }
+
+  const pagination = body.meta?.pagination;
+  return {
+    items: body.data as PublicNewsSummary[],
+    ...(typeof pagination?.page === "number" ? { page: pagination.page } : {}),
+    ...(typeof pagination?.hasNextPage === "boolean"
+      ? { hasNextPage: pagination.hasNextPage }
+      : {}),
+  };
+};
+
 /**
  * Service berita publik (`/api/v1/news`).
  *
@@ -65,13 +103,15 @@ const publicGet = async <T>(
  * jadi mengembalikan `null` tanpa menulis apa pun ke console.
  */
 /**
- * Daftar berita terbit untuk halaman `/news`.
- * API membatasi `pageSize` maksimum 100; paginasi daftar berita menyusul di
- * pekerjaan terpisah (lihat spec §4 temuan baru bila diperlukan).
+ * Daftar berita terbit untuk halaman `/news` dan sitemap.
+ * Baca seluruh halaman API berurutan agar koleksi di atas 100 tidak terpotong;
+ * urutan API terbaru-dulu tetap dipertahankan.
  */
-export const getAllNews = async (): Promise<PublicNewsSummary[]> => {
-  return publicGet<PublicNewsSummary[]>("", { pageSize: 100 });
-};
+export const getAllNews = async (): Promise<PublicNewsSummary[]> =>
+  collectPaginatedItems(getPublishedNewsPage, {
+    pageSize: 100,
+    key: (item) => item.id,
+  });
 
 /** Latest published news summaries for the detail sidebar. */
 export const getRecentNews = async (

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import api from "@/lib/api";
 
@@ -18,7 +19,7 @@ export type CmsSessionInfo = {
  * kebenaran sesi. `null` berarti tidak ada sesi yang valid (bisa karena cookie
  * belum ada, kedaluwarsa, dicabut, atau akun dinonaktifkan).
  */
-export const readCmsSession = async (): Promise<CmsSessionInfo | null> => {
+export const readCmsSession = cache(async (): Promise<CmsSessionInfo | null> => {
   const store = await cookies();
   const token = store.get("genbi_cms_session")?.value;
   if (!token) return null;
@@ -31,4 +32,4 @@ export const readCmsSession = async (): Promise<CmsSessionInfo | null> => {
   } catch {
     return null;
   }
-};
+});

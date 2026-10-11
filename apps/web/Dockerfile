@@ -1,4 +1,5 @@
-# NEXT_PUBLIC_API_URL and SITE_URL are baked into the Next.js build.
+# NEXT_PUBLIC_API_URL is baked into the client build. SITE_URL is set for build-time
+# metadata and must also be supplied to the runtime container by Compose.
 # Server-only API_URL is supplied at container runtime by Compose.
 FROM node:22-bookworm-slim AS build
 WORKDIR /workspace
@@ -19,7 +20,7 @@ RUN npm run build --workspace=@repo/types \
  && node -e "const fs=require('fs');const p='apps/web/.next/standalone/apps/web/server.js';if(!fs.existsSync(p))throw new Error('Next standalone output missing: ' + p);"
 
 FROM node:22-bookworm-slim AS runtime
-ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 API_URL=http://api:5000/api
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 API_URL=http://api:5000/api SITE_URL=https://example.invalid
 WORKDIR /workspace/apps/web
 COPY --from=build --chown=node:node /workspace/apps/web/.next/standalone/apps/web ./
 COPY --from=build --chown=node:node /workspace/apps/web/.next/static ./.next/static

@@ -50,7 +50,12 @@ export async function generateMetadata({
   await connection();
   const { slug } = await params;
   const news = await getNewsBySlug(slug);
-  if (!news) return { title: "Berita tidak ditemukan | GenBI Jatim" };
+  if (!news) {
+    return {
+      title: "Berita tidak ditemukan | GenBI Jatim",
+      robots: { index: false, follow: false },
+    };
+  }
 
   const cover = imageUrl(news);
   return {

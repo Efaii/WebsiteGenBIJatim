@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import {
   getCommissariatBySlug,
-  getAllCommissariats,
   getCommissariatAwardees,
   getCommissariatStructure,
 } from "@/lib/services/commissariat.service";
@@ -18,26 +17,16 @@ export async function generateMetadata({
   await connection();
   const { slug } = await params;
   const data = await getCommissariatBySlug(slug);
-  if (!data) return { title: "Komisariat Tidak Ditemukan - GenBI Jatim" };
+  if (!data) {
+    return {
+      title: "Komisariat Tidak Ditemukan - GenBI Jatim",
+      robots: { index: false, follow: false },
+    };
+  }
   return {
     title: `${data.name} - GenBI Jatim`,
     description: data.description,
   };
-}
-
-export async function generateStaticParams() {
-  // Build produksi tidak boleh gagal hanya karena API mati (S6).
-  try {
-    const commissariats = await getAllCommissariats();
-    return commissariats.map((c) => ({
-      slug: c.slug,
-    }));
-  } catch {
-    console.warn(
-      "[commissariat/[slug]] generateStaticParams: API tidak tersedia, route dirender on-demand.",
-    );
-    return [];
-  }
 }
 
 export default async function Page({

@@ -26,10 +26,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/contact",
   ];
 
-  const lastModified = new Date();
   const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${SITE_URL}${route}`,
-    lastModified,
     changeFrequency: route === "" ? "daily" : "weekly",
     priority: route === "" ? 1 : 0.7,
   }));
@@ -44,7 +42,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const commissariat of commissariats) {
     entries.push({
       url: `${SITE_URL}/commissariat/${commissariat.slug}`,
-      lastModified,
       changeFrequency: "weekly",
       priority: 0.6,
     });
@@ -53,7 +50,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const program of programs) {
     entries.push({
       url: `${SITE_URL}/program/${program.id}`,
-      lastModified,
       changeFrequency: "monthly",
       priority: 0.5,
     });
@@ -62,7 +58,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const period of periods.periods) {
     entries.push({
       url: `${SITE_URL}/profil/${periodSlug(period)}`,
-      lastModified,
       changeFrequency: "monthly",
       priority: 0.6,
     });
@@ -71,7 +66,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const item of news) {
     entries.push({
       url: `${SITE_URL}/news/${item.slug}`,
-      lastModified,
       changeFrequency: "monthly",
       priority: 0.5,
     });

@@ -1,3 +1,5 @@
+import { apiFetch } from "./api-fetch.mjs";
+
 const API_BASE =
   process.env.API_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
@@ -13,7 +15,7 @@ export type PublicPeriods = { periods: string[]; defaultPeriod: string };
  * error dilempar dan halaman yang memutuskan tampilannya.
  */
 export const getPublicPeriods = async (): Promise<PublicPeriods> => {
-  const response = await fetch(`${API_BASE}/v1/periods`, PUBLIC_CACHE);
+  const response = await apiFetch(`${API_BASE}/v1/periods`, PUBLIC_CACHE);
   if (!response.ok) throw new Error(`Public periods API error: ${response.status}`);
   const body = await response.json();
   const data = body.data as PublicPeriods | undefined;
@@ -32,7 +34,7 @@ export const periodFromSlug = (slug: string, periods: string[]) =>
 
 /** True when the period already has published public data (used for empty states). */
 export const getPeriodHasData = async (period: string): Promise<boolean> => {
-  const response = await fetch(`${API_BASE}/v1/awardees?period=${encodeURIComponent(period)}`, PUBLIC_CACHE);
+  const response = await apiFetch(`${API_BASE}/v1/awardees?period=${encodeURIComponent(period)}`, PUBLIC_CACHE);
   if (!response.ok) throw new Error(`Awardee API error: ${response.status}`);
   const body = await response.json();
   return (body.data?.summary?.total ?? 0) > 0;
