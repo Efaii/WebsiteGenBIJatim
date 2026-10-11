@@ -16,8 +16,8 @@ export const errorHandler = (
     errors?: unknown;
     fields?: unknown;
   };
-  const requestId =
-    res.locals?.requestId ?? req.header?.("x-request-id") ?? "unknown";
+  // Never use a caller-provided ID as a server request ID.
+  const requestId = res.locals?.requestId ?? "unknown";
 
   // Prisma Known Request Error handling
   if (err instanceof Prisma.PrismaClientKnownRequestError) {

@@ -1,10 +1,8 @@
-import { PrismaClient } from '@prisma/client';
 import { Request, Response } from 'express';
+import { prisma } from '../lib/prisma';
 import { DEFAULT_PUBLIC_PERIOD, PUBLIC_PERIODS } from '../domain/public-periods';
 import { buildPublicStructure } from '../domain/public-structure';
 import { sendSuccess } from '../middlewares/request-context.middleware';
-
-const prisma = new PrismaClient();
 
 const sendError = (res: Response, status: number, code: string, message: string) =>
   res.status(status).json({ error: { code, message }, meta: { requestId: res.locals.requestId } });

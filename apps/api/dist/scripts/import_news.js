@@ -22,6 +22,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
  * proker supaya halaman publik tidak menyajikan file raksasa.
  */
 const client_1 = require("@prisma/client");
+const rich_text_1 = require("../lib/rich-text");
 const promises_1 = __importDefault(require("fs/promises"));
 const path_1 = __importDefault(require("path"));
 const crypto_1 = __importDefault(require("crypto"));
@@ -162,7 +163,7 @@ const mirrorNews = async (mirrorUrl, slugs) => {
                     title: source.title,
                     slug: source.slug,
                     excerpt: source.excerpt,
-                    content: source.content,
+                    content: (0, rich_text_1.sanitizeRichText)(source.content),
                     category: source.category,
                     publicationStatus: source.publicationStatus,
                     publishedAt: source.publishedAt,
@@ -222,7 +223,7 @@ const main = async () => {
             console.warn(`[LEWAT] Folder ${article.folder} tidak punya gambar.`);
             continue;
         }
-        const content = section.paragraphs.join("\n\n");
+        const content = (0, rich_text_1.sanitizeRichText)(section.paragraphs.join("\n\n"));
         const excerpt = buildExcerpt(section.paragraphs[0] ?? "");
         if (!APPLY) {
             imported += 1;

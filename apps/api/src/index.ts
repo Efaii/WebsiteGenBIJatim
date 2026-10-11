@@ -26,6 +26,7 @@ import overviewRoutes from "./routes/overview.route";
 import helmet from "helmet";
 import { prisma } from "./lib/prisma";
 import { contactRateLimiter, loginRateLimiter } from "./middlewares/rate-limit.middleware";
+import { privateNoStore } from "./middlewares/private-no-store.middleware";
 
 dotenv.config();
 
@@ -59,9 +60,10 @@ app.use(
     credentials: true,
   }),
 );
+app.use("/api/v1/auth", privateNoStore);
+app.use(requestContext);
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
-app.use(requestContext);
 app.use(
   "/uploads",
   express.static(

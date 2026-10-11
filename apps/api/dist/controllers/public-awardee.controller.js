@@ -1,11 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.listPublicAwardees = void 0;
-const client_1 = require("@prisma/client");
+const prisma_1 = require("../lib/prisma");
 const public_periods_1 = require("../domain/public-periods");
 const public_membership_1 = require("../domain/public-membership");
 const request_context_middleware_1 = require("../middlewares/request-context.middleware");
-const prisma = new client_1.PrismaClient();
 const sendError = (res, status, code, message) => res.status(status).json({ error: { code, message }, meta: { requestId: res.locals.requestId } });
 /**
  * GET /api/v1/awardees?period=2025/2026&commissariatSlug=its
@@ -23,7 +22,7 @@ const listPublicAwardees = async (req, res) => {
     const commissariatSlug = typeof req.query.commissariatSlug === 'string' && req.query.commissariatSlug.trim()
         ? req.query.commissariatSlug.trim()
         : undefined;
-    const memberships = await prisma.membership.findMany({
+    const memberships = await prisma_1.prisma.membership.findMany({
         where: {
             publicationStatus: 'PUBLISHED',
             membershipStatus: 'ACTIVE',

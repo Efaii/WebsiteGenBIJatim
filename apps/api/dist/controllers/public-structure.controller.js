@@ -1,11 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getCommissariatStructure = void 0;
-const client_1 = require("@prisma/client");
+const prisma_1 = require("../lib/prisma");
 const public_periods_1 = require("../domain/public-periods");
 const public_structure_1 = require("../domain/public-structure");
 const request_context_middleware_1 = require("../middlewares/request-context.middleware");
-const prisma = new client_1.PrismaClient();
 const sendError = (res, status, code, message) => res.status(status).json({ error: { code, message }, meta: { requestId: res.locals.requestId } });
 /**
  * GET /api/v1/commissariats/:slug/structure?period=2025/2026
@@ -21,13 +20,13 @@ const getCommissariatStructure = async (req, res) => {
     const period = public_periods_1.PUBLIC_PERIODS.find((label) => label === requested);
     if (!period)
         return sendError(res, 400, 'VALIDATION_ERROR', `Unknown period "${requested}".`);
-    const commissariat = await prisma.commissariat.findUnique({
+    const commissariat = await prisma_1.prisma.commissariat.findUnique({
         where: { slug },
         select: { id: true, slug: true, name: true },
     });
     if (!commissariat)
         return sendError(res, 404, 'NOT_FOUND', 'Komisariat tidak ditemukan');
-    const memberships = await prisma.membership.findMany({
+    const memberships = await prisma_1.prisma.membership.findMany({
         where: {
             commissariatId: commissariat.id,
             period: { label: period },

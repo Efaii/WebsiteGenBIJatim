@@ -16,6 +16,7 @@ const crypto_1 = __importDefault(require("crypto"));
 const sharp_1 = __importDefault(require("sharp"));
 const storage_1 = require("../lib/storage");
 const rich_text_1 = require("../lib/rich-text");
+const pagination_1 = require("../domain/pagination");
 const publicNewsDir = () => (0, storage_1.publicStoragePath)("news");
 const privateNewsDir = () => (0, storage_1.privateStoragePath)("news");
 const privateStagedNewsPath = (filename) => (0, storage_1.privateStoragePath)(path_1.default.join("staged", "news", filename));
@@ -129,7 +130,7 @@ const publicProjection = (news) => {
         title: news.title,
         slug: news.slug,
         excerpt: news.excerpt,
-        content: news.content,
+        content: (0, rich_text_1.sanitizeRichText)(news.content),
         category: news.category,
         coverImage: images[0] ?? null,
         images,
@@ -178,8 +179,7 @@ const assertNewsScope = (req, news) => {
         throw new api_error_1.ApiError("FORBIDDEN", "The requested News is outside the active CMS scope.", 403);
 };
 const listPublishedNews = async (req, res) => {
-    const page = Math.max(1, Number(req.query.page) || 1);
-    const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 25));
+    const { page, pageSize, skip } = (0, pagination_1.parseNewsPagination)(req.query.page, req.query.pageSize);
     /*
      * `featured=1` mengembalikan pilihan beranda yang dikurasi admin global
      * (urut `featuredOrder`); tanpa itu, daftar biasa: terbaru lebih dulu.
@@ -197,13 +197,18 @@ const listPublishedNews = async (req, res) => {
             orderBy: featuredOnly
                 ? [{ featuredOrder: "asc" }, { id: "asc" }]
                 : [{ publishedAt: "desc" }, { id: "desc" }],
-            skip: (page - 1) * pageSize,
+            skip,
             take: pageSize,
         }),
         prisma_1.prisma.news.count({ where }),
     ]);
     return (0, request_context_middleware_1.sendSuccess)(res, items.map(publicProjection), {
-        pagination: { page, pageSize, total, hasNextPage: page * pageSize < total },
+        pagination: {
+            page,
+            pageSize,
+            total,
+            hasNextPage: skip < total && pageSize < total - skip,
+        },
     });
 };
 exports.listPublishedNews = listPublishedNews;
@@ -253,7 +258,10 @@ const parseNewsFields = (body) => {
         throw new api_error_1.ApiError("VALIDATION_ERROR", "Invalid News fields.", 400, {
             body: ["Unknown or invalid News fields"],
         });
-    return parsed.data;
+    const fields = parsed.data;
+    return fields.content === undefined
+        ? fields
+        : { ...fields, content: (0, rich_text_1.sanitizeRichText)(fields.content) };
 };
 const createDraftNews = async (req, res) => {
     const parsed = parseNewsFields(req.body);
@@ -284,7 +292,7 @@ const createDraftNews = async (req, res) => {
             title,
             slug: `${slug}-${Date.now()}`,
             excerpt: parsed.excerpt ?? "",
-            content: (0, rich_text_1.sanitizeRichText)(parsed.content ?? ""),
+            content: parsed.content ?? "",
             category: parsed.category ?? null,
             image: "",
             author,
@@ -334,9 +342,7 @@ const updateDraftNews = async (req, res) => {
             ...(fields.excerpt !== undefined
                 ? { excerpt: fields.excerpt.trim() }
                 : {}),
-            ...(fields.content !== undefined
-                ? { content: (0, rich_text_1.sanitizeRichText)(fields.content.trim()) }
-                : {}),
+            ...(fields.content !== undefined ? { content: fields.content } : {}),
             ...(fields.category !== undefined ? { category: fields.category } : {}),
             ...(fields.author !== undefined
                 ? { author: (0, news_lifecycle_1.normalizeNewsText)(fields.author, "author", 120) }
@@ -394,9 +400,7 @@ const createNewsRevision = async (req, res) => {
                 : news.title,
             slug: news.slug,
             excerpt: fields.excerpt ?? news.excerpt,
-            content: fields.content === undefined
-                ? news.content
-                : (0, rich_text_1.sanitizeRichText)(fields.content),
+            content: fields.content === undefined ? (0, rich_text_1.sanitizeRichText)(news.content) : fields.content,
             category: fields.category === undefined ? news.category : fields.category,
             publicationStatus: "DRAFT",
         },
@@ -444,9 +448,7 @@ const updateNewsRevision = async (req, res) => {
                 ? { title: (0, news_lifecycle_1.normalizeNewsText)(fields.title, "title", 160) }
                 : {}),
             ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
-            ...(fields.content !== undefined
-                ? { content: (0, rich_text_1.sanitizeRichText)(fields.content) }
-                : {}),
+            ...(fields.content !== undefined ? { content: fields.content } : {}),
             ...(fields.category !== undefined ? { category: fields.category } : {}),
             publicationStatus: "DRAFT",
         },
@@ -521,7 +523,7 @@ const transitionNewsRevision = async (req, res) => {
                     title: revision.title,
                     slug: revision.slug,
                     excerpt: revision.excerpt,
-                    content: revision.content,
+                    content: (0, rich_text_1.sanitizeRichText)(revision.content),
                     category: revision.category,
                     publicationStatus: "PUBLISHED",
                     publishedAt: now,
@@ -686,7 +688,11 @@ const transitionNews = async (req, res) => {
                 }
                 const published = await tx.news.update({
                     where: { id: news.id },
-                    data: { publicationStatus: to, publishedAt: new Date() },
+                    data: {
+                        content: (0, rich_text_1.sanitizeRichText)(news.content),
+                        publicationStatus: to,
+                        publishedAt: new Date(),
+                    },
                 });
                 await tx.auditEvent.create({
                     data: {

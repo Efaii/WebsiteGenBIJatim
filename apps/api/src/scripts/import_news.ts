@@ -17,6 +17,7 @@
  * proker supaya halaman publik tidak menyajikan file raksasa.
  */
 import { NewsCategory, PrismaClient } from "@prisma/client";
+import { sanitizeRichText } from "../lib/rich-text";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
@@ -168,7 +169,7 @@ const mirrorNews = async (mirrorUrl: string, slugs: string[]) => {
           title: source.title,
           slug: source.slug,
           excerpt: source.excerpt,
-          content: source.content,
+          content: sanitizeRichText(source.content),
           category: source.category,
           publicationStatus: source.publicationStatus,
           publishedAt: source.publishedAt,
@@ -235,7 +236,7 @@ const main = async () => {
       continue;
     }
 
-    const content = section.paragraphs.join("\n\n");
+    const content = sanitizeRichText(section.paragraphs.join("\n\n"));
     const excerpt = buildExcerpt(section.paragraphs[0] ?? "");
     if (!APPLY) {
       imported += 1;

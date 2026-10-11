@@ -32,6 +32,7 @@ const overview_route_1 = __importDefault(require("./routes/overview.route"));
 const helmet_1 = __importDefault(require("helmet"));
 const prisma_1 = require("./lib/prisma");
 const rate_limit_middleware_1 = require("./middlewares/rate-limit.middleware");
+const private_no_store_middleware_1 = require("./middlewares/private-no-store.middleware");
 dotenv_1.default.config();
 if (["staging", "production"].includes(process.env.NODE_ENV ?? ""))
     (0, runtime_config_1.assertRuntimeConfig)();
@@ -60,9 +61,10 @@ exports.app.use((0, cors_1.default)({
         : ["http://localhost:3000", "http://127.0.0.1:3000"],
     credentials: true,
 }));
+exports.app.use("/api/v1/auth", private_no_store_middleware_1.privateNoStore);
+exports.app.use(request_context_middleware_1.requestContext);
 exports.app.use(express_1.default.json({ limit: "1mb" }));
 exports.app.use((0, cookie_parser_1.default)());
-exports.app.use(request_context_middleware_1.requestContext);
 exports.app.use("/uploads", express_1.default.static(process.env.PUBLIC_STORAGE_ROOT ??
     path_1.default.join(__dirname, "../public/uploads"), { maxAge: "1d", immutable: false }));
 // Health Check

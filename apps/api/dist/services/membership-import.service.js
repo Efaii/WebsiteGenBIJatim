@@ -11,6 +11,7 @@ const client_1 = require("@prisma/client");
 const prisma_1 = require("../lib/prisma");
 const api_error_1 = require("../lib/api-error");
 const cms_scope_service_1 = require("./cms-scope.service");
+const membership_import_claim_1 = require("./membership-import-claim");
 const membership_release_1 = require("../domain/membership-release");
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_ROWS = 10000;
@@ -399,6 +400,16 @@ const purgeMembershipImportReports = async (cutoff = new Date(Date.now() - 90 * 
     return result.count;
 };
 exports.purgeMembershipImportReports = purgeMembershipImportReports;
+const getCommittedPreviewStatus = async (previewId) => {
+    const current = await prisma_1.prisma.membershipImportPreview.findUnique({
+        where: { id: previewId },
+        select: { status: true },
+    });
+    return current?.status === client_1.ImportPreviewStatus.COMMITTED ||
+        current?.status === client_1.ImportPreviewStatus.SUBMITTED
+        ? current.status
+        : null;
+};
 const commitMembershipPreview = async (session, previewId, options = {}) => {
     const preview = await prisma_1.prisma.membershipImportPreview.findUnique({
         where: { id: previewId },
@@ -414,10 +425,14 @@ const commitMembershipPreview = async (session, previewId, options = {}) => {
         throw new api_error_1.ApiError("CONFLICT", "Import batch is already approved.", 409);
     if (preview.status !== "PREVIEW_READY" && preview.status !== "REJECTED")
         throw new api_error_1.ApiError("CONFLICT", "Import preview cannot be committed.", 409);
-    if (preview.expiresAt <= new Date())
+    if (preview.expiresAt <= new Date()) {
+        const alreadyCommitted = await getCommittedPreviewStatus(preview.id);
+        if (alreadyCommitted)
+            return { previewId, status: alreadyCommitted, idempotent: true };
         throw new api_error_1.ApiError("CONFLICT", "Import preview has expired.", 409, {
             preview: ["PREVIEW_EXPIRED"],
         });
+    }
     if (preview.totalRows > 100 &&
         (!options.confirmLargeImport || !options.backupEvidenceId?.trim()))
         throw new api_error_1.ApiError("VALIDATION_ERROR", "Imports above 100 rows require explicit confirmation and backup evidence.", 400, {
@@ -438,14 +453,35 @@ const commitMembershipPreview = async (session, previewId, options = {}) => {
         if (preview.rows.some((row) => row.matchedMembershipId &&
             currentById.get(row.matchedMembershipId) !==
                 row.baselineUpdatedAt?.getTime())) {
-            await prisma_1.prisma.membershipImportPreview.update({
-                where: { id: preview.id },
+            const alreadyCommitted = await getCommittedPreviewStatus(preview.id);
+            if (alreadyCommitted)
+                return { previewId, status: alreadyCommitted, idempotent: true };
+            const staleUpdate = await prisma_1.prisma.membershipImportPreview.updateMany({
+                where: { id: preview.id, status: preview.status },
                 data: { status: client_1.ImportPreviewStatus.STALE },
             });
+            if (staleUpdate.count === 0) {
+                const committedAfterRace = await getCommittedPreviewStatus(preview.id);
+                if (committedAfterRace)
+                    return { previewId, status: committedAfterRace, idempotent: true };
+            }
             throw new api_error_1.ApiError("CONFLICT", "Import preview is stale and must be recreated.", 409, { preview: ["PREVIEW_STALE"] });
         }
     }
+    const expectedStatus = preview.status === client_1.ImportPreviewStatus.REJECTED
+        ? client_1.ImportPreviewStatus.REJECTED
+        : client_1.ImportPreviewStatus.PREVIEW_READY;
     const result = await prisma_1.prisma.$transaction(async (tx) => {
+        const now = new Date();
+        const claim = await tx.membershipImportPreview.updateMany((0, membership_import_claim_1.buildMembershipPreviewCommitClaim)({
+            previewId: preview.id,
+            expectedStatus,
+            now,
+            backupEvidenceId: options.backupEvidenceId,
+            confirmLargeImport: options.confirmLargeImport,
+        }));
+        if (claim.count !== 1)
+            return null;
         for (const row of preview.rows) {
             const normalized = row.normalizedValues;
             if (row.classification === "NEW") {
@@ -466,8 +502,8 @@ const commitMembershipPreview = async (session, previewId, options = {}) => {
                     data: { createdMembershipId: created.id },
                 });
             }
-            if (row.classification === "UPDATED" && row.matchedMembershipId)
-                await tx.membership.update({
+            if (row.classification === "UPDATED" && row.matchedMembershipId) {
+                const updated = await tx.membership.updateMany({
                     where: {
                         id: row.matchedMembershipId,
                         updatedAt: row.baselineUpdatedAt,
@@ -480,29 +516,27 @@ const commitMembershipPreview = async (session, previewId, options = {}) => {
                         publicationStatus: client_1.PublicationStatus.DRAFT,
                     },
                 });
+                if (updated.count !== 1)
+                    throw new api_error_1.ApiError("CONFLICT", "Import preview is stale and must be recreated.", 409, { preview: ["PREVIEW_STALE"] });
+            }
         }
-        return tx.membershipImportPreview.update({
-            where: { id: preview.id },
+        await tx.auditEvent.create({
             data: {
-                status: client_1.ImportPreviewStatus.COMMITTED,
-                committedAt: new Date(),
-                finalReport: {
-                    committed: true,
-                    backupEvidenceId: options.backupEvidenceId ?? null,
-                    largeImportConfirmed: Boolean(options.confirmLargeImport),
-                },
+                cmsAccountId: session.cmsAccount.id,
+                action: "IMPORT_COMMITTED",
+                entity: "MEMBERSHIP_IMPORT",
+                entityId: preview.id,
+                newStatus: client_1.ImportPreviewStatus.COMMITTED,
             },
         });
+        return { id: preview.id, status: client_1.ImportPreviewStatus.COMMITTED };
     });
-    await prisma_1.prisma.auditEvent.create({
-        data: {
-            cmsAccountId: session.cmsAccount.id,
-            action: "IMPORT_COMMITTED",
-            entity: "MEMBERSHIP_IMPORT",
-            entityId: preview.id,
-            newStatus: result.status,
-        },
-    });
+    if (!result) {
+        const currentStatus = await getCommittedPreviewStatus(preview.id);
+        if (currentStatus)
+            return { previewId, status: currentStatus, idempotent: true };
+        throw new api_error_1.ApiError("CONFLICT", "Import preview changed while being committed.", 409);
+    }
     return { previewId: result.id, status: result.status, idempotent: false };
 };
 exports.commitMembershipPreview = commitMembershipPreview;

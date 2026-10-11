@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { app } from '../index';
-import { requestContext } from '../middlewares/request-context.middleware';
+import { requestContext, sendSuccess } from '../middlewares/request-context.middleware';
+import { privateNoStore } from '../middlewares/private-no-store.middleware';
+import {
+  isCmsPasswordChangeExempt,
+  isCmsRouteAllowedForPasswordState,
+} from '../middlewares/cms-session.middleware';
 import { contactRateLimiter, loginRateLimiter } from '../middlewares/rate-limit.middleware';
 
 assert.equal(typeof app, 'function');
@@ -20,15 +25,54 @@ assert.ok(registeredPaths.some((layer) => layer.handle === loginRateLimiter));
 assert.equal(app.get('trust proxy'), 1);
 assert.equal(app.get('x-powered-by'), false);
 
-let status = 0;
-let requestIdHeader = '';
-const response = {
-  locals: { requestId: 'readiness-test-id' },
-  status(code: number) { status = code; return this; },
-  json() { return undefined; },
-  setHeader(name: string, value: string) { if (name === 'x-request-id') requestIdHeader = value; return this; },
-} as never;
-requestContext({ header: () => 'readiness-test-id' } as never, response, () => undefined);
-assert.equal((response as { locals: { requestId: string } }).locals.requestId, 'readiness-test-id');
-assert.equal(requestIdHeader, 'readiness-test-id');
-assert.equal(status, 0);
+assert.ok(registeredPaths.some((layer) => layer.handle === privateNoStore));
+const requestContextIndex = registeredPaths.findIndex((layer) => layer.handle === requestContext);
+const jsonParserIndex = registeredPaths.findIndex(
+  (layer) => (layer.handle as unknown as { name?: string } | undefined)?.name === 'jsonParser',
+);
+assert.ok(requestContextIndex >= 0 && jsonParserIndex >= 0);
+assert.ok(requestContextIndex < jsonParserIndex, 'server request IDs must exist before body-parser errors');
+
+const requestWithId = (incomingId: string) => {
+  const response = {
+    locals: {} as Record<string, unknown>,
+    headers: {} as Record<string, string>,
+    body: undefined as unknown,
+    setHeader(name: string, value: string) { this.headers[name] = value; return this; },
+    json(body: unknown) { this.body = body; return this; },
+  };
+  requestContext({ header: () => incomingId } as never, response as never, () => undefined);
+  sendSuccess(response as never, { ok: true }, { requestId: incomingId });
+  return response;
+};
+
+const firstRequest = requestWithId('client-chosen-id');
+const secondRequest = requestWithId('client-chosen-id');
+const firstRequestId = firstRequest.locals.requestId as string;
+assert.match(firstRequestId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+assert.notEqual(firstRequestId, 'client-chosen-id');
+assert.notEqual(firstRequestId, secondRequest.locals.requestId);
+assert.equal(firstRequest.headers['x-request-id'], firstRequestId);
+assert.equal((firstRequest.body as { meta: { requestId: string } }).meta.requestId, firstRequestId);
+
+const privateHeaders: Record<string, string> = {};
+let noStoreContinued = false;
+privateNoStore(
+  {} as never,
+  { setHeader(name: string, value: string) { privateHeaders[name] = value; return this; } } as never,
+  () => { noStoreContinued = true; },
+);
+assert.equal(privateHeaders['Cache-Control'], 'private, no-store');
+assert.equal(noStoreContinued, true);
+
+assert.equal(isCmsPasswordChangeExempt('GET', '/api/v1/auth/me'), true);
+assert.equal(isCmsPasswordChangeExempt('POST', '/api/v1/auth/logout'), true);
+assert.equal(isCmsPasswordChangeExempt('POST', '/api/v1/auth/change-password'), true);
+assert.equal(isCmsPasswordChangeExempt('GET', '/api/v1/auth/me?refresh=1'), true);
+assert.equal(isCmsPasswordChangeExempt('GET', '/api/v1/auth/me/'), true);
+assert.equal(isCmsPasswordChangeExempt('POST', '/api/v1/news'), false);
+assert.equal(isCmsPasswordChangeExempt('POST', '/api/v1/auth/me'), false);
+assert.equal(isCmsRouteAllowedForPasswordState(true, 'POST', '/api/v1/news'), false);
+assert.equal(isCmsRouteAllowedForPasswordState(true, 'GET', '/api/v1/auth/me'), true);
+assert.equal(isCmsRouteAllowedForPasswordState(true, 'POST', '/api/v1/auth/change-password'), true);
+assert.equal(isCmsRouteAllowedForPasswordState(false, 'POST', '/api/v1/news'), true);

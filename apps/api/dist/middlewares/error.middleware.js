@@ -4,7 +4,8 @@ exports.errorHandler = void 0;
 const client_1 = require("@prisma/client");
 const errorHandler = (err, req, res, _next) => {
     const errorObj = err;
-    const requestId = res.locals?.requestId ?? req.header?.("x-request-id") ?? "unknown";
+    // Never use a caller-provided ID as a server request ID.
+    const requestId = res.locals?.requestId ?? "unknown";
     // Prisma Known Request Error handling
     if (err instanceof client_1.Prisma.PrismaClientKnownRequestError) {
         // Unique constraint violation (e.g. P2002)

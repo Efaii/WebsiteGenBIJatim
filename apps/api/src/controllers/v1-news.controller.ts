@@ -22,6 +22,7 @@ import {
   ensureStorageRoots,
 } from "../lib/storage";
 import { sanitizeRichText } from "../lib/rich-text";
+import { parseNewsPagination } from "../domain/pagination";
 
 const publicNewsDir = () => publicStoragePath("news");
 const privateNewsDir = () => privateStoragePath("news");
@@ -183,7 +184,7 @@ const publicProjection = (news: PublicNews) => {
     title: news.title,
     slug: news.slug,
     excerpt: news.excerpt,
-    content: news.content,
+    content: sanitizeRichText(news.content),
     category: news.category,
     coverImage: images[0] ?? null,
     images,
@@ -252,8 +253,10 @@ const assertNewsScope = (
 };
 
 export const listPublishedNews = async (req: Request, res: Response) => {
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 25));
+  const { page, pageSize, skip } = parseNewsPagination(
+    req.query.page,
+    req.query.pageSize,
+  );
   /*
    * `featured=1` mengembalikan pilihan beranda yang dikurasi admin global
    * (urut `featuredOrder`); tanpa itu, daftar biasa: terbaru lebih dulu.
@@ -272,13 +275,18 @@ export const listPublishedNews = async (req: Request, res: Response) => {
       orderBy: featuredOnly
         ? [{ featuredOrder: "asc" as const }, { id: "asc" as const }]
         : [{ publishedAt: "desc" as const }, { id: "desc" as const }],
-      skip: (page - 1) * pageSize,
+      skip,
       take: pageSize,
     }),
     prisma.news.count({ where }),
   ]);
   return sendSuccess(res, items.map(publicProjection), {
-    pagination: { page, pageSize, total, hasNextPage: page * pageSize < total },
+    pagination: {
+      page,
+      pageSize,
+      total,
+      hasNextPage: skip < total && pageSize < total - skip,
+    },
   });
 };
 
@@ -331,7 +339,10 @@ const parseNewsFields = (body: unknown) => {
     throw new ApiError("VALIDATION_ERROR", "Invalid News fields.", 400, {
       body: ["Unknown or invalid News fields"],
     });
-  return parsed.data;
+  const fields = parsed.data;
+  return fields.content === undefined
+    ? fields
+    : { ...fields, content: sanitizeRichText(fields.content) };
 };
 
 export const createDraftNews = async (req: CmsRequest, res: Response) => {
@@ -378,7 +389,7 @@ export const createDraftNews = async (req: CmsRequest, res: Response) => {
       title,
       slug: `${slug}-${Date.now()}`,
       excerpt: parsed.excerpt ?? "",
-      content: sanitizeRichText(parsed.content ?? ""),
+      content: parsed.content ?? "",
       category: parsed.category ?? null,
       image: "",
       author,
@@ -433,9 +444,7 @@ export const updateDraftNews = async (req: CmsRequest, res: Response) => {
       ...(fields.excerpt !== undefined
         ? { excerpt: fields.excerpt.trim() }
         : {}),
-      ...(fields.content !== undefined
-        ? { content: sanitizeRichText(fields.content.trim()) }
-        : {}),
+      ...(fields.content !== undefined ? { content: fields.content } : {}),
       ...(fields.category !== undefined ? { category: fields.category } : {}),
       ...(fields.author !== undefined
         ? { author: normalizeNewsText(fields.author, "author", 120) }
@@ -503,9 +512,7 @@ export const createNewsRevision = async (req: CmsRequest, res: Response) => {
       slug: news.slug,
       excerpt: fields.excerpt ?? news.excerpt,
       content:
-        fields.content === undefined
-          ? news.content
-          : sanitizeRichText(fields.content),
+        fields.content === undefined ? sanitizeRichText(news.content) : fields.content,
       category: fields.category === undefined ? news.category : fields.category,
       publicationStatus: "DRAFT",
     },
@@ -571,9 +578,7 @@ export const updateNewsRevision = async (req: CmsRequest, res: Response) => {
         ? { title: normalizeNewsText(fields.title, "title", 160) }
         : {}),
       ...(fields.excerpt !== undefined ? { excerpt: fields.excerpt } : {}),
-      ...(fields.content !== undefined
-        ? { content: sanitizeRichText(fields.content) }
-        : {}),
+      ...(fields.content !== undefined ? { content: fields.content } : {}),
       ...(fields.category !== undefined ? { category: fields.category } : {}),
       publicationStatus: "DRAFT",
     },
@@ -683,7 +688,7 @@ export const transitionNewsRevision = async (
           title: revision.title,
           slug: revision.slug,
           excerpt: revision.excerpt,
-          content: revision.content,
+          content: sanitizeRichText(revision.content),
           category: revision.category,
           publicationStatus: "PUBLISHED",
           publishedAt: now,
@@ -875,7 +880,11 @@ export const transitionNews = async (req: CmsRequest, res: Response) => {
         }
         const published = await tx.news.update({
           where: { id: news.id },
-          data: { publicationStatus: to, publishedAt: new Date() },
+          data: {
+            content: sanitizeRichText(news.content),
+            publicationStatus: to,
+            publishedAt: new Date(),
+          },
         });
         await tx.auditEvent.create({
           data: {

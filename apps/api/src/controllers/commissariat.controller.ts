@@ -1,10 +1,8 @@
-import { PrismaClient } from '@prisma/client';
 import { Request, Response } from 'express';
+import { prisma } from '../lib/prisma';
 import { isPublicProgram, orderProgramsDocumentationFirst, projectPublicProgram, publicProgramWhere } from '../domain/public-program';
 import { projectPublicAwardee } from '../domain/public-membership';
 import { MEMBERSHIP_RELEASE_PERIOD } from '../domain/membership-release';
-
-const prisma = new PrismaClient();
 
 // GET /api/commissariats — Daftar semua komisariat
 export const getAllCommissariats = async (req: Request, res: Response) => {
@@ -12,7 +10,18 @@ export const getAllCommissariats = async (req: Request, res: Response) => {
     const commissariats = await prisma.commissariat.findMany({
       where: { isActive: true },
       orderBy: { name: 'asc' },
-      include: {
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        university: true,
+        logo: true,
+        logoGenbi: true,
+        coverImage: true,
+        description: true,
+        instagram: true,
+        email: true,
+        memberCount: true,
         _count: {
           select: {
             programKerja: {
@@ -57,7 +66,7 @@ export const getCommissariatBySlug = async (req: Request, res: Response) => {
         programKerja: {
           where: publicProgramWhere(),
           orderBy: { programKe: 'asc' },
-          include: { photos: { orderBy: { createdAt: 'asc' } } },
+          include: { photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } } },
         },
         memberships: {
           where: {
@@ -118,7 +127,10 @@ export const getAllProgramKerja = async (_req: Request, res: Response) => {
     const programs = await prisma.programKerja.findMany({
       where: publicProgramWhere(),
       orderBy: [{ tanggalProker: 'desc' }, { programKe: 'asc' }],
-      include: { commissariat: { select: { name: true, slug: true } }, photos: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        commissariat: { select: { name: true, slug: true } },
+        photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } },
+      },
     });
 
       res.json(orderProgramsDocumentationFirst(programs.filter((proker) => isPublicProgram(proker))).map(projectPublicProgram));
@@ -139,7 +151,7 @@ export const getProgramKerjaById = async (req: Request, res: Response) => {
         commissariat: {
           select: { name: true, slug: true },
         },
-        photos: { orderBy: { createdAt: 'asc' } },
+        photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } },
       },
     });
 

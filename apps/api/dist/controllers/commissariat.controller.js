@@ -1,18 +1,28 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getCommissariatStats = exports.getProgramKerjaById = exports.getAllProgramKerja = exports.getCommissariatBySlug = exports.getAllCommissariats = void 0;
-const client_1 = require("@prisma/client");
+const prisma_1 = require("../lib/prisma");
 const public_program_1 = require("../domain/public-program");
 const public_membership_1 = require("../domain/public-membership");
 const membership_release_1 = require("../domain/membership-release");
-const prisma = new client_1.PrismaClient();
 // GET /api/commissariats — Daftar semua komisariat
 const getAllCommissariats = async (req, res) => {
     try {
-        const commissariats = await prisma.commissariat.findMany({
+        const commissariats = await prisma_1.prisma.commissariat.findMany({
             where: { isActive: true },
             orderBy: { name: 'asc' },
-            include: {
+            select: {
+                id: true,
+                slug: true,
+                name: true,
+                university: true,
+                logo: true,
+                logoGenbi: true,
+                coverImage: true,
+                description: true,
+                instagram: true,
+                email: true,
+                memberCount: true,
                 _count: {
                     select: {
                         programKerja: {
@@ -49,13 +59,13 @@ const getCommissariatBySlug = async (req, res) => {
     try {
         const { slug } = req.params;
         const periodLabel = typeof req.query.periodLabel === 'string' ? req.query.periodLabel : membership_release_1.MEMBERSHIP_RELEASE_PERIOD;
-        const commissariat = await prisma.commissariat.findUnique({
+        const commissariat = await prisma_1.prisma.commissariat.findUnique({
             where: { slug },
             include: {
                 programKerja: {
                     where: (0, public_program_1.publicProgramWhere)(),
                     orderBy: { programKe: 'asc' },
-                    include: { photos: { orderBy: { createdAt: 'asc' } } },
+                    include: { photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } } },
                 },
                 memberships: {
                     where: {
@@ -111,10 +121,13 @@ exports.getCommissariatBySlug = getCommissariatBySlug;
 // GET /api/commissariats/proker — Daftar semua program kerja
 const getAllProgramKerja = async (_req, res) => {
     try {
-        const programs = await prisma.programKerja.findMany({
+        const programs = await prisma_1.prisma.programKerja.findMany({
             where: (0, public_program_1.publicProgramWhere)(),
             orderBy: [{ tanggalProker: 'desc' }, { programKe: 'asc' }],
-            include: { commissariat: { select: { name: true, slug: true } }, photos: { orderBy: { createdAt: 'asc' } } },
+            include: {
+                commissariat: { select: { name: true, slug: true } },
+                photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } },
+            },
         });
         res.json((0, public_program_1.orderProgramsDocumentationFirst)(programs.filter((proker) => (0, public_program_1.isPublicProgram)(proker))).map(public_program_1.projectPublicProgram));
     }
@@ -128,13 +141,13 @@ exports.getAllProgramKerja = getAllProgramKerja;
 const getProgramKerjaById = async (req, res) => {
     try {
         const { id } = req.params;
-        const proker = await prisma.programKerja.findUnique({
+        const proker = await prisma_1.prisma.programKerja.findUnique({
             where: { id, ...(0, public_program_1.publicProgramWhere)() },
             include: {
                 commissariat: {
                     select: { name: true, slug: true },
                 },
-                photos: { orderBy: { createdAt: 'asc' } },
+                photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } },
             },
         });
         if (!proker) {
@@ -155,9 +168,9 @@ exports.getProgramKerjaById = getProgramKerjaById;
 const getCommissariatStats = async (req, res) => {
     try {
         const [prokerCount, commissariatCount, totalMembers] = await Promise.all([
-            prisma.programKerja.count({ where: (0, public_program_1.publicProgramWhere)() }),
-            prisma.commissariat.count({ where: { isActive: true } }),
-            prisma.commissariat.aggregate({
+            prisma_1.prisma.programKerja.count({ where: (0, public_program_1.publicProgramWhere)() }),
+            prisma_1.prisma.commissariat.count({ where: { isActive: true } }),
+            prisma_1.prisma.commissariat.aggregate({
                 where: { isActive: true },
                 _sum: { memberCount: true },
             }),
