@@ -1,4 +1,5 @@
 import { Instagram, Youtube, Mail } from "lucide-react";
+import { CONTACT_GMAIL_COMPOSE } from "./contact";
 
 export const footerConfig = {
   identity: {
@@ -51,14 +52,22 @@ export const footerConfig = {
     },
     {
       name: "Email",
-      href: "https://mail.google.com/mail/?view=cm&fs=1&to=genbisuramadubjn@gmail.com",
+      /*
+       * Sama dengan kanal Gmail di popup "Hubungi Kami": membuka jendela tulis
+       * Gmail dengan alamat tujuan terisi, bukan aplikasi mail bawaan.
+       */
+      href: CONTACT_GMAIL_COMPOSE,
       icon: Mail,
     },
   ],
+  /*
+   * Pintasan ini tidak lagi menuju halaman: ia membuka popup "Hubungi Kami"
+   * (lihat ContactModalProvider) supaya pengunjung tidak kehilangan halaman
+   * yang sedang dibaca.
+   */
   contact: {
     label: "Butuh info beasiswa/kemitraan?",
     cta: "Hubungi Pengurus →",
-    href: "/contact",
   },
   bottom: {
     copyright: `© ${new Date().getFullYear()} Generasi Baru Indonesia Korkom Jawa Timur. All rights reserved.`,

@@ -102,7 +102,7 @@ Excel → Prisma ProgramKerja + Commissariat
   → GET /api/commissariats/proker          # list — must register BEFORE /proker/:id
   → GET /api/commissariats/proker/:id
   → apps/web/lib/services/program.service.ts (API first, mock fallback)
-  → /program  and  /program/[id]
+  → detail /program/[id]  (daftar /program DIHAPUS; 301/308 → /commissariat)
 ```
 
 Key files:
@@ -112,7 +112,8 @@ Key files:
 - `apps/api/src/routes/commissariat.route.ts`
 - `apps/api/src/scripts/import.ts`, `process_images.ts`
 - `apps/web/lib/services/program.service.ts`, `commissariat.service.ts`
-- `apps/web/app/program/page.tsx`, `app/program/[id]/page.tsx`
+- `apps/web/app/program/[id]/page.tsx`, `app/commissariat/CommissariatClient.tsx`
+- Redirect daftar proker: `apps/web/next.config.ts`
 - Nav: `apps/web/config/site.ts`, `footer.ts`
 
 Other API mounts: `/api/home`, `/api/news`, `/api/faqs`, `/api/testimonials`, `/api/auth`, `/api/dashboard`.
@@ -121,12 +122,9 @@ Frontend services often default `http://localhost:5000/api`. Keep API up when te
 
 ## Agent workflow (mandatory)
 
-1. **Multi-step / multi-file** → plan first (`writing-plans` / short checklist). Bootstrap env+DB before UI polish.
-2. **Bug / red logs** → `systematic-debugging` before random patches.
-3. **Never claim done** without fresh evidence (`verification-before-completion`):
-   - API: `GET http://localhost:5000/health`
-   - Proker list: `GET http://localhost:5000/api/commissariats/proker` (expect array length > 0 if DB seeded)
-   - UI: `http://localhost:3000/program` and one detail page
+1. **Workflow proportional to scope**: local text, link, CSS, or radius tweaks → read the relevant files, make a targeted edit, verify the changed surface, and finish. Cross-subsystem features → a short plan. Bootstrap API/DB only when the task needs real data; static UI polish does not require a database.
+2. **Bug / red logs** → reproduce and diagnose before patching; use a relevant installed debugging skill for nontrivial failures.
+3. **Fresh, scoped evidence**: inspect the diff and run relevant lint/type/test checks for the changed workspace. For visual changes, inspect the affected view when feasible; for runtime claims, exercise the affected interaction. Report checks not run and any limitations. Run API health, Proker list, and Program/detail-page smoke checks below only for changes affecting those surfaces, not for unrelated footer/modal styling. Stop once the requested behavior and applicable checks are satisfied; add checks only for a concrete failure or unanswered claim.
 4. Prefer **stdlib / existing deps**. No new packages unless required.
 5. **Do not commit** unless user asks. No secrets in git.
 6. Shortest working diff. No drive-by refactors.
@@ -144,8 +142,8 @@ Frontend services often default `http://localhost:5000/api`. Keep API up when te
 | 4 | `programKerja` count > 0 (or re-import) |
 | 5 | API `/health` 200 |
 | 6 | `/api/commissariats/proker` returns data |
-| 7 | `/program` shows cards with UUID ids |
-| 8 | Detail `/program/{id}` + back to `/program` |
+| 7 | `/program` mengalihkan (308) ke `/commissariat` — daftar proker sudah di halaman komisariat |
+| 8 | Detail `/program/{id}` render + tombol "Kembali" memakai riwayat peramban |
 
 ## Out of scope defaults
 
@@ -174,11 +172,11 @@ This project has a knowledge graph at graphify-out/ with god nodes, community st
 When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
 
 Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- For architecture or cross-file relationship questions, use `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. For a local text/link/style tweak whose owner is known, read that source directly.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; when using the graph, verify relevant claims against current source. Missing tools or graph data should not block a source-based local fix.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- After changing graph-represented code, run `graphify update .` once at task completion if the tool and graph are available. Documentation/configuration-only edits do not require an AST refresh; report a skipped refresh when relevant.
 
 ## Agent skills
 

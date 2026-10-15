@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test lib/program-presentation.test.mjs lib/services/api-fetch.test.mjs lib/services/news-pagination.test.mjs tests/offline-build-details.test.mjs"
+    "test": "node --test lib/program-presentation.test.mjs lib/program-media.test.mjs lib/proker-order.test.mjs lib/services/api-fetch.test.mjs lib/services/news-pagination.test.mjs lib/services/profile-content.test.mjs lib/services/t13-news-preview.test.mjs lib/services/t14-admin-correction.test.mjs lib/t12-revision-preview-route.test.mjs tests/offline-build-details.test.mjs"
   },
   "dependencies": {
     "@repo/types": "*",

@@ -16,6 +16,10 @@ _Avoid_: Menyamakan Korkom dengan salah satu komisariat.
 Satu masa kepengurusan yang diberi label seperti `2025/2026`. Periode menyimpan histori organisasi dan dapat muncul lebih dari satu untuk setiap komisariat.
 _Avoid_: Tahun kalender, tahun import.
 
+**Periode ditutup**:
+Masa kepengurusan yang pekerjaan Awardee dan Program kerjanya telah selesai; operator hanya dapat membaca historinya, sedangkan Admin global tetap dapat melakukan koreksi dengan alasan yang dicatat. Penutupan tidak menghentikan pengelolaan Berita komisariat dan tidak membatasi jumlah periode histori yang dapat dibaca sesuai lingkup akses.
+_Avoid_: Menghapus histori, menutup seluruh akses akun termasuk Berita, membatasi histori hanya dua periode.
+
 **Divisi**:
 Kelompok kerja dalam satu komisariat pada satu periode. Nama divisi adalah milik scope komisariat-periode dan tidak boleh dinormalisasi secara global tanpa konfirmasi.
 _Avoid_: Departemen global, kategori universal.
@@ -107,7 +111,7 @@ Format dasar (tebal, miring, daftar, tautan) yang boleh dipakai isi Berita dan j
 _Avoid_: Menyimpan HTML mentah dari tempelan luar tanpa saringan, atau memasang parser markdown penuh untuk kebutuhan ini.
 
 **Akun bersama**:
-Akun CMS berbasis scope operasional, bukan identitas personal. Audit hanya dapat mengidentifikasi scope akun; admin global dapat mereset password atau menonaktifkan assignment.
+Akun CMS berbasis jabatan dan scope operasional, bukan identitas personal: satu akun Sekretaris umum per komisariat-periode dan satu akun Sekretaris divisi untuk masing-masing divisi pada komisariat-periode tersebut. Audit hanya dapat mengidentifikasi scope akun; admin global dapat mereset password atau menonaktifkan assignment.
 _Avoid_: Registrasi publik, audit individu.
 
 ## Kontrak API
@@ -139,8 +143,8 @@ Konten arsip internal pada halaman detail komisariat, termasuk tab Awardee, Arsi
 _Avoid_: Menganggap arsip komisariat sebagai sumber akses Proposal/LPJ.
 
 **Dokumentasi program kerja**:
-Galeri foto atau dokumentasi kegiatan yang melekat pada satu Program kerja. Dokumentasi ini tetap dapat ditampilkan pada detail Program kerja dan berbeda dari arsip komisariat serta halaman Dokumen umum.
-_Avoid_: Menghapus dokumentasi Program kerja ketika menghapus halaman Dokumen umum.
+Galeri paling banyak enam gambar yang melekat pada satu Program kerja; jika galeri berisi gambar, tepat satu gambar juga menjadi cover pada daftar Program kerja tanpa dihitung sebagai gambar tambahan. Dokumentasi ini tetap dapat ditampilkan pada detail Program kerja dan berbeda dari arsip komisariat serta halaman Dokumen umum.
+_Avoid_: Cover sebagai gambar ketujuh, menghapus dokumentasi Program kerja ketika menghapus halaman Dokumen umum.
 
 ## Batas Permukaan
 
@@ -153,7 +157,7 @@ Bagian situs dan kontrak yang hanya dipakai operator terautentikasi: seluruh rou
 _Avoid_: Mencampur temuan CMS ke dalam definisi selesai permukaan publik.
 
 **Konten statis disengaja**:
-Teks, angka, atau aset yang tetap di dalam kode karena nilainya stabil dan disetujui: metrik dan judul/struktur section Beranda, narasi halaman Profil, kartu Akses Platform Digital, serta aset brand (logo GenBI, Bank Indonesia, dan kampus mitra). Nilai ini bukan mock, boleh tampil apa adanya, dan sumbernya dicatat di komentar.
+Teks, angka, atau aset yang tetap di dalam kode karena nilainya stabil dan disetujui: metrik dan judul/struktur section Beranda, kartu Akses Platform Digital, serta aset brand (logo GenBI, Bank Indonesia, dan kampus mitra). Nilai ini bukan mock, boleh tampil apa adanya, dan sumbernya dicatat di komentar.
 _Avoid_: Menyebut konten statis sebagai mock, menuntut semua konten diambil dari API, atau mencampurnya dengan Konten beranda.
 
 **Data mock**:
@@ -171,11 +175,15 @@ Teks dan media Beranda yang dikelola admin global melalui CMS: judul dan subteks
 _Avoid_: Mencampur konten beranda dengan Konten statis disengaja, atau menganggap seluruh bagian Beranda dapat diedit.
 
 **Profil**:
-Halaman publik tentang organisasi yang menggantikan "Tentang Kami" pada navigasi dan dipilih per periode kepengurusan. Bagian naratif (visi dan misi) bersifat lintas periode; bagian yang bergantung periode (koordinator, struktur pengurus, program kerja, dan cerita) mengikuti periode yang dipilih. Konten tingkat korwil disajikan sebagai konten statis disengaja.
+Halaman publik tentang organisasi yang menggantikan "Tentang Kami" pada navigasi dan dipilih per periode kepengurusan. Seluruh konten, termasuk visi dan misi ketua, foto utama, kegiatan, kutipan, struktur pengurus, dan cerita, mengikuti periode yang dipilih. Periode yang dikenal tetapi belum memiliki konten menampilkan halaman belum tersedia dengan akses ke profil periode sebelumnya, bukan konten periode lain.
 _Avoid_: Menyebut Profil sebagai Tentang Kami, atau mencampur data beberapa periode dalam satu tampilan.
 
+**Konten profil**:
+Teks dan foto Profil yang dikelola Admin Global dan seluruhnya terpisah per periode, termasuk visi dan misi yang mengikuti ketua pada periode tersebut. Daftar misi, kegiatan, dan slide struktur dapat ditambah, dihapus, dan diurutkan; kolase memiliki jumlah dan posisi slot tetap dengan foto serta teks alternatif yang dapat diganti.
+_Avoid_: Mencampur konten antar periode, memberi admin komisariat hak mengubah Profil, atau menyamakan penggantian foto dengan perubahan layout.
+
 **Struktur organisasi**:
-Susunan pengurus pada satu periode. Di halaman Komisariat, ditampilkan sebagai BPH terlebih dahulu lalu per divisi, diturunkan dari Membership, dan anggota tanpa divisi tidak ditampilkan. Di halaman Profil, struktur tingkat korwil disajikan dari konten statis disengaja karena belum ada sumber datanya.
+Susunan pengurus pada satu periode. Di halaman Komisariat, ditampilkan sebagai BPH terlebih dahulu lalu per divisi, diturunkan dari Membership, dan anggota tanpa divisi tidak ditampilkan; di halaman Profil, struktur tingkat korwil berupa rangkaian poster pengurus yang dikelola sebagai Konten profil.
 _Avoid_: Menyimpan jabatan struktur komisariat di sumber manual terpisah, atau memasukkan anggota tanpa divisi ke struktur.
 
 **Umpan kegiatan terakhir**:

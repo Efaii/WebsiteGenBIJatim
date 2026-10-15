@@ -28,6 +28,42 @@ import { MobileMenu } from "./mobileMenu";
  *
  * Ambang 56px dipilih di dalam rentang 40-80px: cukup kecil supaya terasa
  * langsung, cukup besar supaya tidak berkedip karena pantulan scroll.
+ *
+ * --- TINGGI BAR: KONTRAK YANG DIPAKAI BERSAMA ---
+ *
+ * Tinggi bar mengikuti proporsi navbar referensi (Sauyunan Creation): 96px di
+ * desktop. Nilainya diturunkan bertingkat di layar sempit, bukan sekadar
+ * dipotong, karena enam menu 17px lebih butuh ruang horizontal daripada
+ * vertikal:
+ *
+ *   mobile (<768px)   80px  (h-20, sudah begitu sebelum revisi — tidak berubah)
+ *   tablet (768-1023) 92px  (md:h-[92px])
+ *   desktop (>=1024)  96px  (lg:h-24)
+ *
+ * Catatan kalibrasi: percobaan pertama revisi ini memakai 114px, yaitu angka
+ * mentah pada tangkapan layar referensi 1920px. Angka itu terbaca terlalu
+ * tinggi di layar pemilik produk. Penyebabnya penskalaan: pada tangkapan layar
+ * yang sama navbar GenBI terukur 90px padahal di DOM 72px (90/72 = 1,25), jadi
+ * tangkapan itu diambil pada skala 125% dan ukuran CSS navbar referensi
+ * sebenarnya ~91px. 96px dipilih supaya proporsi vertikalnya setara tanpa
+ * membuat bar terasa berat.
+ *
+ * Preflight Tailwind sudah memakai `box-sizing: border-box` (diverifikasi di
+ * peramban: `getComputedStyle(bar).boxSizing === "border-box"`), jadi angka di
+ * atas SUDAH termasuk border 1px atas-bawah — tinggi terukur di layar tepat
+ * 96px, bukan 98px. Karena itu `min-height` dan padding vertikal sengaja tidak
+ * dipakai di elemen ini: keduanya bisa menambah tinggi di luar angka di atas.
+ *
+ * Elemen di dalam bar disejajarkan `items-center`, jadi logo dan menu ikut
+ * turun ke tengah tanpa perlu padding atas-bawah.
+ *
+ * Yang IKUT BERGANTUNG pada angka di atas (harus ditinjau bila tinggi berubah):
+ * - `app/commissariat/[slug]/CommissariatTabs.tsx` — `top` dan `scroll-mt`
+ *   bilah tab yang menempel tepat di bawah navbar.
+ * - `components/navbar/navbarLinks.tsx` — `pt` panel megamenu, digantung dari
+ *   kotak link (bukan dari tepi bar), jadi nilainya ikut tinggi bar.
+ * - Padding atas halaman publik ber-navbar `fixed`: dasarnya `pt-24`/`pt-28`
+ *   di mobile, ditambah `lg:pt-36` (144px) supaya judul tidak tertutup bar.
  */
 export function Navbar() {
   const pathname = usePathname();
@@ -101,7 +137,7 @@ export function Navbar() {
       >
         <div
           className={cn(
-            "mx-auto flex h-20 items-center justify-between border border-white/60 bg-white/92 shadow-[0_10px_32px_-16px_rgba(16,42,92,0.35)] backdrop-blur-xl transition-all duration-400 ease-out md:h-[72px]",
+            "mx-auto flex h-20 items-center justify-between border border-white/60 bg-white/92 shadow-[0_10px_32px_-16px_rgba(16,42,92,0.35)] backdrop-blur-xl transition-all duration-400 ease-out md:h-[92px] lg:h-24",
             floating
               ? "max-w-[1440px] rounded-b-nav"
               : "max-w-none rounded-none",

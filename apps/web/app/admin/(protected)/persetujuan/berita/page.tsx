@@ -1,28 +1,23 @@
-import { ClipboardCheck } from "lucide-react";
 import { AdminForbiddenPanel } from "../../AdminForbiddenPanel";
-import { cmsApiGet } from "@/lib/cms-api";
 import { getCmsPageSession } from "@/lib/cms-guard";
-import type { CmsNewsItem } from "@/lib/services/cms-news.service";
-import { PANEL } from "../../../ui";
-import { NewsApprovalCard } from "./NewsApprovalCard";
+import { NewsApprovalQueue } from "./NewsApprovalQueue";
 
 export const metadata = { title: "Persetujuan Berita" };
 
 /**
- * Antrean Persetujuan Berita untuk admin global.
+ * Antrean Persetujuan Berita untuk admin global (#110).
  *
- * Menampilkan seluruh Berita berstatus SUBMITTED dari semua komisariat,
- * lengkap dengan pratinjau isi dan aksi setujui/terbitkan atau tolak dengan
- * catatan. Angka antrean juga muncul sebagai badge di menu sidebar
- * (`AdminSidebarNav`).
+ * Seluruh Berita berstatus SUBMITTED dari semua komisariat ditampilkan lewat
+ * permukaan review bersama (`ReviewWorkspace`): antrean urut paling lama,
+ * pencarian, detail berisi atribusi + isi teks kaya tersanitasi + gambar, dan
+ * aksi setujui-terbitkan/tolak dengan catatan. Antrean dimuat klien agar
+ * loading/gagal/kosong dibedakan; angka antrean juga muncul sebagai badge di
+ * menu sidebar (`AdminSidebarNav`).
  */
 export default async function AdminNewsApprovalPage() {
   const session = await getCmsPageSession();
   if (session.role !== "ADMIN_GLOBAL")
     return <AdminForbiddenPanel session={session} />;
-
-  const items =
-    (await cmsApiGet<CmsNewsItem[]>("/v1/news/cms?status=SUBMITTED")) ?? [];
 
   return (
     <div className="space-y-6">
@@ -36,27 +31,7 @@ export default async function AdminNewsApprovalPage() {
         </p>
       </div>
 
-      {items.length === 0 ? (
-        <div
-          className={`${PANEL} flex flex-col items-center px-6 py-14 text-center`}
-        >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-genbi-light text-genbi-blue">
-            <ClipboardCheck className="h-6 w-6" aria-hidden />
-          </span>
-          <p className="mt-4 text-sm font-semibold text-slate-900">
-            Tidak ada berita menunggu persetujuan
-          </p>
-          <p className="mt-1 text-sm text-slate-500">
-            Berita yang diajukan sekretaris komisariat akan muncul di sini.
-          </p>
-        </div>
-      ) : (
-        <ul className="space-y-4">
-          {items.map((item) => (
-            <NewsApprovalCard key={item.id} news={item} />
-          ))}
-        </ul>
-      )}
+      <NewsApprovalQueue />
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { siteConfig, type NavDropdown } from "@/config/site";
+import { useContactModal } from "@/components/contact/ContactModalProvider";
 
 /**
  * MobileMenu Component
@@ -49,6 +50,13 @@ export function MobileMenu({
 }: MobileMenuProps) {
   const [openDropdown, setOpenDropdown] = useState<NavDropdown | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const { openContact } = useContactModal();
+
+  /** Tutup drawer dulu, lalu tampilkan popup kontak di tengah layar. */
+  const handleOpenContact = () => {
+    onClose();
+    openContact();
+  };
 
   /**
    * Drawer accessibility: Escape menutup panel dan fokus tetap terkunci di
@@ -95,12 +103,37 @@ export function MobileMenu({
       {isOpen && (
         <>
           {/* --- INTERACTION BACKDROP LAYER --- */}
+          {/*
+           * TANPA `backdrop-blur`.
+           *
+           * Diagnosa (Chrome, 390x844 @2x, CPU 4x, profil CPU saat drawer
+           * dibuka): 72% waktu di paint/composite, hanya ~4% di JavaScript dan
+           * ~0,4% di style/layout. Jadi yang berat saat menu dibuka memang
+           * compositing, bukan React/framer-motion — mengoptimalkan JS di sini
+           * akan salah sasaran.
+           *
+           * Blur 8px pada lapisan seluas viewport memaksa compositor mem-blur
+           * ulang latar setiap frame selama panel meluncur, sementara di
+           * belakangnya halaman + video hero masih dilukis. Ablasi CSS dengan
+           * rasterisasi software (proxy GPU mobile kelas bawah): mematikan blur
+           * ini memotong blocking saat buka dari 377 ms ke 95 ms.
+           *
+           * Batas kejujuran pengukuran: pada GPU desktop yang kuat (Intel Iris
+           * Xe, uji berpasangan di build produksi) efeknya jauh lebih kecil dan
+           * sebagian masuk noise. Justru itu alasan perbaikan ini diambil:
+           * biayanya nyata di GPU lemah seperti ponsel, dan menghapus satu
+           * backdrop-filter seluas layar tidak merugikan perangkat kuat.
+           *
+           * Karena blur dihapus, peredupnya dinaikkan dari 40% ke 55% supaya
+           * pemisahan visual panel dari halaman tidak ikut hilang — inilah
+           * penggantinya, bukan sekadar penghapusan efek.
+           */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[120] bg-slate-900/40 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-[120] bg-slate-900/55 lg:hidden"
           />
 
           {/* --- NAVIGATION PANEL ARCHITECTURE --- */}
@@ -114,7 +147,19 @@ export function MobileMenu({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed top-0 right-0 bottom-0 z-[130] w-[85vw] max-w-sm bg-slate-50 lg:hidden flex flex-col shadow-2xl focus:outline-none"
+            /*
+             * Panel meluncur dengan `transform` (framer-motion menulisnya
+             * inline). `will-change: transform` menaikkannya ke compositor
+             * layer sendiri, sehingga isi panel tidak ikut dilukis ulang tiap
+             * frame selama geseran. Uji ablasi CSS: hanya dengan promosi
+             * layer ini, frame terburuk saat membuka turun ~117 -> ~50 ms.
+             *
+             * `will-change` sengaja HANYA di sini, bukan di elemen yang selalu
+             * tampil: layer yang dipromosikan permanen memakan memori GPU dan
+             * membuat teks bisa terlihat buram. Di sini elemennya cuma hidup
+             * selama drawer terbuka, jadi tidak ada biaya saat diam.
+             */
+            className="fixed top-0 right-0 bottom-0 z-[130] w-[85vw] max-w-sm bg-slate-50 lg:hidden flex flex-col shadow-2xl focus:outline-none [will-change:transform] [backface-visibility:hidden]"
           >
             {/* --- BRANDING & HEADER SECTION --- */}
             <div className="relative p-6 px-6 overflow-hidden shrink-0 bg-white border-b border-slate-100">
@@ -178,6 +223,44 @@ export function MobileMenu({
                   else if (link.href === "/contact")
                     IconComponent = <PhoneCall size={18} />;
 
+                  /*
+                   * Isi dan gaya baris dipakai bersama oleh tautan biasa dan
+                   * tombol popup, supaya "Hubungi Kami" tampil identik walau
+                   * perannya berubah jadi pemicu popup.
+                   */
+                  const rowClass = cn(
+                    "w-full flex items-center gap-4 p-4 rounded-2xl transition-all duration-200 border cursor-pointer",
+                    isActive
+                      ? "bg-white border-genbi-haze text-genbi-blue-hover shadow-md ring-1 ring-genbi-light"
+                      : "bg-white border-slate-200/60 text-slate-900 shadow-sm",
+                  );
+                  const rowContent = (
+                    <>
+                      <div
+                        className={cn(
+                          "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors",
+                          isActive
+                            ? "bg-genbi-blue text-white shadow-lg shadow-genbi-blue/20"
+                            : "bg-slate-50 text-genbi-blue",
+                        )}
+                      >
+                        {IconComponent}
+                      </div>
+                      <span className="font-semibold text-base flex-1 text-left">
+                        {link.label}
+                      </span>
+                      <ArrowUpRight
+                        size={16}
+                        className={cn(
+                          "transition-all duration-300",
+                          isActive
+                            ? "opacity-100 translate-x-0.5 -translate-y-0.5 text-genbi-bright"
+                            : "opacity-70 text-slate-900",
+                        )}
+                      />
+                    </>
+                  );
+
                   return (
                     <div key={link.href} className="flex flex-col">
                       <motion.div
@@ -223,39 +306,25 @@ export function MobileMenu({
                             />
                           </button>
                         ) : (
-                          <Link
-                            href={link.href}
-                            onClick={onClose}
-                            className={cn(
-                              "flex items-center gap-4 p-4 rounded-2xl transition-all duration-200 border",
-                              isActive
-                                ? "bg-white border-genbi-haze text-genbi-blue-hover shadow-md ring-1 ring-genbi-light"
-                                : "bg-white border-slate-200/60 text-slate-900 shadow-sm",
+                          <>
+                            {link.modal === "contact" ? (
+                              <button
+                                type="button"
+                                onClick={handleOpenContact}
+                                className={rowClass}
+                              >
+                                {rowContent}
+                              </button>
+                            ) : (
+                              <Link
+                                href={link.href}
+                                onClick={onClose}
+                                className={rowClass}
+                              >
+                                {rowContent}
+                              </Link>
                             )}
-                          >
-                            <div
-                              className={cn(
-                                "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors",
-                                isActive
-                                  ? "bg-genbi-blue text-white shadow-lg shadow-genbi-blue/20"
-                                  : "bg-slate-50 text-genbi-blue",
-                              )}
-                            >
-                              {IconComponent}
-                            </div>
-                            <span className="font-semibold text-base flex-1">
-                              {link.label}
-                            </span>
-                            <ArrowUpRight
-                              size={16}
-                              className={cn(
-                                "transition-all duration-300",
-                                isActive
-                                  ? "opacity-100 translate-x-0.5 -translate-y-0.5 text-genbi-bright"
-                                  : "opacity-70 text-slate-900",
-                              )}
-                            />
-                          </Link>
+                          </>
                         )}
                       </motion.div>
 
@@ -306,12 +375,12 @@ export function MobileMenu({
 
             {/* --- FOOTER CONVERSION SECTION --- */}
             <div className="p-6 bg-white border-t border-slate-100 mt-auto">
-              <Link
-                href="/contact"
-                onClick={onClose}
-                className="w-full flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl group transition-all active:scale-[0.98]"
+              <button
+                type="button"
+                onClick={handleOpenContact}
+                className="w-full flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl group transition-all active:scale-[0.98] cursor-pointer"
               >
-                <div className="flex flex-col">
+                <div className="flex flex-col text-left">
                   <span className="text-xs font-bold text-slate-900">
                     Butuh Bantuan?
                   </span>
@@ -322,7 +391,7 @@ export function MobileMenu({
                 <div className="w-8 h-8 rounded-full bg-white border border-slate-200 text-genbi-blue flex items-center justify-center shadow-sm group-hover:bg-genbi-blue group-hover:text-white transition-colors">
                   <ChevronRight size={16} />
                 </div>
-              </Link>
+              </button>
             </div>
           </motion.div>
         </>

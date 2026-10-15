@@ -33,21 +33,68 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.listMembershipImports = exports.reviewMembershipImportAlias = exports.rejectMembershipImport = exports.approveMembershipImport = exports.submitMembershipImport = exports.getMembershipImport = exports.commitMembershipImport = exports.previewMembershipImport = exports.downloadMembershipImportTemplate = void 0;
+exports.listMembershipImports = exports.reviewMembershipImportAlias = exports.rejectMembershipImport = exports.approveMembershipImport = exports.submitMembershipImport = exports.getMembershipImportDirectoryPreview = exports.getMembershipImport = exports.updateMembershipImportMappings = exports.commitMembershipImport = exports.previewMembershipImport = exports.getMembershipImportTemplateGuide = exports.downloadMembershipImportTemplate = void 0;
 const api_error_1 = require("../lib/api-error");
 const membership_import_service_1 = require("../services/membership-import.service");
 const membership_import_template_1 = require("../services/membership-import-template");
 const request_context_middleware_1 = require("../middlewares/request-context.middleware");
 const membership_import_alias_service_1 = require("../services/membership-import-alias.service");
-const downloadMembershipImportTemplate = async (_req, res) => {
-    const buffer = (0, membership_import_template_1.buildMembershipImportTemplate)();
+/*
+ * Kontrak HTTP impor Awardee (T08 / #122).
+ *
+ * Yang berubah dari versi sebelumnya, dan alasannya:
+ *
+ *  - `/template` menerima `commissariatId` + `periodId`, sehingga berkas yang
+ *    diunduh membawa daftar Divisi RESMI milik scope penugasan operator. Tanpa
+ *    parameter, berkasnya tetap persis seperti dulu (satu sheet) karena ada
+ *    pemanggil lama dan tautan lama.
+ *  - `/template/guide` mengirim dokumen kolom yang SAMA dengan yang ada di dalam
+ *    berkas, supaya penjelasan di layar dan di workbook tidak dapat menyimpang.
+ *  - `/preview` mengembalikan keputusan pemetaan yang harus diambil operator;
+ *  - `PATCH /:id/mappings` menyimpan pilihan itu PADA PRATINJAU, lalu menilai
+ *    ulang berkasnya, sehingga validasi dan simpan-draft selesai tanpa ronde
+ *    persetujuan alias terselubung;
+ *  - `GET /:id` mengembalikan ringkasan lengkap (masalah per baris, sebelum →
+ *    sesudah, gerbang aksi) alih-alih baris database mentah.
+ *
+ * Otorisasi tidak berubah: semua endpoint tetap memerlukan sesi CMS, dan
+ * service tetap memeriksa kepemilikan pratinjau serta scope penugasan.
+ */
+/**
+ * Scope template dari query/body.
+ *
+ * `null` berarti "tanpa scope" — bukan kesalahan: tautan lama dan pemanggil lama
+ * harus tetap mendapat berkas dasar yang sama seperti sebelumnya.
+ */
+const readTemplateScope = async (session, query) => {
+    const commissariatId = typeof query.commissariatId === "string" ? query.commissariatId : "";
+    const periodId = typeof query.periodId === "string" ? query.periodId : "";
+    if (!commissariatId && !periodId)
+        return null;
+    if (!commissariatId || !periodId)
+        throw new api_error_1.ApiError("VALIDATION_ERROR", "Template scope memerlukan commissariatId dan periodId sekaligus.", 400, { scope: ["INCOMPLETE_SCOPE"] });
+    /*
+     * Scope template memakai gerbang yang sama dengan pratinjau: template tidak
+     * boleh menjadi jalur belakang untuk membaca daftar Divisi scope lain.
+     */
+    return (0, membership_import_service_1.readDivisionCatalogForImport)(session, commissariatId, periodId);
+};
+const downloadMembershipImportTemplate = async (req, res) => {
+    const scope = await readTemplateScope(req.cmsSession, req.query);
+    const buffer = (0, membership_import_template_1.buildMembershipImportTemplate)(scope);
     res
         .status(200)
         .set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        .set("Content-Disposition", 'attachment; filename="template-impor-awardee.xlsx"')
+        .set("Content-Disposition", `attachment; filename="${(0, membership_import_template_1.membershipImportTemplateFilename)(scope)}"`)
         .send(buffer);
 };
 exports.downloadMembershipImportTemplate = downloadMembershipImportTemplate;
+/** Panduan kolom + daftar Divisi resmi, dokumen yang sama dengan di berkas. */
+const getMembershipImportTemplateGuide = async (req, res) => {
+    const scope = await readTemplateScope(req.cmsSession, req.query);
+    return (0, request_context_middleware_1.sendSuccess)(res, (0, membership_import_template_1.membershipImportGuidePayload)(scope));
+};
+exports.getMembershipImportTemplateGuide = getMembershipImportTemplateGuide;
 const previewMembershipImport = async (req, res) => {
     if (!req.file)
         throw new api_error_1.ApiError("VALIDATION_ERROR", "An XLSX file is required.", 400, {
@@ -68,19 +115,39 @@ const commitMembershipImport = async (req, res) => {
     }));
 };
 exports.commitMembershipImport = commitMembershipImport;
-const getMembershipImport = async (req, res) => {
-    const preview = await (await Promise.resolve().then(() => __importStar(require("../lib/prisma")))).prisma.membershipImportPreview.findUnique({
-        where: { id: req.params.id },
-        include: { rows: true },
-    });
-    if (!preview)
-        throw new api_error_1.ApiError("NOT_FOUND", "Import preview not found.", 404);
-    if (req.cmsSession.cmsAccount.role !== "ADMIN_GLOBAL" &&
-        preview.cmsAccountId !== req.cmsSession.cmsAccount.id)
-        throw new api_error_1.ApiError("FORBIDDEN", "Preview belongs to another account.", 403);
+/**
+ * Simpan pilihan pemetaan Divisi pada pratinjau.
+ *
+ * Mengembalikan ringkasan lengkap yang sudah dinilai ulang, sehingga pemanggil
+ * tidak perlu menebak keadaan sesudahnya — dan angka yang dilihat operator sama
+ * dengan yang akan disimpan.
+ */
+const updateMembershipImportMappings = async (req, res) => {
+    const mappings = Array.isArray(req.body?.mappings)
+        ? req.body.mappings
+        : null;
+    if (!mappings)
+        throw new api_error_1.ApiError("VALIDATION_ERROR", "mappings harus berupa daftar { rawValue, divisionId }.", 400, { mappings: ["INVALID"] });
+    return (0, request_context_middleware_1.sendSuccess)(res, await (0, membership_import_service_1.updateMembershipImportMappings)(req.cmsSession, req.params.id, {
+        mappings,
+    }));
+};
+exports.updateMembershipImportMappings = updateMembershipImportMappings;
+const getMembershipImport = async (req, res) => (0, request_context_middleware_1.sendSuccess)(res, await (0, membership_import_service_1.readMembershipImportDetail)(req.cmsSession, req.params.id));
+exports.getMembershipImport = getMembershipImport;
+/**
+ * Pratinjau direktori PUBLIK untuk satu batch.
+ *
+ * Respons privat dan no-store: isinya adalah data Awardee yang belum terbit,
+ * dan tidak boleh masuk cache bersama mana pun. Halaman yang memakainya berada
+ * di bawah `/admin` (noindex dari layout) dan tetap memerlukan sesi.
+ */
+const getMembershipImportDirectoryPreview = async (req, res) => {
+    const preview = await (0, membership_import_service_1.readMembershipImportDirectoryPreview)(req.cmsSession, req.params.id);
+    res.setHeader("Cache-Control", "private, no-store");
     return (0, request_context_middleware_1.sendSuccess)(res, preview);
 };
-exports.getMembershipImport = getMembershipImport;
+exports.getMembershipImportDirectoryPreview = getMembershipImportDirectoryPreview;
 const submitMembershipImport = async (req, res) => {
     return (0, request_context_middleware_1.sendSuccess)(res, await (0, membership_import_service_1.transitionMembershipImport)(req.cmsSession, req.params.id, "SUBMITTED"));
 };
@@ -103,6 +170,7 @@ const listMembershipImports = async (req, res) => {
         "REJECTED",
         "EXPIRED",
         "FAILED",
+        "STALE",
     ];
     if (!allowed.includes(requested))
         throw new api_error_1.ApiError("VALIDATION_ERROR", "Status filter is invalid.", 400, {
@@ -116,6 +184,15 @@ const listMembershipImports = async (req, res) => {
             },
             commissariat: { select: { name: true } },
             period: { select: { label: true } },
+            /*
+             * Pemetaan ikut dikirim bersama batch: Admin harus melihat pemetaan
+             * "nilai di berkas → Divisi resmi" BERDAMPINGAN dengan datanya, bukan di
+             * layar terpisah yang bisa terlewat. Hanya nama tampilan yang dikirim.
+             */
+            mappings: {
+                select: { rawValue: true, divisionName: true },
+                orderBy: { rawValue: "asc" },
+            },
         },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
@@ -135,6 +212,10 @@ const listMembershipImports = async (req, res) => {
         uploaderName: preview.cmsAccount.user.name || preview.cmsAccount.user.username,
         commissariatName: preview.commissariat.name,
         periodLabel: preview.period.label,
+        mappings: preview.mappings.map((mapping) => ({
+            rawValue: mapping.rawValue,
+            divisionName: mapping.divisionName,
+        })),
     })));
 };
 exports.listMembershipImports = listMembershipImports;

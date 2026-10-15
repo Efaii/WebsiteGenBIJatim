@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { ContactModalProvider } from "@/components/contact/ContactModalProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,7 +34,12 @@ export default function RootLayout({
           "antialiased min-h-screen font-sans",
         )}
       >
-        {children}
+        {/*
+          Popup "Hubungi Kami" dipasang di root agar tombolnya di navbar,
+          menu mobile, dan footer bisa membuka kartu yang sama dari halaman
+          mana pun tanpa berpindah rute.
+        */}
+        <ContactModalProvider>{children}</ContactModalProvider>
       </body>
     </html>
   );

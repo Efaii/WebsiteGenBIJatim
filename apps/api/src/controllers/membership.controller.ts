@@ -2,12 +2,20 @@ import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { sendSuccess } from '../middlewares/request-context.middleware';
 import { projectPublicMembership } from '../domain/public-membership';
-import { MEMBERSHIP_RELEASE_PERIOD } from '../domain/membership-release';
+import { ApiError } from '../lib/api-error';
+import { getPublicPeriodSelection, listRegisteredPeriodLabels } from '../services/public-periods.service';
 
 export const listPublishedMemberships = async (req: Request, res: Response) => {
   const periodId = typeof req.query.periodId === 'string' ? req.query.periodId : undefined;
-  const periodLabel = typeof req.query.periodLabel === 'string' ? req.query.periodLabel : MEMBERSHIP_RELEASE_PERIOD;
-  const periodFilter = periodId ? { periodId } : { period: { label: periodLabel } };
+  const requested = typeof req.query.periodLabel === 'string' ? req.query.periodLabel.trim() : '';
+  if (!periodId && requested && !(await listRegisteredPeriodLabels()).includes(requested)) {
+    throw new ApiError('VALIDATION_ERROR', 'Periode tidak dikenal.', 400);
+  }
+  const periodLabel = requested || (periodId ? null : (await getPublicPeriodSelection({
+    content: 'awardee',
+    commissariatSlug: typeof req.query.commissariatSlug === 'string' ? req.query.commissariatSlug : undefined,
+  })).defaultPeriod);
+  const periodFilter = periodId ? { periodId } : periodLabel ? { period: { label: periodLabel } } : { id: { in: [] } };
   const items = await prisma.membership.findMany({
     where: {
       publicationStatus: 'PUBLISHED',

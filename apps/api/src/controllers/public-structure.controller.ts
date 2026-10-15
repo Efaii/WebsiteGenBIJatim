@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
-import { DEFAULT_PUBLIC_PERIOD, PUBLIC_PERIODS } from '../domain/public-periods';
+import { getPublicPeriodSelection, listRegisteredPeriodLabels } from '../services/public-periods.service';
 import { buildPublicStructure } from '../domain/public-structure';
 import { sendSuccess } from '../middlewares/request-context.middleware';
 
@@ -15,18 +15,25 @@ const sendError = (res: Response, status: number, code: string, message: string)
  */
 export const getCommissariatStructure = async (req: Request, res: Response) => {
   const { slug } = req.params;
-  const requested =
-    typeof req.query.period === 'string' && req.query.period.trim()
-      ? req.query.period.trim()
-      : DEFAULT_PUBLIC_PERIOD;
-  const period = PUBLIC_PERIODS.find((label) => label === requested);
-  if (!period) return sendError(res, 400, 'VALIDATION_ERROR', `Unknown period "${requested}".`);
+  const requested = typeof req.query.period === 'string' ? req.query.period.trim() : '';
+  const registered = await listRegisteredPeriodLabels();
+  const period = requested || (await getPublicPeriodSelection({
+    content: 'awardee', commissariatSlug: slug,
+  })).defaultPeriod;
+  if (requested && !registered.includes(requested)) {
+    return sendError(res, 400, 'VALIDATION_ERROR', `Unknown period "${requested}".`);
+  }
 
   const commissariat = await prisma.commissariat.findUnique({
     where: { slug },
     select: { id: true, slug: true, name: true },
   });
   if (!commissariat) return sendError(res, 404, 'NOT_FOUND', 'Komisariat tidak ditemukan');
+
+  if (!period) return sendSuccess(res, {
+    commissariat: { slug: commissariat.slug, name: commissariat.name },
+    period: null, ...buildPublicStructure([]),
+  });
 
   const memberships = await prisma.membership.findMany({
     where: {

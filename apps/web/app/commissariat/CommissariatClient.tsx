@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronRight } from "lucide-react";
 import type { ProkerData } from "@repo/types";
 
 import { Navbar } from "@/components/navbar";
@@ -22,6 +22,7 @@ import {
 } from "@/lib/services/commissariat.service";
 import { getAllPrograms } from "@/lib/services/program.service";
 import { selectRecentActivities } from "./recent-activities";
+import { prokerImage } from "./[slug]/display";
 
 /** Statistik ringkas dari API. */
 export type CommissariatStats = {
@@ -38,11 +39,12 @@ export type CommissariatPageData = {
 };
 
 /**
- * Gaya judul halaman. Disamakan dengan judul section di beranda
- * (font-heading, hitam tebal, 2rem / 2.5rem / 2.75rem) supaya konsisten.
+ * Gaya judul di bidang biru. Ukurannya sama dengan judul section beranda
+ * (font-heading tebal, 2rem / 2.5rem / 2.75rem), tetapi warnanya putih karena
+ * kini berada di pita biru — disalin dari hero halaman profil.
  */
-const PAGE_TITLE_CLASS =
-  "font-heading text-[2rem] font-bold tracking-tight text-slate-900 md:text-[2.5rem] lg:text-[2.75rem]";
+const HERO_TITLE_CLASS =
+  "mx-auto max-w-[58rem] text-balance font-heading text-[2rem] font-bold leading-[1.12] tracking-tight text-white md:text-[2.5rem] lg:text-[2.75rem]";
 
 /**
  * next/image throws "Invalid URL" when a src is neither site-relative nor an
@@ -73,11 +75,76 @@ const fetchPageData = async (): Promise<CommissariatPageData> => {
 };
 
 /**
+ * Pita biru judul halaman. Dipakai keadaan normal maupun keadaan gagal supaya
+ * kepala halaman tetap sama ketika server tidak bisa dihubungi.
+ *
+ * Gradien, warna teks, breadcrumb, dan padding-nya disalin dari hero halaman
+ * profil (`data-section="profil-hero"`), sama seperti halaman berita dan
+ * awardee. Padding atas pt-32 / md:pt-36 menyisakan ruang untuk navbar
+ * `fixed` (80-96px) supaya judul tidak tertutup; dua lingkaran blur di sudut
+ * adalah hiasan yang sama dengan halaman profil.
+ */
+function PageHero({ subtitle }: { subtitle?: string }) {
+  return (
+    <section
+      data-section="komisariat-hero"
+      className="relative isolate overflow-hidden bg-gradient-to-br from-genbi-ink via-genbi-blue-hover to-genbi-blue pb-16 pt-32 text-white md:pb-20 md:pt-36"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-28 h-[380px] w-[380px] rounded-full bg-white/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[360px] rounded-full bg-genbi-cyan/10 blur-3xl"
+      />
+      <Container className="relative z-10 text-center">
+        <nav
+          aria-label="Breadcrumb"
+          className="mx-auto mb-7 w-fit rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm text-white/90 backdrop-blur-sm"
+        >
+          <ol className="flex items-center gap-2">
+            <li>
+              <Link href="/" className="transition-colors hover:text-white">
+                Beranda
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight size={15} />
+            </li>
+            <li aria-current="page" className="font-semibold text-genbi-yellow">
+              Komisariat
+            </li>
+          </ol>
+        </nav>
+        <h1 className={HERO_TITLE_CLASS}>
+          Pusat Data{" "}
+          <span className="whitespace-nowrap text-genbi-yellow">
+            Komisariat
+          </span>
+        </h1>
+        {subtitle ? (
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
+            {subtitle}
+          </p>
+        ) : null}
+      </Container>
+    </section>
+  );
+}
+
+/**
  * Bagian interaktif halaman komisariat.
  *
  * Data awalnya dirender server (lihat `page.tsx`), jadi halaman tidak lagi
  * menampilkan spinner ketika dibuka. Island ini hanya menangani ulang saat
  * server gagal lewat tombol "Coba Lagi".
+ *
+ * Tata letak (revisi pemilik produk, mengikuti halaman berita): kepala halaman
+ * adalah pita biru bergradien dengan breadcrumb (`PageHero`), dan seluruh isi
+ * di bawahnya berlatar putih penuh. Kartu-kartunya memakai `rounded-lg` (16px,
+ * radius dasar halaman) alih-alih `rounded-card` (28px) yang terlihat terlalu
+ * bulat; tombol tetap pil dan lambang komisariat tetap `rounded-thumb`.
  */
 export function CommissariatClient({
   data: initialData,
@@ -102,19 +169,19 @@ export function CommissariatClient({
   /* --- KEADAAN GAGAL: server/API tidak bisa dihubungi --- */
   if (!data) {
     return (
-      <div className="flex min-h-screen flex-col bg-genbi-soft text-slate-900">
+      <div className="flex min-h-screen flex-col bg-white text-slate-900">
         <Navbar />
-        <main className="flex-1 pt-28 pb-24">
+
+        <PageHero />
+
+        {/* Keadaan gagal: pita biru tetap tampil, isinya pesan galat. */}
+        <main className="flex-1 bg-white pb-24 pt-10 md:pt-14">
           <Container>
             <div className="mx-auto max-w-3xl">
-              <h1 className={`${PAGE_TITLE_CLASS} text-center`}>
-                Pusat Data Komisariat
-              </h1>
               <StateMessage
                 tone="error"
                 title="Data komisariat gagal dimuat"
                 description="Server data sedang tidak dapat dihubungi, jadi angka dan daftar di halaman ini belum bisa ditampilkan."
-                className="mt-8"
               />
               <div className="mt-6 flex justify-center">
                 <button
@@ -160,32 +227,28 @@ export function CommissariatClient({
   ];
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-clip bg-genbi-soft text-slate-900 selection:bg-genbi-blue selection:text-white">
+    <div className="flex min-h-screen flex-col bg-white text-slate-900 selection:bg-genbi-blue selection:text-white">
       <Navbar />
 
-      {/* Latar hero yang mencair ke warna halaman, senada dengan beranda. */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 -z-10 h-[500px] bg-gradient-to-b from-genbi-light to-genbi-soft"></div>
+      <PageHero
+        subtitle={`Ringkasan ${stats.totalCommissariats} Komisariat GenBI di Jawa Timur beserta jumlah anggota dan program kerjanya.`}
+      />
 
-      <main className="relative z-10 flex-1 pt-28 pb-20">
+      {/*
+       * Seluruh area di bawah pita biru berlatar putih penuh (sebelumnya
+       * gradien `genbi-light → genbi-soft`): kartu ringkasan, grid sembilan
+       * komisariat, dan panel "Kegiatan Terakhir".
+       */}
+      <main className="flex-1 bg-white pb-20 pt-10 md:pt-14">
         <Container>
-          {/* Judul & ringkasan angka */}
+          {/* Ringkasan angka */}
           <section className="mb-12">
-            <div className="relative z-10 mx-auto mb-10 flex max-w-4xl flex-col items-center text-center">
-              <h1 className={PAGE_TITLE_CLASS}>Pusat Data Komisariat</h1>
-              <div className="mt-4">
-                <p className="mx-auto max-w-2xl text-lg leading-relaxed text-slate-600">
-                  Ringkasan {stats.totalCommissariats} Komisariat GenBI di Jawa
-                  Timur beserta jumlah anggota dan program kerjanya.
-                </p>
-              </div>
-            </div>
-
             <FadeIn once={true} delay={0}>
               <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
                 {statCards.map((card) => (
                   <div
                     key={card.label}
-                    className="group relative overflow-hidden rounded-card border border-genbi-line bg-white p-6 shadow-md transition-colors hover:border-genbi-bright"
+                    className="group relative overflow-hidden rounded-lg border border-genbi-line bg-white p-6 shadow-md transition-colors hover:border-genbi-bright"
                   >
                     <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-gradient-to-br from-genbi-haze to-genbi-bright transition-colors group-hover:to-genbi-blue"></div>
                     <div className="relative z-10">
@@ -216,19 +279,35 @@ export function CommissariatClient({
               {commissariats.length === 0 ? (
                 <div
                   role="status"
-                  className="rounded-card border border-dashed border-genbi-line bg-white/80 py-16 text-center italic text-slate-500"
+                  className="rounded-lg border border-dashed border-genbi-line bg-white/80 py-16 text-center italic text-slate-500"
                 >
                   Data komisariat belum tersedia.
                 </div>
               ) : (
                 <StaggerContainer
                   once={true}
+                  /*
+                   * Ambangnya "some", bukan bawaan 0.3: grid sembilan kartu ini
+                   * lebih tinggi daripada viewport, jadi 30% luasnya sering
+                   * belum masuk layar saat halaman dibuka. Terukur tanpa
+                   * menggulir — 1536x742 hanya ~27% terlihat, 1366x768 ~28%,
+                   * 1280x720 ~22% — semuanya di bawah 0.3, sehingga kartu
+                   * tertinggal transparan sampai pengguna menggulir sedikit.
+                   * Alasan yang sama membuat panel "Kegiatan Terakhir" di bawah
+                   * sengaja tidak dibungkus FadeIn.
+                   *
+                   * Dengan "some" (terpicu begitu ada bagian yang terlihat)
+                   * animasinya jalan tepat saat halaman dibuka. Di ponsel, yang
+                   * grid-nya memang sepenuhnya di bawah lipatan, animasinya
+                   * tetap menunggu pengguna sampai ke bagian itu.
+                   */
+                  amount="some"
                   staggerDelay={0.05}
                   className="grid flex-1 grid-cols-1 gap-6 md:grid-cols-2 xl:auto-rows-fr xl:grid-cols-3"
                 >
                   {commissariats.map((comm) => (
                     <StaggerItem key={comm.id}>
-                      <div className="group flex h-full flex-col rounded-card border border-genbi-line bg-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-genbi-bright hover:shadow-md">
+                      <div className="group flex h-full flex-col rounded-lg border border-genbi-line bg-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-genbi-bright hover:shadow-md">
                         <div className="flex flex-col p-5 pb-3">
                           <div className="flex items-center gap-4">
                             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-thumb border border-genbi-line bg-genbi-light text-xl font-bold text-genbi-blue shadow-inner">
@@ -311,104 +390,121 @@ export function CommissariatClient({
              * whileInView menunggu 30% elemen terlihat. Di viewport laptop
              * syarat itu baru terpenuhi setelah di-scroll, jadi panel
              * sempat tak terlihat padahal ada di layar pertama.
+             *
+             * Tombol "Lihat Semua Program Kerja" DIHAPUS (permintaan pemilik
+             * produk: halaman daftar `/program` juga dihapus). Ruang yang
+             * dulu dipakai tombol itu kini diisi daftar kegiatan: di xl
+             * daftarnya `flex-1` + `justify-between` sehingga barisnya turun
+             * mengisi panel sampai bawah, bukan menyisakan lubang kosong.
              */}
             <aside className="order-first lg:order-none lg:col-span-1">
-              <div className="xl:h-full">
-                <div className="flex flex-col rounded-card border border-genbi-line bg-white p-5 shadow-sm xl:h-full">
-                  <div className="flex items-center gap-2">
-                    <CalendarDays
-                      className="h-4 w-4 text-genbi-blue"
-                      aria-hidden="true"
-                    />
-                    <h2 className="text-base font-bold tracking-tight text-slate-900">
-                      Kegiatan Terakhir
-                    </h2>
-                  </div>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                    Program kerja terbaru yang telah dilaksanakan.
-                  </p>
+              <div className="flex flex-col rounded-lg border border-genbi-line bg-white p-5 shadow-sm xl:h-full">
+                <div className="flex items-center gap-2">
+                  <CalendarDays
+                    className="h-4 w-4 text-genbi-blue"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-base font-bold tracking-tight text-slate-900">
+                    Kegiatan Terakhir
+                  </h2>
+                </div>
+                <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                  Program kerja terbaru yang telah dilaksanakan.
+                </p>
 
-                  {activities.length === 0 ? (
-                    <p className="mt-5 text-sm leading-relaxed text-slate-500">
-                      Belum ada kegiatan yang bisa ditampilkan.
-                    </p>
-                  ) : (
-                    <ol className="mt-5">
-                      {activities.map((activity) => {
-                        const description = tidyDescription(
-                          activity.description,
-                        );
-                        const thumbnail = activity.gallery?.[0];
-                        return (
-                          <li
-                            key={activity.id}
-                            className="relative border-l border-genbi-line pb-5 pl-5 last:pb-0"
+                {activities.length === 0 ? (
+                  <p className="mt-5 text-sm leading-relaxed text-slate-500">
+                    Belum ada kegiatan yang bisa ditampilkan.
+                  </p>
+                ) : (
+                  <ol className="mt-5 flex flex-col gap-3 xl:flex-1 xl:justify-between xl:gap-2">
+                    {activities.map((activity) => {
+                      const description = tidyDescription(
+                        activity.description,
+                      );
+                      /*
+                       * Thumbnail memakai COVER yang dipilih operator (T10 /
+                       * #124) — bukan sekadar `gallery[0]` — supaya daftar
+                       * "Kegiatan Terakhir" dan kartu Program Kerja menampilkan
+                       * gambar yang sama untuk kegiatan yang sama.
+                       */
+                      const thumbnail = prokerImage(activity);
+                      const hasDescription =
+                        description.length > 0 && description !== "-";
+                      return (
+                        <li key={activity.id}>
+                          <Link
+                            href={`/program/${activity.id}`}
+                            className="group/item flex items-start gap-3 rounded-thumb p-2 transition-colors hover:bg-genbi-light"
                           >
-                            <span
-                              className="absolute -left-[3.5px] top-1.5 h-2 w-2 rounded-full bg-genbi-blue"
-                              aria-hidden="true"
-                            ></span>
-                            <Link
-                              href={`/program/${activity.id}`}
-                              className="group/item block"
-                            >
-                              <p className="line-clamp-2 text-base font-semibold leading-snug text-slate-900 transition-colors group-hover/item:text-genbi-blue">
+                            {/*
+                             * Foto kecil jadi jangkar baris. Kolom panel
+                             * paling sempit justru di rentang lg
+                             * (1024-1279), jadi hanya di rentang itu foto
+                             * disembunyikan; di mobile dan xl ke atas tetap
+                             * tampil.
+                             */}
+                            {thumbnail ? (
+                              <Image
+                                src={thumbnail}
+                                alt=""
+                                width={56}
+                                height={56}
+                                className="h-14 w-14 shrink-0 rounded-[6px] object-cover lg:hidden xl:block"
+                              />
+                            ) : (
+                              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[6px] bg-genbi-light text-genbi-blue lg:hidden xl:flex">
+                                <CalendarDays
+                                  className="h-5 w-5"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 transition-colors group-hover/item:text-genbi-blue">
                                 {activity.title}
                               </p>
-                              <div className="mt-1 flex items-center justify-between gap-2 text-sm">
+                              {/*
+                               * Satu baris meta: tanggal dan komisariat
+                               * dipisah garis tipis, bukan didorong ke dua
+                               * ujung baris seperti sebelumnya. Nama
+                               * komisariat tetap dipotong dengan elipsis
+                               * supaya barisnya tidak pernah membungkus.
+                               */}
+                              <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
                                 <time
                                   dateTime={activity.dateIso ?? undefined}
-                                  className="whitespace-nowrap text-slate-500"
+                                  className="whitespace-nowrap"
                                 >
                                   {activity.date}
                                 </time>
-                                <span
-                                  className="min-w-0 truncate font-semibold text-genbi-blue"
-                                  title={activity.commissariat}
-                                >
-                                  {activity.commissariat}
-                                </span>
+                                {activity.commissariat ? (
+                                  <>
+                                    <span
+                                      className="h-3 w-px shrink-0 bg-genbi-line"
+                                      aria-hidden="true"
+                                    ></span>
+                                    <span
+                                      className="min-w-0 truncate font-semibold text-genbi-blue"
+                                      title={activity.commissariat}
+                                    >
+                                      {activity.commissariat}
+                                    </span>
+                                  </>
+                                ) : null}
                               </div>
-                              {/*
-                               * Foto kecil menemani deskripsi singkat. Kolom
-                               * panel paling sempit justru di rentang lg
-                               * (1024-1279), jadi hanya di rentang itu foto
-                               * disembunyikan; di mobile dan xl ke atas tetap
-                               * tampil.
-                               */}
-                              {thumbnail ||
-                              (description && description !== "-") ? (
-                                <div className="mt-2 flex items-start gap-3">
-                                  {thumbnail ? (
-                                    <Image
-                                      src={thumbnail}
-                                      alt=""
-                                      width={48}
-                                      height={48}
-                                      className="h-12 w-12 shrink-0 rounded-thumb object-cover lg:hidden xl:block"
-                                    />
-                                  ) : null}
-                                  {description && description !== "-" ? (
-                                    <p className="line-clamp-2 text-sm leading-relaxed text-slate-500">
-                                      {description}
-                                    </p>
-                                  ) : null}
-                                </div>
+                              {hasDescription ? (
+                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                                  {description}
+                                </p>
                               ) : null}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  )}
-
-                  <Link href="/program" className="mt-auto block w-full pt-6">
-                    <div className="group/all flex h-10 w-full items-center justify-center gap-2 rounded-full border border-genbi-line bg-genbi-light text-sm font-bold text-genbi-ink shadow-sm transition-all hover:border-genbi-blue hover:bg-genbi-blue hover:text-white">
-                      Lihat Semua Program Kerja
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover/all:translate-x-1" />
-                    </div>
-                  </Link>
-                </div>
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
               </div>
             </aside>
           </section>

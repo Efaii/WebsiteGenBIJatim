@@ -96,19 +96,47 @@ model CmsAccount {
   role               CmsRole
   status             AccountStatus @default(ACTIVE)
   mustChangePassword Boolean       @default(true)
+  /// Naik setiap reset atau penggantian password permanen. Dipakai sebagai
+  /// compare-and-set terhadap login yang berjalan bersamaan dan untuk mengikat
+  /// delivery kredensial ke generasi password saat ini. Akun warisan mulai 0.
+  passwordVersion    Int           @default(0)
+  /// Kapan password permanen terakhir ditetapkan; null berarti belum pernah
+  /// (termasuk akun warisan). Bukan bukti bahwa pemilik akun benar-benar login.
+  passwordChangedAt  DateTime?
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 
-  user             User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  assignments      CmsAssignment[]
-  sessions         CmsSession[]
-  auditEvents      AuditEvent[]
-  importPreviews   MembershipImportPreview[]
-  authoredNews     News[]
-  authoredPrograms ProgramKerja[]            @relation("ProgramAuthor")
+  user                  User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignments           CmsAssignment[]
+  sessions              CmsSession[]
+  auditEvents           AuditEvent[]
+  importPreviews        MembershipImportPreview[]
+  authoredNews          News[]
+  authoredPrograms      ProgramKerja[]            @relation("ProgramAuthor")
+  deliveredCredentials  CredentialDelivery[]      @relation("CredentialTarget")
+  receivedCredentials   CredentialDelivery[]      @relation("CredentialRecipient")
+  createdCredentials    CredentialDelivery[]      @relation("CredentialCreator")
+  accountOperations     AccountOperation[]
+  /// Pengajuan akun yang dibuat akun ini (Sekretaris umum pengaju).
+  requestedAccountRequests AccountRequest[]      @relation("AccountRequestRequester")
+  /// Pengajuan akun yang diputuskan akun ini (Admin Global peninjau).
+  reviewedAccountRequests  AccountRequest[]      @relation("AccountRequestReviewer")
+  /// Pengajuan yang menghasilkan akun ini; bukti asal-usul provisioning.
+  sourceAccountRequest    AccountRequest?        @relation("AccountRequestResult")
+  /// Pengajuan reset kredensial yang menargetkan akun ini (T06 / #120).
+  credentialResetRequests AccountRequest[]        @relation("AccountRequestTarget")
+}
+
+enum PeriodLifecycleStatus {
+  OPEN
+  CLOSED
 }
 
 model Period {
+  lifecycleStatus PeriodLifecycleStatus @default(OPEN)
+  closedAt DateTime?
+  closedByAccountId String?
+  closureReason String? @db.Text
   id             String   @id @default(uuid())
   label          String
   commissariatId String
@@ -121,7 +149,10 @@ model Period {
   assignments    CmsAssignment[]
   importPreviews MembershipImportPreview[]
   importAliases  MembershipImportAlias[]
+  importMappings MembershipImportMapping[]
   programs       ProgramKerja[]
+  /// Pengajuan akun baru pada periode ini; pending memblokir penutupan (T05).
+  accountRequests AccountRequest[]
 
   @@unique([commissariatId, label])
   @@index([label])
@@ -135,16 +166,27 @@ model Division {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  /// Kunci normalisasi nama (trim, lowercase, spasi dalam dirapatkan) untuk
+  /// menolak Divisi duplikat pada komisariat-periode yang sama. Nama tampilan
+  /// tetap apa adanya. Null hanya untuk baris warisan yang belum di-backfill.
+  nameKey        String?  @db.VarChar(191)
+
   commissariat  Commissariat            @relation(fields: [commissariatId], references: [id], onDelete: Restrict)
   period        Period                  @relation(fields: [periodId], references: [id], onDelete: Restrict)
-  memberships   Membership[]
-  assignments   CmsAssignment[]
-  programs      ProgramKerja[]
-  importAliases MembershipImportAlias[]
+  memberships       Membership[]
+  assignments       CmsAssignment[]
+  programs          ProgramKerja[]
+  importAliases     MembershipImportAlias[]
+  importMappings    MembershipImportMapping[]
+  membershipChanges MembershipChange[]
+  /// Divisi yang diajukan akunnya. `onDelete: Restrict` menjaga rujukan ini.
+  accountRequests   AccountRequest[]
 
   @@unique([commissariatId, periodId, name])
+  @@unique([commissariatId, periodId, nameKey])
   @@index([periodId])
 }
+
 
 model MembershipImportAlias {
   id             String    @id @default(uuid())
@@ -167,6 +209,48 @@ model MembershipImportAlias {
   @@index([kind, rawValue, approved])
 }
 
+/// Pilihan pemetaan Divisi eksplisit yang diikatkan pada SATU pratinjau impor.
+///
+/// Keputusan koordinator: pilihan operator harus tersimpan bersama pratinjau/
+/// batch-nya sehingga validasi dan simpan-draft selesai TANPA ronde persetujuan
+/// alias terselubung. Karena itu baris ini hidup di dalam scope pratinjau —
+/// bukan di `MembershipImportAlias` yang berlaku lintas batch.
+///
+/// Promosi ke `MembershipImportAlias` (alias reusable) hanya terjadi saat batch
+/// DISETUJUI; pemetaan draft/ditolak tidak pernah menjadi alias tepercaya.
+model MembershipImportMapping {
+  id             String   @id @default(uuid())
+  previewId      String
+  kind           String   @default("DIVISION")
+  rawValue       String
+  rawValueKey    String
+  divisionId     String
+  /// Nama Divisi saat pilihan dibuat, untuk audit dan tampilan admin.
+  divisionName   String
+  commissariatId String
+  periodId       String
+  /// Batch disetujui: pilihan ini sudah dipromosikan menjadi alias scope.
+  promotedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  preview      MembershipImportPreview @relation(fields: [previewId], references: [id], onDelete: Cascade)
+  commissariat Commissariat            @relation(fields: [commissariatId], references: [id], onDelete: Restrict)
+  period       Period                  @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  division     Division                @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+
+  @@unique([previewId, kind, rawValueKey])
+  @@index([commissariatId, periodId, divisionId])
+  /// Nama tabel dibuat oleh migration `20261016100000_membership_import_preview_mapping`
+  /// sebagai `membership_import_mapping` (snake_case). Tanpa `@@map`, Prisma
+  /// mencari `membershipimportmapping` (nama model di-lowercase MySQL), sehingga
+  /// SETIAP kueri ke model ini gagal pada basis data yang dibangun lewat
+  /// migration — termasuk basis data operasional. Jalur pemetaan Divisi impor
+  /// Awardee karena itu tidak pernah berjalan. Semua tabel snake_case lain di
+  /// skema ini sudah memakai `@@map`; hanya model ini yang tertinggal.
+  @@map("membership_import_mapping")
+}
+
 model Membership {
   id                String            @id @default(uuid())
   commissariatId    String
@@ -177,6 +261,9 @@ model Membership {
   studyProgram      String
   publicationStatus PublicationStatus @default(DRAFT)
   membershipStatus  MembershipStatus  @default(ACTIVE)
+  /// Naik setiap kali isi yang dipromosikan berubah; usulan memakai ini untuk
+  /// mendeteksi baseline yang sudah usang.
+  contentVersion    Int               @default(0)
   rejectionReason   String?           @db.Text
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
@@ -185,10 +272,72 @@ model Membership {
   period       Period                @relation(fields: [periodId], references: [id], onDelete: Restrict)
   division     Division?             @relation(fields: [divisionId], references: [id], onDelete: Restrict)
   importRows   MembershipImportRow[]
+  changes      MembershipChange[]
 
   @@index([commissariatId, periodId])
   @@index([divisionId])
   @@index([publicationStatus, membershipStatus])
+}
+
+enum MembershipChangeKind {
+  CREATE
+  UPDATE
+}
+
+enum MembershipChangeSource {
+  MANUAL
+  IMPORT
+  ADMIN_CORRECTION
+}
+
+enum MembershipChangeStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// Usulan perubahan Awardee yang melekat pada satu Membership. Baris terbit
+/// tidak pernah diubah oleh draft: perubahan hanya berlaku ketika usulan
+/// disetujui, sehingga halaman publik tetap menampilkan versi lama selama
+/// penyuntingan dan peninjauan.
+model MembershipChange {
+  id                     String                 @id @default(uuid())
+  membershipId           String
+  kind                   MembershipChangeKind
+  source                 MembershipChangeSource @default(MANUAL)
+  status                 MembershipChangeStatus @default(DRAFT)
+  sourceImportRowId      String?                @unique
+  /// Satu usulan aktif per Membership; dilepas saat usulan selesai/dibatalkan.
+  activeMembershipKey    String?                @unique @db.VarChar(191)
+  requestKey             String?                @unique @db.VarChar(191)
+  authorAccountId        String?
+  reviewerAccountId      String?
+  baselineContentVersion Int
+  baselineSnapshot       Json
+  editVersion            Int                    @default(0)
+  name                   String
+  position               String
+  studyProgram           String
+  divisionId             String?
+  rejectionReason        String?                @db.Text
+  cancellationReason     String?                @db.Text
+  submittedAt            DateTime?
+  reviewedAt             DateTime?
+  appliedAt              DateTime?
+  cancelledAt            DateTime?
+  supersedesId           String?                @unique
+  supersededAt           DateTime?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  division   Division?  @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+
+  @@index([membershipId, status])
+  @@index([status, submittedAt])
+  @@map("membership_change")
 }
 
 model MembershipImportPreview {
@@ -216,6 +365,8 @@ model MembershipImportPreview {
   commissariat Commissariat          @relation(fields: [commissariatId], references: [id], onDelete: Restrict)
   period       Period                @relation(fields: [periodId], references: [id], onDelete: Restrict)
   rows         MembershipImportRow[]
+  /// Pemetaan Divisi eksplisit milik pratinjau ini (lihat MembershipImportMapping).
+  mappings     MembershipImportMapping[]
 
   @@index([cmsAccountId, status, expiresAt])
   @@index([commissariatId, periodId, createdAt])
@@ -232,7 +383,13 @@ model MembershipImportRow {
   errorMessage        String?
   matchedMembershipId String?
   mappedDivisionId    String?
+  /// Snapshot waktu pratinjau; hanya untuk tampilan, BUKAN jam staleness.
   baselineUpdatedAt   DateTime?
+  /// `Membership.contentVersion` saat pratinjau dibuat. Inilah jam staleness
+  /// yang sebenarnya: `updatedAt` naik pada setiap simpan draft, sehingga
+  /// memakainya akan menandai batch yang sehat sebagai usang. Null pada baris
+  /// warisan; baseline yang tidak diketahui diperlakukan sebagai usang.
+  baselineContentVersion Int?
   createdMembershipId String?
   createdAt           DateTime                @default(now())
 
@@ -251,6 +408,13 @@ model CmsAssignment {
   divisionId       String?
   active           Boolean  @default(true)
   activeAccountKey String?  @unique(map: "CmsAssignment_one_active_account_key") @db.VarChar(191)
+  /// Kunci kanonik "satu akun peran aktif per scope operasional":
+  /// `SU:<commissariatId>:<periodId>` atau `SD:<commissariatId>:<periodId>:<divisionId>`.
+  /// Berbeda dari `activeAccountKey` (satu penugasan aktif per akun) dan hanya
+  /// terisi ketika penugasan aktif DAN akun pemiliknya ACTIVE; dilepas saat akun
+  /// dinonaktifkan. Penulis tunggal adalah layanan transaksi kanonik
+  /// (`cms-account-provisioning.service`), tanpa trigger lintas tabel baru.
+  activeScopeKey   String?  @unique(map: "CmsAssignment_one_active_scope_key") @db.VarChar(191)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -270,9 +434,177 @@ model CmsSession {
   revokedAt    DateTime?
   createdAt    DateTime  @default(now())
 
-  cmsAccount CmsAccount @relation(fields: [cmsAccountId], references: [id], onDelete: Cascade)
+  cmsAccount         CmsAccount           @relation(fields: [cmsAccountId], references: [id], onDelete: Cascade)
+  claimedDeliveries  CredentialDelivery[] @relation("CredentialClaimSession")
 
   @@index([cmsAccountId, revokedAt, expiresAt])
+}
+
+enum CredentialDeliveryPurpose {
+  CREATE
+  RESET
+}
+
+enum CredentialDeliveryStatus {
+  AVAILABLE
+  DISCLOSING
+  COMPLETED
+  EXPIRED
+  REVOKED
+}
+
+/// Kredensial sementara yang dienkripsi di server untuk satu sesi penampilan.
+///
+/// Tidak pernah menyimpan plaintext atau hash password: hanya ciphertext
+/// AES-256-GCM beserta nonce/tag dan versi kunci. Baris terminal mempertahankan
+/// metadata non-rahasia tetapi kolom terenkripsinya dikosongkan.
+model CredentialDelivery {
+  id                  String                    @id @default(uuid())
+  purpose             CredentialDeliveryPurpose
+  status              CredentialDeliveryStatus  @default(AVAILABLE)
+  /// Akun yang passwordnya diwakili delivery ini.
+  targetAccountId     String
+  /// Akun yang berhak menampilkan kredensial (pembuat langsung/penyetuju).
+  recipientAccountId  String
+  createdByAccountId  String
+  /// Generasi password target saat delivery dibuat; delivery lama tidak sah
+  /// lagi setelah reset/penggantian password menaikkan versi.
+  passwordVersion     Int
+  encryptedPayload    String?                   @db.Text
+  encryptionNonce     String?                   @db.VarChar(64)
+  encryptionTag       String?                   @db.VarChar(64)
+  keyVersion          String                    @db.VarChar(32)
+  /// Batas waktu ketersediaan delivery (default 24 jam).
+  expiresAt           DateTime
+  /// Sesi terautentikasi yang mengklaim penampilan; mengikat retry ke sesi itu.
+  claimedSessionId    String?
+  claimedAt           DateTime?
+  /// Batas waktu jendela penampilan; tidak pernah diperpanjang.
+  disclosureExpiresAt DateTime?
+  /// Jumlah respons penampilan tambahan dalam sesi yang sama (maksimum 3).
+  retryCount          Int                       @default(0)
+  completedAt         DateTime?
+  expiredAt           DateTime?
+  revokedAt           DateTime?
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+
+  targetAccount    CmsAccount  @relation("CredentialTarget", fields: [targetAccountId], references: [id], onDelete: Cascade)
+  recipientAccount CmsAccount  @relation("CredentialRecipient", fields: [recipientAccountId], references: [id], onDelete: Cascade)
+  createdByAccount CmsAccount  @relation("CredentialCreator", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  claimedSession   CmsSession? @relation("CredentialClaimSession", fields: [claimedSessionId], references: [id], onDelete: SetNull)
+
+  @@index([targetAccountId, status])
+  @@index([recipientAccountId, status, expiresAt])
+  @@index([expiresAt, status])
+  @@index([createdByAccountId])
+  @@index([claimedSessionId])
+}
+
+/// Klaim idempoten untuk operasi akun yang tidak boleh terulang.
+///
+/// Permintaan create/reset yang diulang dengan kunci operasi yang sama (mis.
+/// setelah koneksi terputus) harus mengembalikan hasil yang sama, bukan membuat
+/// akun atau kredensial kedua. Fingerprint permintaan tidak pernah memuat
+/// rahasia.
+model AccountOperation {
+  id                     String   @id @default(uuid())
+  actorAccountId         String
+  authenticatedSessionId String
+  operationKind          String   @db.VarChar(64)
+  operationKeyHash       String   @db.VarChar(64)
+  requestFingerprint     String   @db.VarChar(64)
+  resultingAccountId     String?
+  resultingDeliveryId    String?
+  responseSnapshot       Json?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  actorAccount CmsAccount @relation(fields: [actorAccountId], references: [id], onDelete: Cascade)
+
+  // Nama indeks unik ditulis EKSPLISIT dan dipendekkan.
+  // Nama bawaan Prisma untuk ketiga kolom ini adalah
+  // `AccountOperation_authenticatedSessionId_operationKind_operationKeyHash_key`
+  // — 73 karakter, melebihi batas 64 karakter MySQL, sehingga migrasinya gagal
+  // dengan error 1059 saat benar-benar dijalankan (terbukti pada rehearsal
+  // `genbi_jatim_verify`). Nama pendek ini juga dipakai apa adanya di berkas
+  // migrasi supaya `prisma migrate` tidak menganggapnya sebagai drift.
+  @@unique([authenticatedSessionId, operationKind, operationKeyHash], map: "AccountOperation_session_kind_key")
+  @@index([actorAccountId, createdAt])
+}
+
+enum AccountRequestKind {
+  /// Pengajuan akun Sekretaris divisi BARU (T05 / #119).
+  NEW_ACCOUNT
+  /// Disediakan untuk alur permintaan reset kredensial (T06 / #120).
+  CREDENTIAL_RESET
+}
+
+enum AccountRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  /// Dibatalkan Admin lewat tindakan penutupan Periode yang beralasan.
+  /// Bukan keputusan atas pokok pengajuan dan hanya berlaku dari PENDING.
+  CANCELLED
+}
+
+/// Pengajuan akun operator oleh Sekretaris umum, diputuskan Admin Global.
+///
+/// Fakta yang sengaja dipisahkan dan tidak pernah disamakan:
+///  - `status` adalah keputusan atas PENGAJUAN
+///    (PENDING/APPROVED/REJECTED, plus CANCELLED bila Admin membatalkannya saat
+///    penutupan Periode);
+///  - ketersediaan kredensial, penyelesaian penampilan, dan penggantian
+///    password pertama adalah fakta `CredentialDelivery`/`CmsAccount` yang
+///    dibaca terpisah, bukan bagian dari `status`.
+///
+/// `activeRequestKey` adalah penengah balapan "satu pengajuan menunggu per
+/// scope" dan `resultingAccountId` unik adalah bukti bahwa satu akun hanya
+/// lahir dari satu pengajuan. Keduanya constraint database, bukan pre-check.
+model AccountRequest {
+  id                   String               @id @default(uuid())
+  kind                 AccountRequestKind   @default(NEW_ACCOUNT)
+  status               AccountRequestStatus @default(PENDING)
+  /// Sekretaris umum pengaju; pemegang hak penampilan kredensial hasil.
+  requesterAccountId   String
+  commissariatId       String
+  periodId             String
+  divisionId           String
+  /// Peran yang diminta. Ditulis eksplisit supaya eskalasi peran terlihat di
+  /// audit; jalur T05 selalu SEKRETARIS_DIVISI.
+  requestedRole        CmsRole              @default(SEKRETARIS_DIVISI)
+  reviewedByAccountId  String?
+  reviewedAt           DateTime?
+  rejectionReason      String?              @db.Text
+  cancellationReason   String?              @db.Text
+  cancelledAt          DateTime?
+  /// Satu pengajuan menunggu per kind+scope; dilepas saat diputuskan sehingga
+  /// pengajuan baru yang eksplisit dapat diajukan tanpa mengubah histori.
+  activeRequestKey     String?              @unique @db.VarChar(191)
+  /// Klaim idempotensi pengajuan (hash kunci operasi); tidak pernah rahasia.
+  requestKey           String?              @unique @db.VarChar(191)
+  /// Akun target untuk kind CREDENTIAL_RESET (T06); null untuk NEW_ACCOUNT.
+  targetAccountId      String?
+  /// Akun hasil persetujuan. Unik: satu akun hanya berasal dari satu pengajuan.
+  resultingAccountId   String?              @unique
+  submittedAt          DateTime             @default(now())
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  requester        CmsAccount    @relation("AccountRequestRequester", fields: [requesterAccountId], references: [id], onDelete: Restrict)
+  reviewer         CmsAccount?   @relation("AccountRequestReviewer", fields: [reviewedByAccountId], references: [id], onDelete: Restrict)
+  resultingAccount CmsAccount?   @relation("AccountRequestResult", fields: [resultingAccountId], references: [id], onDelete: Restrict)
+  targetAccount    CmsAccount?   @relation("AccountRequestTarget", fields: [targetAccountId], references: [id], onDelete: Restrict)
+  commissariat     Commissariat  @relation(fields: [commissariatId], references: [id], onDelete: Restrict)
+  period           Period        @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  division         Division      @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+
+  @@index([status, submittedAt])
+  @@index([periodId, status])
+  @@index([requesterAccountId, submittedAt])
+  @@index([divisionId, submittedAt])
+  @@map("account_request")
 }
 
 // Konten Beranda yang dapat diedit (ADR 0013).
@@ -332,6 +664,7 @@ model HomeMediaAsset {
 }
 
 model AuditEvent {
+  metadata       Json?
   id             String   @id @default(uuid())
   cmsAccountId   String
   action         String
@@ -395,7 +728,10 @@ model Commissariat {
   assignments    CmsAssignment[]
   importPreviews MembershipImportPreview[]
   importAliases  MembershipImportAlias[]
+  importMappings MembershipImportMapping[]
   news           News[]
+  /// Pengajuan akun pada Komisariat ini (scope diajukan, bukan penugasan akun).
+  accountRequests AccountRequest[]
 }
 
 model ProgramKerja {
@@ -428,6 +764,15 @@ model ProgramKerja {
   startDate         DateTime?
   endDate           DateTime?
   executionStatus   ExecutionStatus   @default(PLANNED)
+  /// SINGLE | RANGE | TEXT; null berarti warisan lama (disimpulkan dari data).
+  scheduleMode      String?           @db.VarChar(16)
+
+  /// T10 (#124): true begitu galeri kelolaan pernah ditulis untuk program ini.
+  /// Selama false, galeri/cover DITURUNKAN dari kolom warisan (foto1..foto6 +
+  /// ProgramKerjaPhoto) sehingga tidak ada baris lama yang perlu diubah. Nilai
+  /// true membuat galeri kelolaan otoritatif — termasuk saat galeri itu kosong,
+  /// yang berarti "tanpa dokumentasi" dan bukan "kembali ke foto warisan".
+  hasManagedGallery Boolean          @default(false)
 
   commissariatId String
   commissariat   Commissariat           @relation(fields: [commissariatId], references: [id], onDelete: Cascade)
@@ -437,6 +782,7 @@ model ProgramKerja {
   revisions      ProgramKerjaRevision[]
   artifacts      ProgramArtifact[]
   photos         ProgramKerjaPhoto[]
+  mediaAssets    ProgramMediaAsset[]
 
   @@index([commissariatId])
   @@index([tanggalProker])
@@ -461,23 +807,101 @@ model ProgramKerjaRevision {
   startDate         DateTime?
   endDate           DateTime?
   executionStatus   ExecutionStatus   @default(PLANNED)
+  scheduleMode      String?           @db.VarChar(16)
+  kpiTukTarget      String?           @db.Text
+  dampak            String?           @db.Text
+  evaluasi          String?           @db.Text
+
+  /// T12 (#126): KLAIM revisi aktif, `<programKerjaId>:ACTIVE`.
+  ///
+  /// Kolomnya `@unique` dan NULL untuk baris yang tidak aktif, sehingga "paling
+  /// banyak SATU revisi aktif per Program Kerja" ditegakkan DATABASE — bukan
+  /// hanya diperiksa lebih dulu oleh aplikasi, yang dapat dilewati dua
+  /// permintaan bersamaan. MySQL memperlakukan banyak NULL sebagai nilai yang
+  /// berbeda, jadi seluruh riwayat revisi tidak saling bentrok; yang tidak
+  /// mungkin terjadi adalah dua baris aktif untuk satu program.
+  ///
+  /// Baris melepas klaimnya saat ditolak, dibatalkan, atau diterbitkan, dan
+  /// pengaju dapat membuat revisi perbaikan tanpa menyentuh histori penolakan.
+  activeClaimKey    String?           @unique @db.VarChar(191)
+
+  /// T12 (#126): waktu revisi ini benar-benar menjadi VERSI TERBIT.
+  ///
+  /// Berbeda dari `updatedAt`: nilai ini tidak pernah berubah setelah promosi,
+  /// sehingga dapat dipakai untuk mengurutkan riwayat versi dan untuk
+  /// membuktikan sebuah baris pernah tayang (dan karena itu tidak boleh
+  /// dibersihkan).
+  publishedAt       DateTime?
+
+  /// T12 (#126): baris revisi yang menyimpan VERSI LAMA setelah promosi.
+  ///
+  /// Versi yang digantikan tidak pernah dihapus maupun ditimpa: teks, jadwal,
+  /// galeri, dan rujukan dokumennya dipindahkan ke satu baris revisi `ARCHIVED`
+  /// baru, sehingga versi itu tetap terbaca lengkap sebagai riwayat.
+  archivedRevisionId String?
+
+  /// T12 (#126): snapshot versi terbit SEBELUM promosi (teks, jadwal, galeri
+  /// berurutan, cover, dan id dokumen berlaku per jenis).
+  ///
+  /// Disimpan pada baris revisi yang diterbitkan supaya versi lama dapat
+  /// dipulihkan dan dibandingkan tanpa menebak dari data yang sudah berubah.
+  /// Tidak memuat kunci storage privat apa pun di luar path galeri publik.
+  previousSnapshot  Json?
+
   programKerja      ProgramKerja      @relation(fields: [programKerjaId], references: [id], onDelete: Cascade)
+  /// T10 (#124): galeri yang ditahan untuk revisi ini. Promosi revisi (T12)
+  /// memindahkan baris-baris ini ke cakupan program; selama revisi belum
+  /// disetujui, berkas versi terbit tidak tersentuh sama sekali.
+  mediaAssets       ProgramMediaAsset[]
 
   @@index([programKerjaId, publicationStatus])
 }
 
+/// T11 (#126): Proposal/LPJ privat Program Kerja BESERTA penahapannya.
+///
+/// `visibility` memisahkan dokumen yang DILAYANI versi terbit (`LIVE`) dari
+/// USULAN pengganti yang dirujuk sebuah revisi (`STAGED`) dan dari dokumen yang
+/// pernah berlaku (`SUPERSEDED`, yaitu RIWAYAT yang sengaja dipertahankan).
+/// Karena itu mengganti dokumen pada program yang sudah terbit tidak pernah
+/// menimpa berkas yang sedang dilayani: penggantinya di-`STAGED` lebih dulu dan
+/// baru dipromosikan saat revisinya disetujui (dipakai T12).
+///
+/// CAKUPAN (`revisionId`), mengikuti pola `ProgramMediaAsset` milik T10:
+/// - `NULL` — dokumen milik baris program itu sendiri (draft, atau dokumen LIVE).
+/// - terisi — usulan pengganti yang ditahan untuk satu baris revisi.
+///
+/// `revisionId` sengaja TANPA foreign key. Baris revisi dibatalkan/diarsipkan,
+/// bukan dihapus, dan berkas historis tidak boleh ikut terhapus hanya karena
+/// sebuah revisi tidak lagi aktif; baris dengan rujukan revisi yang tidak lagi
+/// aktif justru harus tetap terbaca sebagai riwayat.
 model ProgramArtifact {
-  id               String       @id @default(uuid())
+  id               String                  @id @default(uuid())
   programKerjaId   String
   kind             String
-  storageKey       String       @unique
+  storageKey       String                  @unique
   originalFilename String
   mimeType         String
   byteSize         Int
-  createdAt        DateTime     @default(now())
-  programKerja     ProgramKerja @relation(fields: [programKerjaId], references: [id], onDelete: Cascade)
+  /// LIVE | STAGED | SUPERSEDED. Default LIVE: baris lama tetap dokumen berlaku.
+  visibility       ProgramArtifactStatus   @default(LIVE)
+  /// NULL = dokumen program; terisi = usulan pengganti milik revisi itu.
+  revisionId       String?
+  createdAt        DateTime                @default(now())
+  programKerja     ProgramKerja            @relation(fields: [programKerjaId], references: [id], onDelete: Cascade)
 
   @@index([programKerjaId, kind])
+  @@index([programKerjaId, visibility])
+}
+
+/// Keadaan dokumen privat Program Kerja.
+///
+/// `SUPERSEDED` bukan "dihapus": berkasnya tetap ada dan tetap dapat diunduh
+/// dengan aturan yang sama seperti sebelumnya, supaya dokumen yang pernah
+/// berlaku tidak berubah statusnya diam-diam.
+enum ProgramArtifactStatus {
+  LIVE
+  STAGED
+  SUPERSEDED
 }
 
 model ProgramKerjaPhoto {
@@ -492,6 +916,70 @@ model ProgramKerjaPhoto {
   @@unique([programKerjaId, fileHash])
   @@index([programKerjaId, createdAt])
   @@map("program_kerja_photo")
+}
+
+/// T10 (#124): aset galeri Program Kerja yang dikelola lewat CMS.
+///
+/// Bedanya dengan `ProgramKerjaPhoto` (warisan) adalah KEPEMILIKAN dan
+/// LOKASI BERKAS: berkas baru selalu ditulis API di dalam storage yang
+/// dikelolanya sendiri, sehingga pembersihan dapat dibatasi pada path itu dan
+/// tidak pernah menyentuh unggahan bersama maupun berkas warisan di
+/// `apps/web/public/uploads/proker`.
+///
+/// CAKUPAN (`revisionId`):
+/// - `NULL` — galeri milik baris program itu sendiri (draft atau terbit).
+/// - terisi — galeri yang ditahan untuk satu baris revisi, sehingga menyunting
+///   revisi TIDAK PERNAH menyentuh berkas versi terbit.
+///
+/// `status` memisahkan berkas yang sudah tersaji publik (PUBLIC, di public
+/// storage) dari berkas yang masih ditahan (STAGED, di private storage yang
+/// tidak dilayani `express.static`). `sourcePhotoId` menautkan aset hasil
+/// derivasi ke baris warisan asalnya supaya derivasi dapat diulang.
+model ProgramMediaAsset {
+  id               String             @id @default(uuid())
+  programKerjaId   String
+  /// NULL = galeri program; terisi = galeri yang ditahan untuk revisi itu.
+  revisionId       String?
+  /// Berkas ini sudah tersaji publik, atau masih ditahan untuk promosi.
+  status           ProgramMediaStatus @default(STAGED)
+  /// Path publik (`/uploads/program/...`) untuk PUBLIC, atau kunci privat
+  /// relatif (`program/<programId>/<uuid>.webp`) untuk STAGED.
+  storageKey       String             @db.VarChar(500)
+  originalFilename String             @db.VarChar(255)
+  mimeType         String             @db.VarChar(100)
+  byteSize         Int
+  width            Int?
+  height           Int?
+  /// Teks alternatif yang ditulis operator; boleh kosong.
+  alt              String             @default("") @db.VarChar(300)
+  /// Urutan tampil di dalam galeri (0..5). Cover adalah ANGGOTA galeri ini.
+  sortOrder        Int                @default(0)
+  /// Diisi HANYA untuk anggota galeri yang menjadi cover pada cakupannya,
+  /// dengan nilai `<programKerjaId>:<revisionId|LIVE>`. Kolomnya unik dan MySQL
+  /// memperlakukan banyak NULL sebagai berbeda, sehingga "paling banyak satu
+  /// cover per cakupan" menjadi kendala DATABASE — bukan sekadar pemeriksaan
+  /// aplikasi yang bisa dilewati dua permintaan bersamaan.
+  coverKey         String?            @unique @db.VarChar(191)
+  /// Baris warisan `ProgramKerjaPhoto` yang menjadi sumber aset ini.
+  sourcePhotoId    String?            @unique
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  programKerja ProgramKerja           @relation(fields: [programKerjaId], references: [id], onDelete: Cascade)
+  revision     ProgramKerjaRevision?  @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  /// Satu berkas hanya boleh muncul SEKALI per cakupan, tetapi berkas yang sama
+  /// boleh dipakai beberapa program (dokumentasi kolaboratif). Karena itu
+  /// keunikannya bersifat per-program, bukan global.
+  @@unique([programKerjaId, storageKey])
+  @@index([programKerjaId, revisionId, sortOrder])
+  @@index([programKerjaId, status, sortOrder])
+  @@map("program_media_asset")
+}
+
+enum ProgramMediaStatus {
+  STAGED
+  PUBLIC
 }
 
 model News {
@@ -589,4 +1077,46 @@ model ContactMessage {
   createdAt DateTime @default(now())
 
   @@map("contact_messages")
+}
+
+/// Konten halaman Profil per periode, satu baris per slug periode
+/// (`2025-2026`). Tidak ada relasi ke `Period`: label periode berasal dari
+/// daftar terkurasi `src/domain/public-periods.ts`, bukan dari tabel data
+/// komisariat (ADR 0002).
+model ProfileContent {
+  id         String   @id @default(uuid())
+  periodSlug String   @unique @db.VarChar(32)
+  content    Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("profile_content")
+}
+
+enum ProfileMediaStatus {
+  STAGED
+  LIVE
+}
+
+/// Berkas media Profil yang dikelola API (`/uploads/profil/<slug>/...`).
+///
+/// `STAGED` berarti berkas sudah diunggah editor tetapi belum dirujuk konten
+/// publik; `LIVE` berarti pernah dipromosikan oleh penyimpanan konten periode.
+/// Kepemilikan periode tetap eksplisit. Simpan tidak menghapus foto staging
+/// maupun versi sebelumnya karena editor lain masih dapat merujuknya.
+model ProfileMediaAsset {
+  id         String             @id @default(uuid())
+  periodSlug String             @db.VarChar(32)
+  path       String             @unique @db.VarChar(500)
+  status     ProfileMediaStatus @default(STAGED)
+  alt        String             @db.VarChar(300) @default("")
+  mimeType   String?            @db.VarChar(100)
+  width      Int?
+  height     Int?
+  bytes      Int?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@index([periodSlug, status])
+  @@map("profile_media_asset")
 }

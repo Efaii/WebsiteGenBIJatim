@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -9,46 +9,55 @@ import {
   Loader2,
   Plus,
   Power,
+  RefreshCw,
 } from "lucide-react";
 import {
   createCmsAccount,
-  resetCmsAccountPassword,
+  listCmsAccounts,
+  newOperationKey,
+  resetCmsAccountCredential,
   setCmsAccountStatus,
+  type CmsAccountListMeta,
+  type CmsCredentialDeliveryMetadata,
   type CmsOperatorAccount,
-  type CmsOperatorRole,
+  type CmsProvisionableRole,
 } from "@/lib/services/cms-account.service";
-import { getCmsAwardeeScopeOptions } from "@/lib/services/cms-membership.service";
+import { getCmsMasters, type CmsMasterCommissariat } from "@/lib/services/cms-master.service";
 import { ADMIN_ROLE_LABELS } from "../../../nav";
 import {
-  BTN_PRIMARY,
-  BTN_SECONDARY,
-  BTN_SMALL,
-  FIELD,
-  LABEL,
-  PANEL,
+  ADMIN_BADGE,
+  BTN_CLEAN_DANGER,
+  BTN_CLEAN_PRIMARY,
+  BTN_CLEAN_SECONDARY,
+  BTN_CLEAN_SMALL,
+  FIELD_CLEAN,
+  LABEL_CLEAN,
+  SURFACE,
+  TABLE_HEAD,
+  TABLE_ROW,
 } from "../../../ui";
+import { CredentialDisclosureDialog } from "./CredentialDisclosureDialog";
 
-type PeriodOption = {
-  id: string;
-  label: string;
-  commissariatId: string;
-  commissariatName: string;
-};
+/*
+ * Pengelolaan akun operator (admin global).
+ *
+ * Alur tahunan hanya membuat akun Sekretaris umum / Sekretaris divisi. Password
+ * tidak pernah diisi di form: server membuat password sementara acak dan
+ * menyerahkannya lewat dialog penampilan sekali-tampil. Admin Global yang ada
+ * dipertahankan apa adanya (tidak di-rollover, tidak dibuat ulang).
+ */
 
-const ROLE_OPTIONS: Array<{ value: CmsOperatorRole; label: string }> = [
+const ROLE_OPTIONS: Array<{ value: CmsProvisionableRole; label: string }> = [
   { value: "SEKRETARIS_UMUM", label: "Sekretaris umum" },
   { value: "SEKRETARIS_DIVISI", label: "Sekretaris divisi" },
-  { value: "ADMIN_GLOBAL", label: "Admin global" },
 ];
-
-const STATUS_BADGE =
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold";
 
 const extractMessage = (error: unknown): string => {
   if (typeof error === "object" && error !== null) {
-    const message = (
-      error as { response?: { data?: { error?: { message?: string } } } }
-    ).response?.data?.error?.message;
+    const response = (
+      error as { response?: { data?: { error?: { message?: string; code?: string } } } }
+    ).response;
+    const message = response?.data?.error?.message;
     if (typeof message === "string" && message.length > 0) return message;
   }
   return "Gagal memproses akun. Periksa koneksi ke API lalu coba lagi.";
@@ -57,8 +66,7 @@ const extractMessage = (error: unknown): string => {
 const EMPTY_FORM = {
   username: "",
   name: "",
-  password: "",
-  role: "SEKRETARIS_UMUM" as CmsOperatorRole,
+  role: "SEKRETARIS_UMUM" as CmsProvisionableRole,
   commissariatId: "",
   periodId: "",
   divisionId: "",
@@ -66,134 +74,207 @@ const EMPTY_FORM = {
 
 type CreateForm = typeof EMPTY_FORM;
 
-/**
- * Pengelolaan akun operator: daftar akun beserta peran, scope, dan statusnya,
- * form buat akun (peran dan penugasan), reset password, serta tombol
- * nonaktifkan atau aktifkan. Semua aksi menyegarkan data dari server.
- */
+type FieldErrors = Record<string, string[]>;
+
+const DELIVERY_LABELS: Record<CmsCredentialDeliveryMetadata["status"], string> = {
+  AVAILABLE: "Kredensial siap ditampilkan",
+  DISCLOSING: "Sedang ditampilkan",
+  COMPLETED: "Kredensial sudah ditutup",
+  EXPIRED: "Kredensial kedaluwarsa",
+  REVOKED: "Kredensial dibatalkan",
+};
+
+const deliveryBadgeClass = (status: CmsCredentialDeliveryMetadata["status"]): string => {
+  if (status === "AVAILABLE") return "border-amber-200 bg-amber-50 text-amber-800";
+  if (status === "DISCLOSING") return "border-genbi-haze bg-genbi-light text-genbi-blue";
+  if (status === "COMPLETED") return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  return "border-slate-200 bg-slate-100 text-slate-600";
+};
+
 export function AccountManager({
-  accounts,
-  periods,
+  accounts: initialAccounts,
+  periods: initialPeriods,
+  meta: initialMeta,
+  loadError: initialLoadError,
 }: {
   accounts: CmsOperatorAccount[];
-  periods: PeriodOption[];
+  /** Master kanonik bila server berhasil memuatnya; null berarti gagal. */
+  periods: CmsMasterCommissariat[] | null;
+  meta: CmsAccountListMeta;
+  loadError: string | null;
 }) {
   const router = useRouter();
+  const [accounts, setAccounts] = useState<CmsOperatorAccount[]>(initialAccounts);
+  const [masters, setMasters] = useState<CmsMasterCommissariat[] | null>(initialPeriods);
+  const [meta, setMeta] = useState<CmsAccountListMeta>(initialMeta);
+  const [loadError, setLoadError] = useState<string | null>(initialLoadError);
+  const [reloading, setReloading] = useState(false);
+
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<CreateForm>({ ...EMPTY_FORM });
-  const [divisionOptions, setDivisionOptions] = useState<{
-    scopeKey: string;
-    divisions: Array<{ id: string; name: string }>;
+  const [confirmRole, setConfirmRole] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [resetTarget, setResetTarget] = useState<CmsOperatorAccount | null>(null);
+  const [disclosure, setDisclosure] = useState<{
+    deliveryId: string;
+    username: string;
   } | null>(null);
-  const [resetTarget, setResetTarget] = useState<CmsOperatorAccount | null>(
-    null,
-  );
-  const [resetPassword, setResetPassword] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const summaryRef = useRef<HTMLDivElement | null>(null);
+  const usernameRef = useRef<HTMLInputElement | null>(null);
 
-  const commissariats = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const period of periods)
-      map.set(period.commissariatId, period.commissariatName);
-    return Array.from(map, ([id, name]) => ({ id, name }));
-  }, [periods]);
+  /** Kunci operasi stabil per percobaan pengguna; percobaan ulang aman. */
+  const createOperationKey = useRef<string>(newOperationKey());
+  const resetOperationKeys = useRef<Map<string, string>>(new Map());
 
-  const periodOptions = useMemo(
-    () => periods.filter((item) => item.commissariatId === form.commissariatId),
-    [periods, form.commissariatId],
+  const commissariats = useMemo(() => masters ?? [], [masters]);
+
+  const periodOptions = useMemo(() => {
+    const commissariat = masters?.find((item) => item.id === form.commissariatId);
+    return commissariat?.periods ?? [];
+  }, [masters, form.commissariatId]);
+
+  const selectedPeriod = useMemo(
+    () => periodOptions.find((item) => item.id === form.periodId) ?? null,
+    [periodOptions, form.periodId],
   );
-  const divisionScopeKey =
-    form.role === "SEKRETARIS_DIVISI" && form.commissariatId && form.periodId
-      ? `${form.commissariatId}\u0000${form.periodId}`
-      : null;
-  const divisions =
-    divisionScopeKey && divisionOptions?.scopeKey === divisionScopeKey
-      ? divisionOptions.divisions
-      : [];
 
-  useEffect(() => {
-    if (
-      form.role !== "SEKRETARIS_DIVISI" ||
-      !form.commissariatId ||
-      !form.periodId
-    ) {
-      return;
+  const divisionOptions = selectedPeriod?.divisions ?? [];
+
+  const focusSummary = useCallback(() => {
+    // Ringkasan galat difokuskan supaya pengguna keyboard langsung menemuinya.
+    window.requestAnimationFrame(() => summaryRef.current?.focus());
+  }, []);
+
+  const reload = useCallback(async () => {
+    setReloading(true);
+    try {
+      const [accountResult, masterResult] = await Promise.allSettled([
+        listCmsAccounts(),
+        getCmsMasters(),
+      ]);
+      if (accountResult.status === "fulfilled") {
+        setAccounts(accountResult.value.accounts);
+        setMeta(accountResult.value.meta);
+        setLoadError(null);
+      } else setLoadError(extractMessage(accountResult.reason));
+      if (masterResult.status === "fulfilled") setMasters(masterResult.value);
+      else setMasters(null);
+    } finally {
+      setReloading(false);
     }
-    const scopeKey = `${form.commissariatId}\u0000${form.periodId}`;
+  }, []);
+
+  /*
+   * Kesiapan konfigurasi kunci dan URL login tepercaya hanya ada pada envelope
+   * meta API, bukan pada props server component. Diambil sekali saat mount
+   * supaya banner kesiapan dan berkas Markdown memakai nilai sebenarnya.
+   * Daftar akun sengaja TIDAK ditimpa di sini: data server sudah cukup sampai
+   * pengguna menekan Muat ulang atau menyelesaikan sebuah aksi.
+   */
+  useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
-        const scoped = await getCmsAwardeeScopeOptions(
-          form.commissariatId,
-          form.periodId,
-        );
-        if (!cancelled) setDivisionOptions({ scopeKey, divisions: scoped.divisions });
+        const result = await listCmsAccounts();
+        if (!cancelled) setMeta(result.meta);
       } catch {
-        if (!cancelled) setDivisionOptions({ scopeKey, divisions: [] });
+        // Tidak fatal: halaman tetap menampilkan data server dan tombol Muat
+        // ulang tetap tersedia; banner kesiapan hanya tidak tampil.
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [form.role, form.commissariatId, form.periodId]);
+  }, []);
 
   const openCreate = () => {
-    setDivisionOptions(null);
+    createOperationKey.current = newOperationKey();
     setForm({ ...EMPTY_FORM });
+    setConfirmRole(false);
+    setFieldErrors({});
     setCreateOpen(true);
     setResetTarget(null);
     setError(null);
     setMessage(null);
+    window.requestAnimationFrame(() => usernameRef.current?.focus());
+  };
+
+  const applyFieldErrors = (fields: FieldErrors | undefined, fallback: string) => {
+    setFieldErrors(fields ?? {});
+    setError(fallback);
+    focusSummary();
   };
 
   const submitCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!masters) {
+      setError(
+        "Data master Komisariat/Periode belum dapat dimuat, jadi akun tidak dapat dibuat. Muat ulang halaman ini.",
+      );
+      focusSummary();
+      return;
+    }
+    if (form.role === "SEKRETARIS_DIVISI" && !form.divisionId) {
+      applyFieldErrors({ divisionId: ["Divisi wajib dipilih."] }, "Lengkapi pilihan Divisi.");
+      return;
+    }
     setBusy("create");
     setError(null);
     setMessage(null);
+    setFieldErrors({});
     try {
-      const username = form.username.trim().toLowerCase();
-      await createCmsAccount({
-        username,
-        name: form.name.trim(),
-        password: form.password,
+      const result = await createCmsAccount({
         role: form.role,
-        commissariatId:
-          form.role === "ADMIN_GLOBAL" ? null : form.commissariatId || null,
-        periodId: form.role === "ADMIN_GLOBAL" ? null : form.periodId || null,
-        divisionId:
-          form.role === "SEKRETARIS_DIVISI" ? form.divisionId || null : null,
+        username: form.username.trim().toLowerCase(),
+        name: form.name.trim(),
+        commissariatId: form.commissariatId,
+        periodId: form.periodId,
+        divisionId: form.role === "SEKRETARIS_DIVISI" ? form.divisionId : null,
+        operationKey: createOperationKey.current,
       });
-      setMessage(
-        `Akun ${username} dibuat dengan password awal. Password wajib diganti saat login pertama.`,
-      );
+      setConfirmRole(false);
       setCreateOpen(false);
+      setMessage(
+        result.replayed
+          ? `Permintaan sebelumnya sudah diproses; akun ${result.username} tidak dibuat dua kali.`
+          : `Akun ${result.username} dibuat. Buka kredensial sementara dan serahkan sebelum jendela penampilan berakhir.`,
+      );
+      setDisclosure({ deliveryId: result.delivery.id, username: result.username });
+      await reload();
       router.refresh();
     } catch (err) {
-      setError(extractMessage(err));
+      const response = (
+        err as { response?: { data?: { error?: { message?: string; fields?: FieldErrors } } } }
+      ).response;
+      applyFieldErrors(response?.data?.error?.fields, extractMessage(err));
     } finally {
       setBusy(null);
     }
   };
 
-  const submitReset = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const submitReset = async () => {
     if (!resetTarget) return;
-    setBusy("reset");
+    const key = resetOperationKeys.current.get(resetTarget.id) ?? newOperationKey();
+    resetOperationKeys.current.set(resetTarget.id, key);
+    setBusy(`reset:${resetTarget.id}`);
     setError(null);
     setMessage(null);
     try {
-      await resetCmsAccountPassword(resetTarget.id, resetPassword);
-      setMessage(
-        `Password ${resetTarget.username} diganti. Akun wajib memakai password baru saat masuk berikutnya.`,
-      );
+      const result = await resetCmsAccountCredential(resetTarget.id, key);
+      resetOperationKeys.current.delete(resetTarget.id);
       setResetTarget(null);
-      setResetPassword("");
+      setMessage(
+        `Kredensial sementara baru untuk ${result.username} dibuat. ${result.sessionCount} sesi lama dihentikan.`,
+      );
+      setDisclosure({ deliveryId: result.delivery.id, username: result.username });
+      await reload();
       router.refresh();
     } catch (err) {
       setError(extractMessage(err));
+      focusSummary();
     } finally {
       setBusy(null);
     }
@@ -201,150 +282,153 @@ export function AccountManager({
 
   const toggleStatus = async (account: CmsOperatorAccount) => {
     const next = account.status === "ACTIVE" ? "DISABLED" : "ACTIVE";
-    setBusy(account.id);
+    setBusy(`status:${account.id}`);
     setError(null);
     setMessage(null);
     try {
-      await setCmsAccountStatus(account.id, next);
+      const result = await setCmsAccountStatus(account.id, next);
       setMessage(
-        next === "DISABLED"
-          ? `Akun ${account.username} dinonaktifkan dan sesinya dihentikan.`
-          : `Akun ${account.username} diaktifkan kembali.`,
+        result.status === "DISABLED"
+          ? `Akun ${account.username} dinonaktifkan: sesi dicabut, kredensial sementara dibatalkan, dan klaim scope dilepas.`
+          : `Akun ${account.username} diaktifkan kembali dan klaim scope-nya dipulihkan bila masih bebas.`,
       );
+      await reload();
       router.refresh();
     } catch (err) {
       setError(extractMessage(err));
+      focusSummary();
     } finally {
       setBusy(null);
     }
   };
 
-  const scopeLockedForRole = form.role !== "ADMIN_GLOBAL";
+  const resetButtonFor = (account: CmsOperatorAccount): { disabled: boolean; reason: string } => {
+    if (account.status !== "ACTIVE")
+      return { disabled: true, reason: "Aktifkan akun lebih dulu sebelum reset kredensial." };
+    if (account.role === "ADMIN_GLOBAL")
+      return {
+        disabled: true,
+        reason:
+          "Admin Global memakai ganti password mandiri; alur ini tidak mereset akun global yang sedang dipakai.",
+      };
+    return { disabled: false, reason: "Buat password sementara baru tanpa membuat ulang akun." };
+  };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">
-          {accounts.length} akun operator terdaftar.
-        </p>
-        <button
-          type="button"
-          onClick={openCreate}
-          className={BTN_PRIMARY}
-          disabled={createOpen}
-        >
-          <Plus className="h-4 w-4" aria-hidden />
-          Buat akun operator
-        </button>
+      <div ref={summaryRef} tabIndex={-1} className="outline-none">
+        {loadError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-start gap-2 rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span className="flex-1 leading-relaxed">
+              Daftar akun gagal dimuat sepenuhnya: {loadError}
+            </span>
+            <button
+              type="button"
+              onClick={() => void reload()}
+              disabled={reloading}
+              className={BTN_CLEAN_SMALL}
+            >
+              {reloading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+              )}
+              Muat ulang
+            </button>
+          </div>
+        ) : null}
+
+        {error ? (
+          <div
+            role="alert"
+            className="mt-3 flex items-start gap-2 rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <p className="leading-relaxed">{error}</p>
+          </div>
+        ) : null}
+
+        {message ? (
+          <div
+            role="status"
+            className="mt-3 flex items-start gap-2 rounded-[6px] border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <p className="leading-relaxed">{message}</p>
+          </div>
+        ) : null}
       </div>
 
-      {error ? (
-        <div
+      {meta.credentialDeliveryReady === false ? (
+        <p
           role="alert"
-          className="flex items-start gap-2 rounded-thumb border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-[6px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-900"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <p className="leading-relaxed">{error}</p>
-        </div>
+          <span>
+            Pengiriman kredensial belum siap di deployment ini (konfigurasi kunci/TTL/URL login
+            belum lengkap). Pembuatan dan reset akun akan ditolak sampai konfigurasi diperbaiki;
+            tidak ada password yang dibuat sebagian.
+          </span>
+        </p>
       ) : null}
 
-      {message ? (
-        <div
-          role="status"
-          className="flex items-start gap-2 rounded-thumb border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <p className="leading-relaxed">{message}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">{accounts.length} akun operator terdaftar.</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void reload()}
+            disabled={reloading}
+            className={BTN_CLEAN_SECONDARY}
+          >
+            {reloading ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+            ) : (
+              <RefreshCw className="h-4 w-4" aria-hidden />
+            )}
+            Muat ulang
+          </button>
+          <button
+            type="button"
+            onClick={openCreate}
+            className={BTN_CLEAN_PRIMARY}
+            disabled={createOpen}
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            Buat akun sekretaris
+          </button>
         </div>
-      ) : null}
+      </div>
 
       {createOpen ? (
-        <section className={`${PANEL} p-4 md:p-6`}>
+        <section className={`${SURFACE} p-4 md:p-5`}>
           <h2 className="font-heading text-lg font-bold tracking-tight text-slate-900">
-            Buat akun operator
+            Buat akun sekretaris
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-600">
-            Akun bersama dipakai sesuai peran dan scope. Password awal
-            diserahkan ke operator dan wajib diganti saat login pertama.
+            Pilih peran dan scope dari data master. Password sementara dibuat otomatis dan hanya
+            ditampilkan satu sesi setelah akun dibuat.
           </p>
-          <form onSubmit={submitCreate} className="mt-4">
+
+          <form onSubmit={submitCreate} className="mt-4" noValidate>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className={LABEL} htmlFor="akun-username">
-                  Username
-                </label>
-                <input
-                  id="akun-username"
-                  className={`${FIELD} mt-1`}
-                  value={form.username}
-                  onChange={(event) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      username: event.target.value,
-                    }))
-                  }
-                  autoComplete="off"
-                  required
-                />
-                <p className="mt-1 text-xs text-slate-500">
-                  Huruf kecil, angka, titik, garis bawah, atau strip.
-                </p>
-              </div>
-
-              <div>
-                <label className={LABEL} htmlFor="akun-nama">
-                  Nama operator
-                </label>
-                <input
-                  id="akun-nama"
-                  className={`${FIELD} mt-1`}
-                  value={form.name}
-                  onChange={(event) =>
-                    setForm((prev) => ({ ...prev, name: event.target.value }))
-                  }
-                  required
-                />
-              </div>
-
-              <div>
-                <label className={LABEL} htmlFor="akun-password">
-                  Password awal
-                </label>
-                <input
-                  id="akun-password"
-                  type="password"
-                  className={`${FIELD} mt-1`}
-                  value={form.password}
-                  onChange={(event) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      password: event.target.value,
-                    }))
-                  }
-                  autoComplete="new-password"
-                  minLength={8}
-                  required
-                />
-                <p className="mt-1 text-xs text-slate-500">
-                  Minimal 8 karakter.
-                </p>
-              </div>
-
-              <div>
-                <label className={LABEL} htmlFor="akun-role">
+                <label className={LABEL_CLEAN} htmlFor="akun-role">
                   Peran
                 </label>
                 <select
                   id="akun-role"
-                  className={`${FIELD} mt-1`}
+                  className={`${FIELD_CLEAN} mt-1`}
                   value={form.role}
                   onChange={(event) => {
-                    setDivisionOptions(null);
-                    setForm((prev) => ({
-                      ...prev,
-                      role: event.target.value as CmsOperatorRole,
-                      divisionId: "",
-                    }));
+                    const role = event.target.value as CmsProvisionableRole;
+                    setFieldErrors({});
+                    setForm((prev) => ({ ...prev, role, divisionId: "" }));
                   }}
                 >
                   {ROLE_OPTIONS.map((option) => (
@@ -355,297 +439,478 @@ export function AccountManager({
                 </select>
               </div>
 
-              {scopeLockedForRole ? (
-                <>
-                  <div>
-                    <label className={LABEL} htmlFor="akun-komisariat">
-                      Komisariat
-                    </label>
-                    <select
-                      id="akun-komisariat"
-                      className={`${FIELD} mt-1`}
-                      value={form.commissariatId}
-                      onChange={(event) => {
-                        setDivisionOptions(null);
-                        setForm((prev) => ({
-                          ...prev,
-                          commissariatId: event.target.value,
-                          periodId: "",
-                          divisionId: "",
-                        }));
-                      }}
-                      required
-                    >
-                      <option value="">Pilih komisariat</option>
-                      {commissariats.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+              <div>
+                <label className={LABEL_CLEAN} htmlFor="akun-username">
+                  Username
+                </label>
+                <input
+                  id="akun-username"
+                  ref={usernameRef}
+                  className={`${FIELD_CLEAN} mt-1`}
+                  value={form.username}
+                  onChange={(event) =>
+                    setForm((prev) => ({ ...prev, username: event.target.value }))
+                  }
+                  autoComplete="off"
+                  aria-describedby="akun-username-hint"
+                  aria-invalid={fieldErrors.username ? true : undefined}
+                  required
+                />
+                <p id="akun-username-hint" className="mt-1 text-xs text-slate-500">
+                  Huruf kecil, angka, titik, garis bawah, atau strip.
+                </p>
+                {fieldErrors.username ? (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.username.join(" ")}</p>
+                ) : null}
+              </div>
 
-                  <div>
-                    <label className={LABEL} htmlFor="akun-periode">
-                      Periode
-                    </label>
-                    <select
-                      id="akun-periode"
-                      className={`${FIELD} mt-1`}
-                      value={form.periodId}
-                      onChange={(event) => {
-                        setDivisionOptions(null);
-                        setForm((prev) => ({
-                          ...prev,
-                          periodId: event.target.value,
-                          divisionId: "",
-                        }));
-                      }}
-                      required
-                    >
-                      <option value="">Pilih periode</option>
-                      {periodOptions.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </>
-              ) : null}
+              <div>
+                <label className={LABEL_CLEAN} htmlFor="akun-nama">
+                  Nama akun bersama
+                </label>
+                <input
+                  id="akun-nama"
+                  className={`${FIELD_CLEAN} mt-1`}
+                  value={form.name}
+                  onChange={(event) => setForm((prev) => ({ ...prev, name: event.target.value }))}
+                  aria-invalid={fieldErrors.name ? true : undefined}
+                  required
+                />
+                {fieldErrors.name ? (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.name.join(" ")}</p>
+                ) : null}
+              </div>
+
+              <div>
+                <label className={LABEL_CLEAN} htmlFor="akun-komisariat">
+                  Komisariat
+                </label>
+                <select
+                  id="akun-komisariat"
+                  className={`${FIELD_CLEAN} mt-1`}
+                  value={form.commissariatId}
+                  onChange={(event) => {
+                    setFieldErrors({});
+                    setForm((prev) => ({
+                      ...prev,
+                      commissariatId: event.target.value,
+                      periodId: "",
+                      divisionId: "",
+                    }));
+                  }}
+                  aria-invalid={fieldErrors.commissariatId ? true : undefined}
+                  required
+                >
+                  <option value="">Pilih komisariat</option>
+                  {commissariats.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.commissariatId ? (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.commissariatId.join(" ")}</p>
+                ) : null}
+              </div>
+
+              <div>
+                <label className={LABEL_CLEAN} htmlFor="akun-periode">
+                  Periode
+                </label>
+                <select
+                  id="akun-periode"
+                  className={`${FIELD_CLEAN} mt-1`}
+                  value={form.periodId}
+                  onChange={(event) => {
+                    setFieldErrors({});
+                    setForm((prev) => ({
+                      ...prev,
+                      periodId: event.target.value,
+                      divisionId: "",
+                    }));
+                  }}
+                  aria-invalid={fieldErrors.periodId ? true : undefined}
+                  aria-describedby="akun-periode-hint"
+                  disabled={!form.commissariatId}
+                  required
+                >
+                  <option value="">Pilih periode</option>
+                  {periodOptions.map((item) => (
+                    <option key={item.id} value={item.id} disabled={item.lifecycleStatus === "CLOSED"}>
+                      {item.label}
+                      {item.lifecycleStatus === "CLOSED" ? " - periode ditutup" : ""}
+                    </option>
+                  ))}
+                </select>
+                <p id="akun-periode-hint" className="mt-1 text-xs text-slate-500">
+                  {!form.commissariatId
+                    ? "Pilih komisariat lebih dulu."
+                    : periodOptions.length === 0
+                      ? "Komisariat ini belum punya periode. Buat periode di halaman Data terlebih dahulu."
+                      : selectedPeriod?.lifecycleStatus === "CLOSED"
+                        ? "Periode ditutup: akun baru tidak dapat dibuat untuk periode ini. Pemulihan password akun yang sudah ada tetap dapat dilakukan."
+                        : "Periode tertutup tampil nonaktif: provisioning akun baru ditolak server."}
+                </p>
+                {fieldErrors.periodId ? (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.periodId.join(" ")}</p>
+                ) : null}
+              </div>
 
               {form.role === "SEKRETARIS_DIVISI" ? (
                 <div>
-                  <label className={LABEL} htmlFor="akun-divisi">
+                  <label className={LABEL_CLEAN} htmlFor="akun-divisi">
                     Divisi
                   </label>
                   <select
                     id="akun-divisi"
-                    className={`${FIELD} mt-1`}
+                    className={`${FIELD_CLEAN} mt-1`}
                     value={form.divisionId}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        divisionId: event.target.value,
-                      }))
-                    }
+                    onChange={(event) => {
+                      setFieldErrors({});
+                      setForm((prev) => ({ ...prev, divisionId: event.target.value }));
+                    }}
+                    aria-invalid={fieldErrors.divisionId ? true : undefined}
+                    aria-describedby="akun-divisi-hint"
+                    disabled={!form.periodId}
                     required
                   >
                     <option value="">Pilih divisi</option>
-                    {divisions.map((item) => (
+                    {divisionOptions.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name}
                       </option>
                     ))}
                   </select>
+                  <p id="akun-divisi-hint" className="mt-1 text-xs text-slate-500">
+                    {!form.periodId
+                      ? "Pilih periode lebih dulu."
+                      : divisionOptions.length === 0
+                        ? "Periode ini belum punya Divisi. Buat Divisi di halaman Data terlebih dahulu."
+                        : "Daftar Divisi berasal dari data master periode ini."}
+                  </p>
+                  {fieldErrors.divisionId ? (
+                    <p className="mt-1 text-xs text-red-700">{fieldErrors.divisionId.join(" ")}</p>
+                  ) : null}
                 </div>
               ) : null}
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <p className="mt-4 rounded-[6px] border border-genbi-line bg-genbi-soft/50 px-3 py-2 text-xs leading-relaxed text-slate-600">
+              Akun dibuat dengan password sementara acak dan wajib diganti saat login pertama.
+              Password lama akun tidak pernah ditampilkan di daftar akun.
+            </p>
+
+            <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="submit"
-                disabled={busy !== null}
-                className={BTN_PRIMARY}
+                disabled={busy !== null || !confirmRole}
+                className={BTN_CLEAN_PRIMARY}
               >
                 {busy === "create" ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                 ) : (
                   <Plus className="h-4 w-4" aria-hidden />
                 )}
-                Simpan akun
+                Buat akun
               </button>
               <button
                 type="button"
                 disabled={busy !== null}
                 onClick={() => {
                   setCreateOpen(false);
+                  setFieldErrors({});
                   setError(null);
                 }}
-                className={BTN_SECONDARY}
+                className={BTN_CLEAN_SECONDARY}
               >
                 Batal
               </button>
             </div>
+
+            <label className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-slate-600">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={confirmRole}
+                onChange={(event) => setConfirmRole(event.target.checked)}
+              />
+              <span>
+                Saya sudah memastikan peran <strong>{ROLE_OPTIONS.find((option) => option.value === form.role)?.label}</strong>{" "}
+                dan scope di atas benar. Satu scope hanya boleh punya satu akun aktif.
+              </span>
+            </label>
           </form>
         </section>
       ) : null}
 
       {resetTarget ? (
-        <section className={`${PANEL} p-4 md:p-6`}>
+        <section className={`${SURFACE} p-4 md:p-5`}>
           <h2 className="font-heading text-lg font-bold tracking-tight text-slate-900">
-            Reset password {resetTarget.username}
+            Reset kredensial {resetTarget.username}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-600">
-            Sesi aktif akun ini dihentikan dan password wajib diganti saat login
-            berikutnya.
+            Server membuat password sementara baru tanpa membuat ulang akun. Password lama, sesi
+            lama, dan kredensial sementara yang belum ditampilkan tidak berlaku lagi.
           </p>
-          <form
-            onSubmit={submitReset}
-            className="mt-4 flex flex-wrap items-end gap-3"
-          >
-            <div className="min-w-[220px] flex-1">
-              <label className={LABEL} htmlFor="akun-reset-password">
-                Password baru
-              </label>
-              <input
-                id="akun-reset-password"
-                type="password"
-                className={`${FIELD} mt-1`}
-                value={resetPassword}
-                onChange={(event) => setResetPassword(event.target.value)}
-                autoComplete="new-password"
-                minLength={8}
-                required
-              />
-            </div>
+          <div className="mt-4 flex flex-wrap gap-2">
             <button
-              type="submit"
+              type="button"
+              onClick={() => void submitReset()}
               disabled={busy !== null}
-              className={BTN_PRIMARY}
+              className={BTN_CLEAN_PRIMARY}
             >
-              {busy === "reset" ? (
+              {busy === `reset:${resetTarget.id}` ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
               ) : (
                 <KeyRound className="h-4 w-4" aria-hidden />
               )}
-              Simpan password
+              Buat kredensial baru
             </button>
             <button
               type="button"
               disabled={busy !== null}
               onClick={() => {
                 setResetTarget(null);
-                setResetPassword("");
                 setError(null);
               }}
-              className={BTN_SECONDARY}
+              className={BTN_CLEAN_SECONDARY}
             >
               Batal
             </button>
-          </form>
+          </div>
         </section>
       ) : null}
 
       {accounts.length === 0 ? (
-        <div
-          className={`${PANEL} flex flex-col items-center px-6 py-14 text-center`}
-        >
+        <div className={`${SURFACE} flex flex-col items-center px-6 py-14 text-center`}>
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-genbi-light text-genbi-blue">
             <KeyRound className="h-6 w-6" aria-hidden />
           </span>
-          <p className="mt-4 text-sm font-semibold text-slate-900">
-            Belum ada akun operator
-          </p>
+          <p className="mt-4 text-sm font-semibold text-slate-900">Belum ada akun operator</p>
           <p className="mt-1 text-sm text-slate-500">
-            Mulai dengan membuat akun pertama.
+            Mulai dengan membuat akun Sekretaris umum untuk periode yang sedang disiapkan.
           </p>
         </div>
       ) : (
-        <div className={`${PANEL} overflow-hidden`}>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] text-left text-sm">
-              <thead className="bg-genbi-soft text-[11px] uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-5 py-3 font-semibold">Akun</th>
-                  <th className="px-5 py-3 font-semibold">Peran</th>
-                  <th className="px-5 py-3 font-semibold">Scope</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 font-semibold">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-genbi-line">
-                {accounts.map((account) => (
-                  <tr
-                    key={account.id}
-                    className="transition-colors duration-200 hover:bg-genbi-soft/70"
-                  >
-                    <td className="max-w-[240px] px-5 py-4">
-                      <span className="block font-medium text-slate-900">
-                        {account.name}
-                      </span>
-                      <span className="block text-xs text-slate-500">
-                        {account.username}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {ADMIN_ROLE_LABELS[account.role]}
-                    </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {account.assignment
-                        ? `${account.assignment.commissariat ?? "-"} - ${
-                            account.assignment.period ?? "-"
-                          }${
-                            account.assignment.division
-                              ? ` - ${account.assignment.division}`
-                              : ""
-                          }`
-                        : "Lintas komisariat"}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="flex flex-wrap gap-1.5">
-                        <span
-                          className={`${STATUS_BADGE} ${
-                            account.status === "ACTIVE"
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                              : "border-slate-200 bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {account.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
-                        </span>
-                        {account.mustChangePassword ? (
-                          <span
-                            className={`${STATUS_BADGE} border-amber-200 bg-amber-50 text-amber-800`}
-                          >
-                            Wajib ganti password
-                          </span>
-                        ) : null}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          disabled={busy !== null}
-                          onClick={() => {
-                            setResetTarget(account);
-                            setResetPassword("");
-                            setCreateOpen(false);
-                            setError(null);
-                            setMessage(null);
-                          }}
-                          className={BTN_SMALL}
-                        >
-                          <KeyRound className="h-3.5 w-3.5" aria-hidden />
-                          Reset password
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy !== null}
-                          onClick={() => void toggleStatus(account)}
-                          className={BTN_SMALL}
-                        >
-                          {busy === account.id ? (
-                            <Loader2
-                              className="h-3.5 w-3.5 animate-spin"
-                              aria-hidden
-                            />
-                          ) : (
-                            <Power className="h-3.5 w-3.5" aria-hidden />
-                          )}
-                          {account.status === "ACTIVE"
-                            ? "Nonaktifkan"
-                            : "Aktifkan"}
-                        </button>
-                      </span>
-                    </td>
+        <>
+          {/* Desktop: tabel. Mobile: kartu satu kolom di bawah. */}
+          <div className={`${SURFACE} hidden overflow-hidden lg:block`}>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[880px] text-left text-sm">
+                <thead className={TABLE_HEAD}>
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Akun</th>
+                    <th className="px-4 py-3 font-semibold">Peran</th>
+                    <th className="px-4 py-3 font-semibold">Scope</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold">Aksi</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-genbi-line">
+                  {accounts.map((account) => {
+                    const resetState = resetButtonFor(account);
+                    return (
+                      <tr key={account.id} className={TABLE_ROW}>
+                        <td className="max-w-[240px] px-4 py-3">
+                          <span className="block font-medium text-slate-900">{account.name}</span>
+                          <span className="block text-xs text-slate-500">{account.username}</span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {ADMIN_ROLE_LABELS[account.role]}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {account.assignment
+                            ? `${account.assignment.commissariat ?? "-"} - ${
+                                account.assignment.period ?? "-"
+                              }${account.assignment.division ? ` - ${account.assignment.division}` : ""}`
+                            : "Lintas komisariat"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <AccountStatusBadges account={account} />
+                        </td>
+                        <td className="px-4 py-3">
+                          <AccountActions
+                            account={account}
+                            resetState={resetState}
+                            busy={busy}
+                            onReset={() => {
+                              setResetTarget(account);
+                              setCreateOpen(false);
+                              setError(null);
+                              setMessage(null);
+                            }}
+                            onToggle={() => void toggleStatus(account)}
+                            onOpenCredential={() =>
+                              account.credential
+                                ? setDisclosure({
+                                    deliveryId: account.credential.id,
+                                    username: account.username,
+                                  })
+                                : undefined
+                            }
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+
+          <div className="space-y-3 lg:hidden">
+            {accounts.map((account) => {
+              const resetState = resetButtonFor(account);
+              return (
+                <article key={account.id} className={`${SURFACE} p-4`}>
+                  <p className="font-semibold text-slate-900">{account.name}</p>
+                  <p className="text-xs text-slate-500">{account.username}</p>
+                  <p className="mt-2 text-sm text-slate-600">
+                    {ADMIN_ROLE_LABELS[account.role]}
+                    {account.assignment
+                      ? ` - ${account.assignment.commissariat ?? "-"} - ${
+                          account.assignment.period ?? "-"
+                        }${account.assignment.division ? ` - ${account.assignment.division}` : ""}`
+                      : " - Lintas komisariat"}
+                  </p>
+                  <div className="mt-2">
+                    <AccountStatusBadges account={account} />
+                  </div>
+                  <div className="mt-3">
+                    <AccountActions
+                      account={account}
+                      resetState={resetState}
+                      busy={busy}
+                      onReset={() => {
+                        setResetTarget(account);
+                        setCreateOpen(false);
+                        setError(null);
+                        setMessage(null);
+                      }}
+                      onToggle={() => void toggleStatus(account)}
+                      onOpenCredential={() =>
+                        account.credential
+                          ? setDisclosure({
+                              deliveryId: account.credential.id,
+                              username: account.username,
+                            })
+                          : undefined
+                      }
+                    />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
       )}
+
+      {disclosure ? (
+        <CredentialDisclosureDialog
+          deliveryId={disclosure.deliveryId}
+          username={disclosure.username}
+          trustedLoginUrl={meta.loginUrl ?? null}
+          onClose={() => setDisclosure(null)}
+          onFinished={() => {
+            void reload();
+            router.refresh();
+          }}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** Status delivery dan status ganti password adalah dua fakta terpisah. */
+function AccountStatusBadges({ account }: { account: CmsOperatorAccount }) {
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      <span
+        className={`${ADMIN_BADGE} ${
+          account.status === "ACTIVE"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+            : "border-slate-200 bg-slate-100 text-slate-600"
+        }`}
+      >
+        {account.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
+      </span>
+      {account.assignment?.periodLifecycleStatus === "CLOSED" ? (
+        <span className={`${ADMIN_BADGE} border-slate-200 bg-slate-100 text-slate-600`}>
+          Periode ditutup
+        </span>
+      ) : null}
+      {account.credential ? (
+        <span className={`${ADMIN_BADGE} ${deliveryBadgeClass(account.credential.status)}`}>
+          {DELIVERY_LABELS[account.credential.status]}
+        </span>
+      ) : null}
+      {account.mustChangePassword ? (
+        <span className={`${ADMIN_BADGE} border-amber-200 bg-amber-50 text-amber-800`}>
+          Wajib ganti password
+        </span>
+      ) : (
+        <span className={`${ADMIN_BADGE} border-emerald-200 bg-emerald-50 text-emerald-700`}>
+          Password permanen aktif
+        </span>
+      )}
+    </span>
+  );
+}
+
+function AccountActions({
+  account,
+  resetState,
+  busy,
+  onReset,
+  onToggle,
+  onOpenCredential,
+}: {
+  account: CmsOperatorAccount;
+  resetState: { disabled: boolean; reason: string };
+  busy: string | null;
+  onReset: () => void;
+  onToggle: () => void;
+  onOpenCredential: () => void;
+}) {
+  const disclosable =
+    account.credential &&
+    (account.credential.status === "AVAILABLE" || account.credential.status === "DISCLOSING");
+  return (
+    <span className="flex flex-wrap gap-2">
+      {disclosable ? (
+        <button type="button" disabled={busy !== null} onClick={onOpenCredential} className={BTN_CLEAN_SMALL}>
+          <KeyRound className="h-3.5 w-3.5" aria-hidden />
+          Tampilkan kredensial
+        </button>
+      ) : null}
+      <button
+        type="button"
+        disabled={busy !== null || resetState.disabled}
+        onClick={onReset}
+        className={resetState.disabled ? BTN_CLEAN_SMALL : BTN_CLEAN_DANGER}
+        title={resetState.reason}
+      >
+        <KeyRound className="h-3.5 w-3.5" aria-hidden />
+        Reset kredensial
+      </button>
+      <button
+        type="button"
+        disabled={busy !== null}
+        onClick={onToggle}
+        className={BTN_CLEAN_SMALL}
+        title={
+          account.status === "ACTIVE"
+            ? "Nonaktifkan akun: sesi dicabut dan klaim scope dilepas."
+            : "Aktifkan kembali akun; periode tidak dibuka dan kredensial tidak dibuat ulang."
+        }
+      >
+        {busy === `status:${account.id}` ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+        ) : (
+          <Power className="h-3.5 w-3.5" aria-hidden />
+        )}
+        {account.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
+      </button>
+    </span>
   );
 }

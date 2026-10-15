@@ -105,7 +105,11 @@ export function CommissariatTabs({
     setActiveTab(id);
 
     const params = new URLSearchParams();
-    if (periodSlugParam) params.set("periode", periodSlugParam);
+    // Program and Membership have independent eligible periods/defaults.
+    // Crossing that boundary resolves the destination's latest real content.
+    if (periodSlugParam && id !== "proker" && activeTab !== "proker") {
+      params.set("periode", periodSlugParam);
+    }
     if (id !== "profil") params.set("tab", id);
     const queryString = params.toString();
     router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
@@ -141,13 +145,18 @@ export function CommissariatTabs({
   };
 
   return (
-    <section ref={sectionRef} className="scroll-mt-20 md:scroll-mt-[72px]">
+    <section ref={sectionRef} className="scroll-mt-20 md:scroll-mt-[92px] lg:scroll-mt-24">
       {/* Bilah tab menempel di bawah navbar supaya tetap terjangkau saat
           pembaca menggulir jauh ke dalam tabel awardee. Kontrolnya berupa
           kotak membulat putih dengan pil aktif gradien; radius sengaja
           diturunkan dari kapsul penuh agar lebih dekat ke kotak dan selaras
-          dengan kontrol lain di halaman ini. */}
-      <div className="sticky top-20 z-30 border-y border-genbi-line bg-genbi-soft/85 backdrop-blur-md md:top-[72px]">
+          dengan kontrol lain di halaman ini.
+
+          Angka `top`/`scroll-mt` mengikuti tinggi navbar: 80px (mobile),
+          92px (md), 96px (lg). Bila tinggi navbar berubah, ubah keduanya
+          bersamaan — kalau tidak, bilah ini akan menyelip di bawah bar atau
+          menyisakan celah. */}
+      <div className="sticky top-20 z-30 border-y border-genbi-line bg-white/85 backdrop-blur-md md:top-[92px] lg:top-24">
         <Container className="flex items-center py-2.5">
           <div
             role="tablist"

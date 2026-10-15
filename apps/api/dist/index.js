@@ -28,14 +28,26 @@ const public_periods_route_1 = __importDefault(require("./routes/public-periods.
 const public_structure_route_1 = __importDefault(require("./routes/public-structure.route"));
 const public_awardee_route_1 = __importDefault(require("./routes/public-awardee.route"));
 const cms_account_route_1 = __importDefault(require("./routes/cms-account.route"));
+const account_request_route_1 = __importDefault(require("./routes/account-request.route"));
+const admin_correction_route_1 = __importDefault(require("./routes/admin-correction.route"));
+const credential_reset_route_1 = __importDefault(require("./routes/credential-reset.route"));
 const overview_route_1 = __importDefault(require("./routes/overview.route"));
+const v1_profile_route_1 = __importDefault(require("./routes/v1-profile.route"));
 const helmet_1 = __importDefault(require("helmet"));
 const prisma_1 = require("./lib/prisma");
 const rate_limit_middleware_1 = require("./middlewares/rate-limit.middleware");
+const cms_sensitive_mutation_middleware_1 = require("./middlewares/cms-sensitive-mutation.middleware");
 const private_no_store_middleware_1 = require("./middlewares/private-no-store.middleware");
 dotenv_1.default.config();
-if (["staging", "production"].includes(process.env.NODE_ENV ?? ""))
+if (["staging", "production"].includes(process.env.NODE_ENV ?? "")) {
     (0, runtime_config_1.assertRuntimeConfig)();
+    /*
+     * Fail closed at boot: tanpa kunci pengiriman kredensial yang sah, akun
+     * operator tidak boleh dibuat sama sekali. Readiness route juga melaporkan
+     * statusnya supaya masalah konfigurasi terlihat sebelum ada permintaan.
+     */
+    (0, runtime_config_1.assertCredentialDeliveryConfig)();
+}
 exports.app = (0, express_1.default)();
 const portValue = process.env.PORT ?? "5000";
 const PORT = Number(portValue);
@@ -62,6 +74,12 @@ exports.app.use((0, cors_1.default)({
     credentials: true,
 }));
 exports.app.use("/api/v1/auth", private_no_store_middleware_1.privateNoStore);
+/*
+ * Guard CSRF sempit untuk penulisan akun/kredensial/auth. Dipasang sebelum
+ * router supaya respons kesalahan pun `private, no-store`; rute lain tidak
+ * terpengaruh karena guard memeriksa path tulis sensitif saja.
+ */
+exports.app.use(cms_sensitive_mutation_middleware_1.cmsSensitiveMutationGuard);
 exports.app.use(request_context_middleware_1.requestContext);
 exports.app.use(express_1.default.json({ limit: "1mb" }));
 exports.app.use((0, cookie_parser_1.default)());
@@ -88,7 +106,31 @@ exports.app.use("/api/v1/periods", public_periods_route_1.default);
 exports.app.use("/api/v1/commissariats", public_structure_route_1.default);
 exports.app.use("/api/v1/awardees", public_awardee_route_1.default);
 exports.app.use("/api/v1/cms-accounts", cms_account_route_1.default);
+/*
+ * Pengajuan akun Sekretaris divisi (T05 / #119). Prefix sengaja BERBEDA dari
+ * `/api/v1/cms-accounts` karena `requiresSensitiveMutationGuard` mencocokkan
+ * prefix itu secara literal; router ini memasang guard dan `no-store`-nya
+ * sendiri sehingga penulisan pengajuan terlindungi sama seperti router akun.
+ */
+exports.app.use("/api/v1/cms-account-requests", account_request_route_1.default);
+/*
+ * Permintaan reset kredensial akun Divisi (T06 / #120). Prefix terpisah dari
+ * pengajuan akun baru T05 supaya permukaan reset dapat dicabut sendiri, tetapi
+ * tabelnya SATU (`AccountRequest`, kind `CREDENTIAL_RESET`). Router ini juga
+ * memasang guard Origin/JSON dan `no-store`-nya sendiri karena prefix-nya tidak
+ * tercakup pencocokan literal `requiresSensitiveMutationGuard`.
+ */
+exports.app.use("/api/v1/cms-credential-resets", credential_reset_route_1.default);
+/*
+ * Koreksi Admin Global pada Periode TERTUTUP (T14 / #128). Prefix terpisah
+ * dengan sengaja: koreksi bukan alur review biasa, hanya terbuka untuk Admin
+ * Global, dan hanya berlaku pada Periode yang sudah ditutup. Router ini
+ * memasang guard Origin/JSON dan `no-store`-nya sendiri karena prefix-nya tidak
+ * tercakup pencocokan literal `requiresSensitiveMutationGuard`.
+ */
+exports.app.use("/api/v1/cms-admin-corrections", admin_correction_route_1.default);
 exports.app.use("/api/v1/overview", overview_route_1.default);
+exports.app.use("/api/v1/profile", v1_profile_route_1.default);
 // Global Error Handler Middleware
 exports.app.use(error_middleware_1.errorHandler);
 // Server Init

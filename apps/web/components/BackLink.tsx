@@ -3,6 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { cn } from "@/lib/utils";
+
 /*
  * Tombol "kembali" generik untuk halaman detail.
  *
@@ -16,13 +18,20 @@ import { useRouter } from "next/navigation";
  * - Selain itu (tautan dibuka langsung), jatuh ke `fallbackHref` supaya
  *   tombol tidak diam atau mundur ke halaman kosong.
  * Komponen ini klien karena butuh `useRouter`.
+ *
+ * `tone` memilih warna teks: `"dark"` (bawaan) untuk latar terang, `"light"`
+ * untuk latar biru gelap — di sana `text-genbi-ink/75` nyaris tidak terbaca.
+ * Halaman detail program kerja memakai `"light"` karena tombol kembali kini
+ * duduk di dalam pita biru.
  */
 export function BackLink({
   label,
   fallbackHref,
+  tone = "dark",
 }: {
   label: string;
   fallbackHref: string;
+  tone?: "dark" | "light";
 }) {
   const router = useRouter();
 
@@ -42,7 +51,12 @@ export function BackLink({
     <button
       type="button"
       onClick={handleClick}
-      className="group inline-flex cursor-pointer items-center gap-2 rounded-sm text-sm font-semibold text-genbi-ink/75 transition-colors hover:text-genbi-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-genbi-blue/60 focus-visible:ring-offset-2"
+      className={cn(
+        "group inline-flex cursor-pointer items-center gap-2 rounded-sm text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+        tone === "light"
+          ? "text-white/85 hover:text-white focus-visible:ring-white/70"
+          : "text-genbi-ink/75 hover:text-genbi-blue focus-visible:ring-genbi-blue/60",
+      )}
     >
       <ArrowLeft
         size={16}

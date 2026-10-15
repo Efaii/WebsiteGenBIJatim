@@ -108,11 +108,39 @@ async function main() {
   } else {
     console.log('👤 Admin user already exists, skipping creation.');
   }
-  await prisma.cmsAccount.upsert({
+
+  /*
+   * Akun seed adalah akun global tanpa scope. Upsert ini TIDAK boleh mengubah
+   * akun sekretaris berscope menjadi ADMIN_GLOBAL, memindahkan scope-nya, atau
+   * mengaktifkan kembali akun yang sengaja dinonaktifkan: itu akan melewati
+   * pemeriksaan scope/uniqueness dan meninggalkan `activeScopeKey` yang basi.
+   */
+  const existingCmsAccount = await prisma.cmsAccount.findUnique({
     where: { userId: admin.id },
-    update: { role: 'ADMIN_GLOBAL', status: 'ACTIVE' },
-    create: { userId: admin.id, role: 'ADMIN_GLOBAL', status: 'ACTIVE', mustChangePassword: true },
+    include: { assignments: { where: { active: true }, select: { id: true } } },
   });
+  if (
+    existingCmsAccount &&
+    (existingCmsAccount.role !== 'ADMIN_GLOBAL' || existingCmsAccount.assignments.length > 0)
+  ) {
+    throw new Error(
+      `Akun "${adminUsername}" sudah dipakai sebagai akun berscope (role=${existingCmsAccount.role}, penugasan aktif=${existingCmsAccount.assignments.length}). Seed menolak mengubahnya menjadi ADMIN_GLOBAL; pakai username admin lain.`,
+    );
+  }
+  if (!existingCmsAccount) {
+    await prisma.cmsAccount.create({
+      data: { userId: admin.id, role: 'ADMIN_GLOBAL', status: 'ACTIVE', mustChangePassword: true },
+    });
+    console.log('👤 Admin CMS account seeded.');
+  } else {
+    /*
+     * Sudah ada dan sudah global: seed tidak menulis apa pun. Status, password,
+     * dan `passwordVersion` dibiarkan apa adanya supaya seed tidak pernah
+     * menghidupkan kembali akun yang sengaja dinonaktifkan atau membatalkan
+     * kredensial sementara yang masih berlaku.
+     */
+    console.log('👤 Admin CMS account already exists, leaving role/status/password untouched.');
+  }
 
   if (profile !== 'staging') {
     for (const t of MOCK_TESTIMONIALS) await prisma.testimonial.upsert({ where: { id: t.id }, update: {}, create: t });

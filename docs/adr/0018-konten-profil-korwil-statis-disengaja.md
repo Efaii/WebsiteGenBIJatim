@@ -1,6 +1,6 @@
 # 0018. Konten halaman Profil tingkat korwil sebagai konten statis disengaja
 
-- Status: accepted
+- Status: superseded by [ADR 0020](0020-konten-profil-cms-per-periode.md)
 - Tanggal: 2026-10-08
 
 ## Konteks

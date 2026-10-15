@@ -5,31 +5,41 @@ import { Container } from "@/components/Container";
 /**
  * Skeleton rute `/commissariat` (tampil saat navigasi klien menunggu server).
  *
- * Bentuknya sengaja mengikuti layout final: judul, tiga kartu ringkasan,
- * grid kartu komisariat, dan panel "Kegiatan Terakhir" supaya tidak ada
- * lompatan tata letak saat data selesai dimuat. Denyutnya hanya aktif untuk
- * pengguna yang tidak meminta gerakan minimum (`motion-safe`).
+ * Bentuknya sengaja mengikuti layout final: pita biru judul halaman, tiga
+ * kartu ringkasan, grid kartu komisariat, dan panel "Kegiatan Terakhir"
+ * supaya tidak ada lompatan tata letak saat data selesai dimuat. Denyutnya
+ * hanya aktif untuk pengguna yang tidak meminta gerakan minimum
+ * (`motion-safe`).
  */
 export default function Loading() {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-clip bg-genbi-soft text-slate-900">
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
       <Navbar />
 
-      <div className="pointer-events-none absolute left-0 right-0 top-0 -z-10 h-[500px] bg-gradient-to-b from-genbi-light to-genbi-soft"></div>
+      {/*
+       * Pita biru: padding dan tinggi isinya dibuat mendekati `PageHero`
+       * (breadcrumb, judul, subjudul) supaya halaman tidak melompat saat data
+       * selesai dimuat.
+       */}
+      <div className="bg-gradient-to-br from-genbi-ink via-genbi-blue-hover to-genbi-blue pb-16 pt-32 md:pb-20 md:pt-36">
+        <Container className="flex flex-col items-center">
+          <div className="h-[38px] w-44 rounded-full bg-white/20"></div>
+          <div className="mt-7 h-12 w-72 max-w-full rounded-full bg-white/25"></div>
+          <div className="mt-5 flex w-full flex-col items-center gap-4">
+            <div className="h-5 w-96 max-w-full rounded-full bg-white/15"></div>
+            <div className="h-5 w-64 max-w-full rounded-full bg-white/15"></div>
+          </div>
+        </Container>
+      </div>
 
-      <main className="relative z-10 flex-1 pt-28 pb-20 motion-safe:animate-pulse">
+      <main className="flex-1 bg-white pb-20 pt-10 motion-safe:animate-pulse md:pt-14">
         <p className="sr-only">Memuat data komisariat...</p>
         <Container>
-          <div className="mb-10 flex flex-col items-center gap-4">
-            <div className="h-10 w-72 max-w-full rounded-full bg-genbi-line/70"></div>
-            <div className="h-5 w-96 max-w-full rounded-full bg-genbi-line/60"></div>
-          </div>
-
           <div className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
               <div
                 key={index}
-                className="rounded-card border border-genbi-line bg-white p-6 shadow-sm"
+                className="rounded-lg border border-genbi-line bg-white p-6 shadow-sm"
               >
                 <div className="h-3 w-24 rounded-full bg-genbi-line/70"></div>
                 <div className="mt-3 h-9 w-20 rounded-thumb bg-genbi-line/80"></div>
@@ -44,7 +54,7 @@ export default function Loading() {
                 {Array.from({ length: 6 }).map((_, index) => (
                   <div
                     key={index}
-                    className="rounded-card border border-genbi-line bg-white p-5 shadow-sm"
+                    className="rounded-lg border border-genbi-line bg-white p-5 shadow-sm"
                   >
                     <div className="flex items-center gap-4">
                       <div className="h-14 w-14 shrink-0 rounded-thumb bg-genbi-line/70"></div>
@@ -61,7 +71,7 @@ export default function Loading() {
             </div>
 
             <div className="order-first flex flex-col lg:order-none lg:col-span-1">
-              <div className="flex flex-col rounded-card border border-genbi-line bg-white p-5 shadow-sm xl:h-full">
+              <div className="flex flex-col rounded-lg border border-genbi-line bg-white p-5 shadow-sm xl:h-full">
                 <div className="h-5 w-40 rounded-full bg-genbi-line/80"></div>
                 <div className="mt-2 h-3 w-3/4 rounded-full bg-genbi-line/60"></div>
                 <div className="mt-5 space-y-4">

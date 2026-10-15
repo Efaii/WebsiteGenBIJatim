@@ -20,14 +20,30 @@ export type CommissariatSummary = {
   prokerCount: number;
 };
 
+/**
+ * Urutan tampil daftar komisariat: program kerja terbanyak di atas, lalu nama
+ * sebagai pemecah seri supaya urutannya stabil (UINSA dan UPN Veteran Jatim
+ * sama-sama 22 proker, nama yang menentukan siapa di depan). Pengurutan
+ * diletakkan di service, bukan di halaman, supaya render server dan pemuatan
+ * ulang tombol "Coba Lagi" memakai urutan yang sama.
+ */
+const byProkerCountDesc = (
+  a: CommissariatSummary,
+  b: CommissariatSummary,
+): number =>
+  (b.prokerCount ?? 0) - (a.prokerCount ?? 0) ||
+  a.name.localeCompare(b.name, "id");
+
 export const getAllCommissariats = async (): Promise<CommissariatSummary[]> => {
   const res = await apiFetch(`${API_BASE}/commissariats`, PUBLIC_CACHE);
   if (!res.ok) throw new Error(`Failed to fetch commissariats: ${res.status}`);
-  return await res.json();
+  const rows = (await res.json()) as CommissariatSummary[];
+  return [...rows].sort(byProkerCountDesc);
 };
 
-export const getCommissariatBySlug = async (slug: string): Promise<CommissariatData | null> => {
-  const res = await apiFetch(`${API_BASE}/commissariats/${encodeURIComponent(slug)}`, PUBLIC_CACHE);
+export const getCommissariatBySlug = async (slug: string, period?: string): Promise<CommissariatData | null> => {
+  const query = period ? `?periodLabel=${encodeURIComponent(period)}` : "";
+  const res = await apiFetch(`${API_BASE}/commissariats/${encodeURIComponent(slug)}${query}`, PUBLIC_CACHE);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Failed to fetch commissariat ${slug}: ${res.status}`);
   return await res.json();

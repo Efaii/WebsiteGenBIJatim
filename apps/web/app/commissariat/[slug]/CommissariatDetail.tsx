@@ -65,6 +65,17 @@ const TAB_IDS = ["profil", "proker", "awardee", "arsip"] as const;
  * (logo, nama, angka ringkas, periode, sosial media), lalu isi berat dipisah
  * menjadi tab "Profil & Kepengurusan", "Program Kerja", dan "Data Awardee"
  * lewat `CommissariatTabs`.
+ *
+ * Aksen biru halaman ini ada di dalam kartu identitas, bukan di latar belakang:
+ * halaman seluruhnya putih, dan kartunya memakai gradien `--genbi-blue` →
+ * `--genbi-bright` (biru yang sama dengan highlight "Tapi Transformasi Diri" di
+ * beranda, jadi tidak memakai biru ink yang gelap). Gradien dimulai datar di 40%
+ * pertama supaya judul, universitas, dan deskripsi tetap duduk di biru penuh,
+ * lalu mencerah ke arah kanan bawah. Warna teks di dalam kartu: judul dan angka
+ * `text-white`, teks sekunder `text-genbi-haze` (kontras ±4,9:1 di biru penuh),
+ * label kecil di sisi kanan yang lebih cerah `text-white` supaya tidak pudar,
+ * ikon statistik `text-genbi-yellow`, dan pil periode aktif kuning dengan teks
+ * `text-genbi-ink` (kontras ±9,5:1).
  */
 export default function CommissariatDetail({
   data,
@@ -75,7 +86,7 @@ export default function CommissariatDetail({
   initialTab,
 }: Props) {
   const documents = data.documents ?? [];
-  // Proker yang batal/belum terbit tidak ikut tampil, sejalan dengan /program.
+  // Proker yang batal/belum terbit tidak ikut tampil di panel Program Kerja.
   const proker = publicProgramItems(data.proker ?? []);
   const memberCount = data.memberCount ?? awardees.length;
   const divisionCount = structure?.divisions.length ?? 0;
@@ -119,11 +130,10 @@ export default function CommissariatDetail({
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-clip bg-genbi-soft text-slate-900 selection:bg-genbi-blue selection:text-white">
+    <div className="relative flex min-h-screen flex-col overflow-clip bg-white text-slate-900 selection:bg-genbi-blue selection:text-white">
       <Navbar />
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-gradient-to-b from-genbi-light to-genbi-soft" />
 
-      <main className="relative z-10 flex-1 pb-20 pt-24">
+      <main className="relative z-10 flex-1 pb-20 pt-24 md:pt-28 lg:pt-36">
         <Container>
           {/*
             Breadcrumb "Komisariat > nama" diganti tombol kembali atas
@@ -141,7 +151,7 @@ export default function CommissariatDetail({
           {/* Kartu identitas ringkas: tanpa gambar sampul, fokus ke informasi. */}
           <section
             aria-labelledby="komisariat-heading"
-            className="rounded-card border border-genbi-line bg-white p-5 shadow-sm md:p-6"
+            className="rounded-card border border-white/20 bg-gradient-to-br from-genbi-blue from-40% to-genbi-bright p-5 text-white shadow-[0_18px_45px_-26px_rgba(16,42,92,0.45)] md:p-6"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-media border border-genbi-line bg-white p-2 shadow-sm md:h-20 md:w-20 md:p-2.5">
@@ -156,22 +166,22 @@ export default function CommissariatDetail({
               <div className="min-w-0 flex-1">
                 <h1
                   id="komisariat-heading"
-                  className="font-heading text-2xl font-bold tracking-tight text-slate-900 md:text-3xl"
+                  className="font-heading text-2xl font-bold tracking-tight text-white md:text-3xl"
                 >
                   {displayName}
                 </h1>
-                <p className="mt-0.5 text-sm text-slate-500 md:text-base">
+                <p className="mt-0.5 text-sm text-genbi-haze md:text-base">
                   {data.university}
                 </p>
                 {description.length > 0 && (
-                  <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-slate-600">
+                  <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-genbi-haze">
                     {description}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-genbi-line pt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/25 pt-4">
               {stats.length > 0 && (
                 <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   {stats.map((stat) => {
@@ -179,13 +189,13 @@ export default function CommissariatDetail({
                     return (
                       <li
                         key={stat.label}
-                        className="flex items-center gap-2 text-sm text-slate-600"
+                        className="flex items-center gap-2 text-sm text-white"
                       >
                         <Icon
-                          className="h-4 w-4 text-genbi-blue"
+                          className="h-4 w-4 text-genbi-yellow"
                           aria-hidden="true"
                         />
-                        <span className="font-bold tabular-nums text-slate-900">
+                        <span className="font-bold tabular-nums text-white">
                           {stat.value}
                         </span>
                         <span>{stat.label}</span>
@@ -202,7 +212,7 @@ export default function CommissariatDetail({
                       href={instagram}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-genbi-line bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition-colors hover:border-genbi-bright hover:text-genbi-blue active:scale-[0.98]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/25 active:scale-[0.98]"
                     >
                       <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
                       {instagramLabel(
@@ -213,7 +223,7 @@ export default function CommissariatDetail({
                   {email && (
                     <a
                       href={`mailto:${email}`}
-                      className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-genbi-line bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition-colors hover:border-genbi-bright hover:text-genbi-blue active:scale-[0.98]"
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/25 active:scale-[0.98]"
                     >
                       <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{email}</span>
@@ -224,7 +234,7 @@ export default function CommissariatDetail({
 
               {multiPeriods && (
                 <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-                  <span className="text-sm font-semibold text-slate-500">
+                  <span className="text-sm font-semibold text-white">
                     Periode
                   </span>
                   {periods.map((label) => {
@@ -236,8 +246,8 @@ export default function CommissariatDetail({
                         aria-current={active ? "page" : undefined}
                         className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors active:scale-[0.98] ${
                           active
-                            ? "border-genbi-blue bg-genbi-blue font-bold text-white shadow-sm"
-                            : "border-genbi-line bg-white font-semibold text-slate-600 hover:border-genbi-bright hover:text-genbi-blue"
+                            ? "border-genbi-yellow bg-genbi-yellow font-bold text-genbi-ink shadow-sm"
+                            : "border-white/40 font-semibold text-white hover:border-white hover:bg-white/10"
                         }`}
                       >
                         {label}

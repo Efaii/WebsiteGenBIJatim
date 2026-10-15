@@ -16,6 +16,7 @@ import {
   listPublishedNews,
   orderNewsGalleryAssets,
   previewNews,
+  publishNews,
   setNewsFeaturedOrder,
   transitionNews,
   transitionNewsRevision,
@@ -59,6 +60,16 @@ router.post(
   requireCmsSession,
   requireCmsRole(...newsWriterRoles),
   asyncHandler(transitionNews),
+);
+/*
+ * Keputusan "Setujui & terbitkan" dalam satu langkah: SUBMITTED/APPROVED →
+ * PUBLISHED secara atomik, supaya pengajuan tidak tersangkut di APPROVED.
+ */
+router.post(
+  "/:id/publish",
+  requireCmsSession,
+  requireCmsRole(CmsRole.ADMIN_GLOBAL),
+  asyncHandler(publishNews),
 );
 router.post(
   "/:id/revisions",
@@ -111,10 +122,16 @@ router.delete(
   requireCmsRole(CmsRole.ADMIN_GLOBAL),
   asyncHandler(deleteNewsGalleryAsset),
 );
+/*
+ * Pratinjau terautentikasi (#127): seluruh penulis Berita boleh melihat bentuk
+ * publik Beritanya sendiri (termasuk yang belum terbit), bukan hanya Admin
+ * Global. Scope Komisariat tetap ditegakkan di controller, dan responsnya
+ * `private, no-store` lewat `requireCmsSession`.
+ */
 router.get(
   "/:id/preview",
   requireCmsSession,
-  requireCmsRole(CmsRole.ADMIN_GLOBAL),
+  requireCmsRole(...newsWriterRoles),
   asyncHandler(previewNews),
 );
 router.post(

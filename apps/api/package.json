@@ -15,6 +15,8 @@
     "test:integration": "npm run build && node scripts/run-integration.cjs",
     "seed:local": "node scripts/seed-profile.cjs local",
     "seed:home": "ts-node --transpile-only src/scripts/seed_home_content.ts",
+    "seed:profile": "ts-node --transpile-only src/scripts/seed_profile.ts",
+    "reset:dev-admin": "ts-node --transpile-only src/scripts/reset_dev_admin_password.ts",
     "seed:e2e": "node scripts/seed-profile.cjs e2e",
     "seed:staging": "node scripts/seed-profile.cjs staging"
   },

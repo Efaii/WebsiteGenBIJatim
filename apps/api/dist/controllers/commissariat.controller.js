@@ -4,7 +4,7 @@ exports.getCommissariatStats = exports.getProgramKerjaById = exports.getAllProgr
 const prisma_1 = require("../lib/prisma");
 const public_program_1 = require("../domain/public-program");
 const public_membership_1 = require("../domain/public-membership");
-const membership_release_1 = require("../domain/membership-release");
+const public_periods_service_1 = require("../services/public-periods.service");
 // GET /api/commissariats — Daftar semua komisariat
 const getAllCommissariats = async (req, res) => {
     try {
@@ -58,20 +58,31 @@ exports.getAllCommissariats = getAllCommissariats;
 const getCommissariatBySlug = async (req, res) => {
     try {
         const { slug } = req.params;
-        const periodLabel = typeof req.query.periodLabel === 'string' ? req.query.periodLabel : membership_release_1.MEMBERSHIP_RELEASE_PERIOD;
+        const requested = typeof req.query.periodLabel === 'string' ? req.query.periodLabel.trim() : '';
+        if (requested && !(await (0, public_periods_service_1.listRegisteredPeriodLabels)()).includes(requested)) {
+            return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Periode tidak dikenal.' } });
+        }
+        const periodLabel = requested || (await (0, public_periods_service_1.getPublicPeriodSelection)({
+            content: 'awardee', commissariatSlug: slug,
+        })).defaultPeriod;
         const commissariat = await prisma_1.prisma.commissariat.findUnique({
             where: { slug },
             include: {
                 programKerja: {
-                    where: (0, public_program_1.publicProgramWhere)(),
+                    where: { ...(0, public_program_1.publicProgramWhere)(), ...(requested ? { period: { label: requested } } : {}) },
                     orderBy: { programKe: 'asc' },
-                    include: { photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } } },
+                    /*
+                     * T12 (#126): galeri versi TERBIT ikut dimuat supaya urutan dan cover
+                     * yang dipromosikan muncul di halaman komisariat. Baris revisi yang
+                     * ditahan tidak pernah ikut - lihat `publicProgramInclude`.
+                     */
+                    include: (0, public_program_1.publicProgramInclude)(),
                 },
                 memberships: {
                     where: {
                         publicationStatus: 'PUBLISHED',
                         membershipStatus: 'ACTIVE',
-                        period: { label: periodLabel },
+                        ...(periodLabel ? { period: { label: periodLabel } } : { id: { in: [] } }),
                     },
                     select: {
                         id: true,
@@ -126,7 +137,8 @@ const getAllProgramKerja = async (_req, res) => {
             orderBy: [{ tanggalProker: 'desc' }, { programKe: 'asc' }],
             include: {
                 commissariat: { select: { name: true, slug: true } },
-                photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } },
+                /* T12 (#126): galeri versi terbit, cakupan program saja. */
+                ...(0, public_program_1.publicProgramInclude)(),
             },
         });
         res.json((0, public_program_1.orderProgramsDocumentationFirst)(programs.filter((proker) => (0, public_program_1.isPublicProgram)(proker))).map(public_program_1.projectPublicProgram));
@@ -147,7 +159,8 @@ const getProgramKerjaById = async (req, res) => {
                 commissariat: {
                     select: { name: true, slug: true },
                 },
-                photos: { select: { filePath: true }, orderBy: { createdAt: 'asc' } },
+                /* T12 (#126): galeri versi terbit, cakupan program saja. */
+                ...(0, public_program_1.publicProgramInclude)(),
             },
         });
         if (!proker) {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useContactModal } from "@/components/contact/ContactModalProvider";
 import type { NavDropdown, NavItem } from "@/config/site";
 
 /**
@@ -39,6 +40,8 @@ export function NavbarLinks({
   navItems,
   periodLinks,
 }: NavbarLinksProps) {
+  const { openContact } = useContactModal();
+
   return (
     <div className="hidden lg:flex items-center gap-3 lg:gap-7 xl:gap-9">
       <div className="flex items-center gap-3 lg:gap-7 xl:gap-9">
@@ -82,7 +85,16 @@ export function NavbarLinks({
                 </Link>
 
                 {/* --- MEGAMENU OVERLAY INTERFACE --- */}
-                <div className="absolute right-0 top-full pt-4 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 w-72 z-50">
+                {/*
+                 * Jarak `pt-8` (32px) bukan nilai bebas: panel ini digantung
+                 * dari `top-full` KOTAK LINK Profil, bukan dari tepi bawah bar.
+                 * Link 17px dengan `py-2` berakhir ~27px di atas tepi bar 96px,
+                 * jadi `pt-4` yang lama (16px) akan membuat panel menyelip KE
+                 * DALAM navbar. 32px menaruh tepi atas panel tepat di bawah bar
+                 * (sisa ~5px, sama seperti sebelum revisi tinggi).
+                 * Ikut ditinjau bila tinggi navbar berubah.
+                 */}
+                <div className="absolute right-0 top-full pt-8 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 w-72 z-50">
                   <div className="bg-white/95 backdrop-blur-xl border border-slate-100 rounded-2xl overflow-hidden shadow-xl p-2 flex flex-col gap-1">
                     <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
                       {items.length > 0 ? (
@@ -117,21 +129,37 @@ export function NavbarLinks({
           {
             /* --- STANDARD NAVIGATION INTERFACE --- */
           }
+          const itemClass = cn(
+            ITEM_BASE,
+            "font-medium relative after:absolute after:bottom-1 after:left-0 after:right-0 after:h-0.5 after:transition-opacity",
+            pathname === link.href
+              ? cn(
+                  "font-bold after:opacity-100",
+                  "text-genbi-blue after:bg-genbi-blue",
+                )
+              : "text-slate-900 hover:text-genbi-blue after:opacity-0",
+          );
+
+          /*
+           * Item yang punya `modal` tidak bernavigasi: ia tombol yang membuka
+           * popup kontak, jadi pengunjung tetap berada di halaman yang sedang
+           * dibaca (mis. halaman profil).
+           */
+          if (link.modal === "contact") {
+            return (
+              <button
+                key={link.href}
+                type="button"
+                onClick={openContact}
+                className={cn(itemClass, "cursor-pointer")}
+              >
+                {link.label}
+              </button>
+            );
+          }
+
           return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                ITEM_BASE,
-                "font-medium relative after:absolute after:bottom-1 after:left-0 after:right-0 after:h-0.5 after:transition-opacity",
-                pathname === link.href
-                  ? cn(
-                      "font-bold after:opacity-100",
-                      "text-genbi-blue after:bg-genbi-blue",
-                    )
-                  : "text-slate-900 hover:text-genbi-blue after:opacity-0",
-              )}
-            >
+            <Link key={link.href} href={link.href} className={itemClass}>
               {link.label}
             </Link>
           );

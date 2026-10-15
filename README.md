@@ -244,7 +244,7 @@ cd apps/api && npm run start
 | Route                  | Tipe    | Deskripsi                           |
 | ---------------------- | ------- | ----------------------------------- |
 | `/`                    | Static  | Landing page utama                  |
-| `/about`               | Static  | Profil organisasi, visi misi        |
+| `/about`               | Redirect | Dialihkan permanen ke `/profil` |
 | `/commissariat`        | Static  | Daftar semua komisariat             |
 | `/commissariat/[slug]` | SSG     | Detail komisariat (9 kampus)        |
 | `/calendar`            | Static  | Kalender kegiatan                   |
@@ -255,7 +255,11 @@ cd apps/api && npm run start
 | `/awardee`             | Static  | Database penerima beasiswa          |
 | `/contact`             | Static  | Form kontak (Server Action)         |
 | `/program/[id]`        | SSG     | Detail program kerja                |
-| `/admin`               | Dynamic | Admin konten (beranda, berita, FAQ); login admin global |
+| `/program`             | Redirect | Dialihkan permanen ke `/commissariat` (daftar proker ada di halaman komisariat) |
+| `/profil`              | Dynamic | Profil periode terbaru yang memiliki konten CMS |
+| `/profil/[periode]`    | Dynamic | Profil per periode; periode kosong menampilkan halaman belum tersedia |
+| `/admin`               | Dynamic | Admin konten (beranda, profil, berita, FAQ) |
+| `/admin/profil`        | Dynamic | Editor teks/foto Profil per periode, khusus Admin Global |
 
 **Keterangan Tipe:**
 
@@ -266,6 +270,19 @@ cd apps/api && npm run start
 ---
 
 ## 📖 Panduan Pengembangan
+
+Panduan pengelolaan dan seed Profil per periode: [CMS Profil](docs/cms-profil.md). Foto baru hanya masuk pratinjau editor sampai **Simpan** berhasil; visi/misi serta semua konten lainnya terpisah per periode.
+
+### Memulihkan Login Admin Pengembangan
+
+Login CMS memverifikasi bcrypt hash pada tabel `user`, **bukan** nilai di `.env`. Mengubah `DEV_ADMIN_PASSWORD` (atau `ADMIN_PASSWORD`) saja tidak mengubah password yang berlaku — kalau password akun dev salah ubah di area admin, samakan hash-nya dengan nilai env:
+
+```powershell
+npm run reset:dev-admin --workspace=apps/api            # mode kering, tidak menulis
+npm run reset:dev-admin --workspace=apps/api -- --apply # tulis hash + cabut sesi lama
+```
+
+Skrip ini hanya menyentuh akun pengembangan bawaan dump (`admin-dev`, `sekdiv-dev`, `sekdiv-its`, `sekretaris-dev`, `disabled-dev`), menolak `NODE_ENV=staging|production`, dan tidak pernah mencetak password. Setiap kali `DEV_ADMIN_PASSWORD` diubah, jalankan ulang perintah `--apply` agar hash ikut berubah. Akun produksi memakai [provision_production_admin.ts](<apps/api/src/scripts/provision_production_admin.ts>).
 
 ### Menambah Halaman Baru
 

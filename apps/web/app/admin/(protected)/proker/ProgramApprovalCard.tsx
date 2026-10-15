@@ -97,12 +97,23 @@ export function ProgramApprovalCard({ program }: { program: CmsProgramItem }) {
                   <li key={artifact.id}>
                     {KIND_LABEL[artifact.kind] ?? artifact.kind}:{" "}
                     {artifact.originalFilename}
+                    {/*
+                      T11 (#126): usulan pengganti ditandai apa adanya supaya
+                      reviewer tidak salah membacanya sebagai dokumen yang sudah
+                      berlaku.
+                    */}
+                    {artifact.visibility === "STAGED" ? (
+                      <span className="ml-1.5 rounded-[4px] border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                        Usulan
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
             )}
             <p className="mt-1 text-xs text-slate-400">
-              Unduhan berkas terbuka setelah disetujui.
+              Unduhan berkas terbuka setelah disetujui. Proposal/LPJ privat:
+              tidak pernah tayang di halaman publik.
             </p>
           </div>
         </div>

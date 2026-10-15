@@ -1,16 +1,21 @@
 import { Request, Response } from "express";
-import bcrypt from "bcrypt";
 import { prisma } from "../lib/prisma";
 import { ApiError } from "../lib/api-error";
 import {
   createCmsSession,
   revokeCmsSession,
 } from "../services/cms-session.service";
+import {
+  changeOwnPassword,
+  verifyLoginCredentials,
+} from "../services/cms-account-provisioning.service";
 import { CmsRequest } from "../middlewares/cms-session.middleware";
 import { sendSuccess } from "../middlewares/request-context.middleware";
+import { setPrivateNoStore } from "../middlewares/private-no-store.middleware";
+import { isAllowedMutationOrigin } from "../middlewares/cms-sensitive-mutation.middleware";
 
 /*
- * Cookie sesi dipakai bersama oleh API dan aplikasi web (halaman `/cms/*`
+ * Cookie sesi dipakai bersama oleh API dan aplikasi web (halaman `/admin/*`
  * diverifikasi di sisi server web), jadi path-nya `/` — bukan `/api/v1` —
  * supaya browser ikut mengirimkannya saat memuat halaman, bukan hanya saat
  * memanggil API. Cookie tetap httpOnly sehingga JavaScript tidak bisa
@@ -23,40 +28,55 @@ const cookieOptions = {
   path: "/",
 };
 
+const text = (value: unknown): string =>
+  typeof value === "string" ? value : "";
+
 export const loginCms = async (req: Request, res: Response) => {
+  // Kesalahan autentikasi juga `private, no-store`.
+  setPrivateNoStore(res);
+  assertTrustedMutationOrigin(req);
   const username =
     typeof req.body?.username === "string" ? req.body.username.trim() : "";
-  const password =
-    typeof req.body?.password === "string" ? req.body.password : "";
+  const password = text(req.body?.password);
   if (!username || !password)
     throw new ApiError(
       "VALIDATION_ERROR",
       "Username and password are required.",
       400,
     );
+
   const user = await prisma.user.findUnique({
     where: { username },
-    include: { cmsAccount: true },
+    select: { id: true, password: true, cmsAccount: { select: { id: true } } },
   });
-  if (
-    !user?.cmsAccount ||
-    user.cmsAccount.status !== "ACTIVE" ||
-    !(await bcrypt.compare(password, user.password))
-  )
-    throw new ApiError("UNAUTHENTICATED", "Invalid credentials.", 401);
-  const session = await createCmsSession(user.cmsAccount.id);
+  // Pesan seragam: tidak membocorkan apakah username ada, akun nonaktif, atau
+  // password salah.
+  const invalid = () =>
+    new ApiError("UNAUTHENTICATED", "Invalid credentials.", 401);
+  if (!user?.cmsAccount) throw invalid();
+
+  /*
+   * Verifikasi di bawah kunci akun: hash password, versi password, dan status
+   * ACTIVE divalidasi ulang setelah bcrypt, sehingga password sementara yang
+   * baru saja direset/dinonaktifkan tidak menghasilkan sesi yang masih hidup.
+   */
+  const verified = await verifyLoginCredentials(user.cmsAccount.id, password);
+  if (!verified.ok) throw invalid();
+
+  const session = await createCmsSession(verified.cmsAccountId);
   res.cookie("genbi_cms_session", session.token, {
     ...cookieOptions,
     expires: session.expiresAt,
   });
   return sendSuccess(res, {
-    accountId: user.cmsAccount.id,
-    role: user.cmsAccount.role,
-    mustChangePassword: user.cmsAccount.mustChangePassword,
+    accountId: verified.cmsAccountId,
+    role: verified.role,
+    mustChangePassword: verified.mustChangePassword,
   });
 };
 
 export const logoutCms = async (req: CmsRequest, res: Response) => {
+  setPrivateNoStore(res);
   const token = req.cookies?.genbi_cms_session as string | undefined;
   if (token) await revokeCmsSession(token);
   res.clearCookie("genbi_cms_session", cookieOptions);
@@ -67,72 +87,83 @@ export const logoutCms = async (req: CmsRequest, res: Response) => {
  * Ganti password mandiri untuk akun yang sedang masuk. Dipakai alur wajib
  * ganti password saat login pertama akun operator; sesudah berhasil akun
  * dapat memakai area admin seperti biasa.
+ *
+ * Seluruh perubahan — hash, mustChangePassword, passwordChangedAt,
+ * passwordVersion, pencabutan sesi lain, pencabutan material delivery, dan
+ * audit — terjadi di dalam satu transaksi layanan. Sesi yang sedang dipakai
+ * dipertahankan agar akun Admin tunggal tidak terkunci dari sesinya sendiri
+ * saat mengganti passwordnya; sesi lain dicabut.
  */
+/**
+ * Guard perubahan kredensial sendiri. Router auth bukan milik tiket ini,
+ * sehingga proteksi dipasang di controller agar tetap berlaku untuk
+ * `/api/v1/auth/change-password`. `Origin` yang tidak ada tetap diterima.
+ */
+const assertTrustedMutationOrigin = (req: Request) => {
+  if (!isAllowedMutationOrigin(req.headers.origin))
+    throw new ApiError(
+      "FORBIDDEN",
+      "Permintaan dari origin yang tidak dikenal ditolak.",
+      403,
+    );
+};
+
 export const changeCmsPassword = async (req: CmsRequest, res: Response) => {
-  const currentPassword =
-    typeof req.body?.currentPassword === "string"
-      ? req.body.currentPassword
-      : "";
-  const newPassword =
-    typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
-  if (!currentPassword || newPassword.length < 8)
+  setPrivateNoStore(res);
+  assertTrustedMutationOrigin(req);
+  const currentPassword = text(req.body?.currentPassword);
+  const newPassword = text(req.body?.newPassword);
+  if (!currentPassword || !newPassword)
     throw new ApiError(
       "VALIDATION_ERROR",
-      "Password lama dan password baru minimal 8 karakter wajib diisi.",
+      "Password lama dan password baru wajib diisi.",
       400,
-    );
-  if (currentPassword === newPassword)
-    throw new ApiError(
-      "VALIDATION_ERROR",
-      "Password baru harus berbeda dari password lama.",
-      400,
-      { newPassword: ["SAME_AS_CURRENT"] },
+      {
+        currentPassword: currentPassword ? [] : ["REQUIRED"],
+        newPassword: newPassword ? [] : ["REQUIRED"],
+      },
     );
 
-  const account = req.cmsSession!.cmsAccount;
-  const user = await prisma.user.findUnique({
-    where: { id: account.userId },
-    select: { id: true, password: true },
-  });
-  if (!user || !(await bcrypt.compare(currentPassword, user.password)))
-    throw new ApiError("VALIDATION_ERROR", "Password lama tidak cocok.", 400, {
-      currentPassword: ["INVALID"],
-    });
-
-  const hashed = await bcrypt.hash(newPassword, 10);
-  await prisma.$transaction(async (tx) => {
-    await tx.user.update({
-      where: { id: user.id },
-      data: { password: hashed },
-    });
-    await tx.cmsAccount.update({
-      where: { id: account.id },
-      data: { mustChangePassword: false },
-    });
+  const session = req.cmsSession!;
+  const result = await changeOwnPassword({
+    cmsAccountId: session.cmsAccount.id,
+    currentSessionId: session.id,
+    currentPassword,
+    newPassword,
   });
 
-  await prisma.auditEvent.create({
-    data: {
-      cmsAccountId: account.id,
-      action: "PASSWORD_CHANGED",
-      entity: "CMS_ACCOUNT",
-      entityId: account.id,
-    },
+  return sendSuccess(res, {
+    mustChangePassword: false,
+    passwordVersion: result.passwordVersion,
+    otherSessionsRevoked: result.revokedSessions,
   });
-
-  return sendSuccess(res, { mustChangePassword: false });
 };
 
 /*
  * Dipakai aplikasi web untuk memverifikasi sesi yang sedang aktif dan
  * memutuskan apakah halaman CMS boleh dirender (hanya `ADMIN_GLOBAL`).
+ *
+ * Tidak pernah mengembalikan token/hash sesi maupun isi kredensial.
  */
 export const currentCms = async (req: CmsRequest, res: Response) => {
+  setPrivateNoStore(res);
   const account = req.cmsSession!.cmsAccount;
   const assignment = account.assignments[0] ?? null;
   const commissariat = assignment?.commissariatId
     ? await prisma.commissariat.findUnique({
         where: { id: assignment.commissariatId },
+        select: { name: true },
+      })
+    : null;
+  const period = assignment?.periodId
+    ? await prisma.period.findUnique({
+        where: { id: assignment.periodId },
+        select: { label: true, lifecycleStatus: true },
+      })
+    : null;
+  const division = assignment?.divisionId
+    ? await prisma.division.findUnique({
+        where: { id: assignment.divisionId },
         select: { name: true },
       })
     : null;
@@ -142,6 +173,10 @@ export const currentCms = async (req: CmsRequest, res: Response) => {
     displayName: account.user.name ?? null,
     role: account.role,
     mustChangePassword: account.mustChangePassword,
+    passwordChangedAt: account.passwordChangedAt,
     commissariatName: commissariat?.name ?? null,
+    periodLabel: period?.label ?? null,
+    periodLifecycleStatus: period?.lifecycleStatus ?? null,
+    divisionName: division?.name ?? null,
   });
 };

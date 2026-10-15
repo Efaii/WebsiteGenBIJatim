@@ -1,0 +1,205 @@
+{
+  "period": "2025/2026",
+  "content": {
+    "hero": {
+      "heading": "Kenali Koordinator Komisariat",
+      "accent": "GenBI Jawa Timur",
+      "periodLabel": "Periode {period}"
+    },
+    "labels": {
+      "visionMission": "Visi & Misi",
+      "vision": "Visi",
+      "mission": "Misi",
+      "activities": "Apa saja yang telah kami lakukan?",
+      "structure": "Struktur Organisasi",
+      "structureDescription": "Susunan pengurus Koordinator Komisariat GenBI Jawa Timur periode {period}."
+    },
+    "mainImage": {
+      "src": "/assets/images/pilar-frontliners.webp",
+      "alt": "Anggota GenBI Jawa Timur mengikuti kegiatan edukasi dan kolaborasi"
+    },
+    "vision": "Mewujudkan GenBI Jawa Timur sebagai wadah kolaborasi sinergis antar komisariat yang berdampak nyata bagi masyarakat dan lingkungan.",
+    "missions": [
+      "Memperkuat solidaritas dan komunikasi lintas komisariat melalui kegiatan kolaboratif",
+      "Menghadirkan program berdampak yang selaras dengan pilar utama Bank Indonesia (Pendidikan, Sosial, Lingkungan, dan Ekonomi)",
+      "Mempererat hubungan serta membangun jejaring strategis antara anggota aktif dan alumni",
+      "Mewujudkan sistem dokumentasi dan pelaporan kinerja yang terukur, transparan, dan berkelanjutan"
+    ],
+    "highlights": [
+      {
+        "title": "GenBI Mancing",
+        "summary": "Program GenBI Jatim bertema \"Together We Reel, Together We Heal\" yang dilaksanakan melalui aksi bersih-bersih Pantai Dalegan, pendistribusian tempat sampah, serta edukasi QRIS, CBP Rupiah, dan literasi keuangan kepada UMKM dan pengunjung pantai."
+      },
+      {
+        "title": "GenBI Sowan",
+        "summary": "Kunjungan koordinatif ke komisariat untuk membahas progres proker, inovasi, kendala, serta memperkuat komunikasi antara Sinerkom dan masing-masing komisariat."
+      },
+      {
+        "title": "Database Proker Komisariat",
+        "summary": "Pendataan ini bertujuan mengumpulkan laporan proker tiap komisariat secara terstruktur sebagai dasar monitoring, evaluasi, dan pelaporan resmi ke pembina dan Bank Indonesia."
+      },
+      {
+        "title": "GenBI PKOMS",
+        "summary": "GenBI PKOMS merupakan sistem penilaian kontribusi anggota yang dilakukan secara berkala untuk mengukur keaktifan, partisipasi, dan kinerja selama satu periode melalui absensi, tugas tambahan, serta data kontribusi anggota."
+      },
+      {
+        "title": "GenBI Performance Radar",
+        "summary": "GenBI Performance Radar merupakan sistem penilaian kinerja internal untuk mengukur kontribusi pengurus GenBI Korkom selama satu periode melalui pengumpulan data kontribusi dan pengolahan poin keaktifan."
+      },
+      {
+        "title": "Website GenBI Jatim",
+        "summary": "Pengembangan Website Resmi GenBI Jatim sebagai pusat informasi dan sentralisasi data digital untuk memudahkan akses data, meningkatkan efisiensi, serta mendukung transparansi dan akuntabilitas organisasi."
+      },
+      {
+        "title": "GenBI Ambasador",
+        "summary": "Program Divisi PR-Medkom GenBI Jatim yang memberdayakan anggota komisariat untuk membuat konten informatif mengenai kebijakan dan kegiatan Bank Indonesia sekaligus meningkatkan kualitas konten, jangkauan informasi, serta keterampilan anggota dalam pembuatan konten dan storytelling."
+      },
+      {
+        "title": "GenBI Networking of Inspiring Success (GENIUS)",
+        "summary": "Program apresiasi rutin bulanan GenBI Korkom Jawa Timur sebagai bentuk penghargaan atas capaian dan kontribusi anggota di bidang akademik maupun nonakademik melalui publikasi prestasi pada media sosial resmi GenBI Jatim."
+      }
+    ],
+    "highlightPhotos": [
+      {
+        "src": "/assets/images/raker.jpg",
+        "alt": "Pengurus GenBI Jawa Timur dalam raker kerja"
+      },
+      {
+        "src": "/uploads/proker/upnvjt/1ea05c84-2f55-45da-ab83-8932099598e9/foto6.webp",
+        "alt": "Dokumentasi kegiatan komisariat UPN Veteran Jawa Timur"
+      },
+      {
+        "src": "/assets/images/bnsp.JPG",
+        "alt": "Anggota GenBI berkolaborasi dalam kegiatan organisasi"
+      },
+      {
+        "src": "/assets/images/pilar-agent-of-change.webp",
+        "alt": "Anggota GenBI mengikuti sesi pengembangan kapasitas"
+      }
+    ],
+    "quote": "“Kolaborasi lintas sembilan komisariat adalah napas kami: merawat kebersamaan pengurus, mendampingi anggota, dan menghadirkan program yang berdampak bagi kampus dan masyarakat.”",
+    "divisions": [
+      {
+        "title": "Badan Pengurus Harian",
+        "images": [
+          {
+            "src": "/assets/struktur/bph.webp",
+            "alt": "Foto kelompok divisi Badan Pengurus Harian"
+          },
+          {
+            "src": "/assets/struktur/bph-1.webp",
+            "alt": "Foto anggota divisi Badan Pengurus Harian 1"
+          },
+          {
+            "src": "/assets/struktur/bph-2.webp",
+            "alt": "Foto anggota divisi Badan Pengurus Harian 2"
+          },
+          {
+            "src": "/assets/struktur/bph-3.webp",
+            "alt": "Foto anggota divisi Badan Pengurus Harian 3"
+          }
+        ]
+      },
+      {
+        "title": "Pengembangan & Pendidikan",
+        "images": [
+          {
+            "src": "/assets/struktur/pengembangan-pendidikan.webp",
+            "alt": "Foto kelompok divisi Pengembangan & Pendidikan"
+          },
+          {
+            "src": "/assets/struktur/pengembangan-pendidikan-1.webp",
+            "alt": "Foto anggota divisi Pengembangan & Pendidikan 1"
+          },
+          {
+            "src": "/assets/struktur/pengembangan-pendidikan-2.webp",
+            "alt": "Foto anggota divisi Pengembangan & Pendidikan 2"
+          }
+        ]
+      },
+      {
+        "title": "Sinergi Komisariat",
+        "images": [
+          {
+            "src": "/assets/struktur/sinerkom.webp",
+            "alt": "Foto kelompok divisi Sinergi Komisariat"
+          },
+          {
+            "src": "/assets/struktur/sinerkom-1.webp",
+            "alt": "Foto anggota divisi Sinergi Komisariat 1"
+          },
+          {
+            "src": "/assets/struktur/sinerkom-2.webp",
+            "alt": "Foto anggota divisi Sinergi Komisariat 2"
+          }
+        ]
+      },
+      {
+        "title": "Public Relation & Media Komunikasi",
+        "images": [
+          {
+            "src": "/assets/struktur/pr-media-komunikasi.webp",
+            "alt": "Foto kelompok divisi Public Relation & Media Komunikasi"
+          },
+          {
+            "src": "/assets/struktur/pr-media-komunikasi-1.webp",
+            "alt": "Foto anggota divisi Public Relation & Media Komunikasi 1"
+          },
+          {
+            "src": "/assets/struktur/pr-media-komunikasi-2.webp",
+            "alt": "Foto anggota divisi Public Relation & Media Komunikasi 2"
+          }
+        ]
+      }
+    ],
+    "story": {
+      "title": "Cerita Kami",
+      "paragraphs": [
+        "Sepanjang periode 2025/2026, pengurus GenBI Jawa Timur bergerak bersama sembilan komisariat mitra untuk memperkuat solidaritas dan menghadirkan program yang berdampak.",
+        "Dari sosialisasi beasiswa, bakti sosial, sampai malam keakraban pengurus, setiap kegiatan dirancang untuk membawa manfaat nyata bagi kampus dan masyarakat sekitar."
+      ],
+      "photos": [
+        {
+          "src": "/uploads/proker/uin-madura/edea9e73-b1b9-43e3-8131-2a7e53c48f7d/adfc05b6a80830168177554c5b2270655a89662ffb5281484957f811dce69a11.webp",
+          "alt": "Penyerahan apresiasi di BI Corner"
+        },
+        {
+          "src": "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/9092e228b4e6e71b8841aea378b411bc78af0a3a360a0ff80167a8b2d7ea5f82.webp",
+          "alt": "Anggota GenBI bersama anak-anak dalam kegiatan sosial"
+        },
+        {
+          "src": "/uploads/proker/its/b5ac7c94-9b9e-4c44-83ef-2fb98509d937/foto1.webp",
+          "alt": "Anggota GenBI berkumpul dalam kegiatan pengembangan diri"
+        },
+        {
+          "src": "/uploads/proker/utm/383e0ae0-4181-42f4-8e3c-4e51747d514f/foto2.webp",
+          "alt": "Anggota GenBI berkolaborasi dalam sesi pelatihan"
+        },
+        {
+          "src": "/uploads/proker/utm/383e0ae0-4181-42f4-8e3c-4e51747d514f/foto4.webp",
+          "alt": "Peserta mengikuti pelatihan daring melalui laptop"
+        },
+        {
+          "src": "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/6b8d52a899ed368474722551d29fbcdca3d68ead5a22934ddf53371b7d173226.webp",
+          "alt": "Diskusi anggota GenBI dalam kegiatan sosial"
+        },
+        {
+          "src": "/uploads/proker/utm/6d6a8135-3e27-4ebc-bc81-7fdbd3b979b4/foto3.webp",
+          "alt": "Foto bersama pengurus dan anggota komisariat"
+        },
+        {
+          "src": "/uploads/proker/uin-madura/de379c96-408a-4bae-ba78-4a7d5d9cccaa/dd999c2c886f93f4b16e9026b22fa41db1d8bfaed6dd68c1e084c863be7c36eb.webp",
+          "alt": "Pembawa acara pada kegiatan peringatan ulang tahun GenBI"
+        },
+        {
+          "src": "/uploads/proker/uin-madura/edea9e73-b1b9-43e3-8131-2a7e53c48f7d/4c63a3995c96563db0b777808d4cb363ad5c4d99002d3ba8d98d60deb7288b75.webp",
+          "alt": "Kegiatan edukasi bersama peserta di BI Corner"
+        },
+        {
+          "src": "/uploads/proker/uinsa/6a61e2dd-e8cf-406f-89f0-ea49abcf84c6/foto1.webp",
+          "alt": "Foto bersama tim GenBI setelah kegiatan kolaboratif"
+        }
+      ]
+    }
+  }
+}

@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
     return [
       { source: "/about", destination: "/profil", permanent: true },
       /*
+       * Halaman daftar program kerja dihapus atas permintaan pemilik produk:
+       * daftar proker sudah hidup di halaman komisariat. Alamat lamanya
+       * dialihkan supaya bookmark dan tautan luar tidak menemui 404; detail
+       * `/program/[id]` tetap ada dan tidak tersentuh aturan ini.
+       */
+      { source: "/program", destination: "/commissariat", permanent: true },
+      /*
        * Satu area admin kanonik hidup di /admin. Alamat /cms beserta seluruh
        * path di dalamnya dialihkan agar tautan dan bookmark lama tetap hidup.
        * Lihat ADR 0015.

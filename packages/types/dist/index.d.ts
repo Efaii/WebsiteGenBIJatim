@@ -50,11 +50,35 @@ export interface ProkerData {
     dokumentasiDrive?: string;
     proposalLink?: string;
     lpjLink?: string;
-    documentation?: string;
     commissariatSlug?: string;
     newsUrl?: string;
     gallery?: string[];
     image?: string;
+    /**
+     * T10 (#124): cover yang DIPILIH operator, selalu salah satu anggota
+     * `gallery` — tidak pernah unggahan ketujuh dan tidak pernah berkas terpisah.
+     * `undefined`/`null` berarti program tanpa cover; itu sah hanya bila galeri
+     * benar-benar kosong.
+     */
+    cover?: string | null;
+    /**
+     * T10 (#124): dokumentasi terurut sebagai objek, dipakai kartu daftar dan
+     * galeri detail. `gallery` (path saja) tetap dikirim demi pemanggil lama.
+     */
+    documentation?: ProgramMediaItem[];
+}
+/** T10 (#124): satu anggota galeri Program Kerja pada kontrak baca. */
+export interface ProgramMediaItem {
+    /** Path publik yang disajikan; bukan bentuk persistence. */
+    src: string;
+    /** Teks alternatif yang ditulis operator; boleh kosong. */
+    alt: string;
+    /** Nama berkas asli saat diunggah, untuk ditampilkan di pengelola CMS. */
+    filename: string;
+    /** Posisi 0-based di dalam galeri yang sudah dipilih operator. */
+    position: number;
+    /** Cover galeri ini; tepat satu anggota bernilai true bila galeri tidak kosong. */
+    isCover: boolean;
 }
 export interface EventItem extends Partial<ProkerData> {
     id: string;
@@ -268,6 +292,132 @@ export declare const newsWriteSchema: z.ZodObject<{
     }>>>;
     author: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
+export declare const PROGRAM_SCHEDULE_MODES: readonly ["SINGLE", "RANGE", "TEXT"];
+export type ProgramScheduleMode = (typeof PROGRAM_SCHEDULE_MODES)[number];
+export declare const programScheduleModeSchema: z.ZodEnum<{
+    SINGLE: "SINGLE";
+    RANGE: "RANGE";
+    TEXT: "TEXT";
+}>;
+/** Label Indonesia untuk pemilih mode jadwal di form. */
+export declare const PROGRAM_SCHEDULE_MODE_LABELS: Record<ProgramScheduleMode, string>;
+export declare const PROGRAM_SCHEDULE_MODE_HINTS: Record<ProgramScheduleMode, string>;
+export declare const CANONICAL_DATE_PATTERN: RegExp;
+/**
+ * Tanggal kalender Gregorian `YYYY-MM-DD` yang benar-benar ada.
+ *
+ * Round-trip lewat `Date.UTC` menolak tanggal yang "menggulung" (mis.
+ * `2026-02-30` menjadi 2 Maret) dan tahun di luar 1900–2999. Nilai berzona
+ * waktu (`2026-11-10T00:00:00Z`) sengaja ditolak: kontrak kanonik hanya
+ * menerima tanggal, bukan timestamp.
+ */
+export declare const isCanonicalCalendarDate: (value: string) => boolean;
+export declare const canonicalDateSchema: z.ZodString;
+/**
+ * Kontrak tulis Program Kerja (field datar).
+ *
+ * Absen berarti TIDAK BERUBAH pada PATCH, dan berarti "belum diisi" pada
+ * create. Karena itu klien yang tidak menyentuh sebuah field tidak boleh
+ * mengirim field itu: menyimpan draft tidak pernah menghapus isi lama.
+ */
+export declare const programWriteSchema: z.ZodObject<{
+    title: z.ZodOptional<z.ZodString>;
+    description: z.ZodOptional<z.ZodString>;
+    objectives: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    format: z.ZodOptional<z.ZodString>;
+    kpiTukTarget: z.ZodOptional<z.ZodString>;
+    dampak: z.ZodOptional<z.ZodString>;
+    evaluasi: z.ZodOptional<z.ZodString>;
+    scheduleMode: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+        SINGLE: "SINGLE";
+        RANGE: "RANGE";
+        TEXT: "TEXT";
+    }>>>;
+    startDate: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    endDate: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    dateLabel: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    dateIso: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    divisi: z.ZodOptional<z.ZodString>;
+    commissariatId: z.ZodOptional<z.ZodString>;
+    periodId: z.ZodOptional<z.ZodString>;
+    divisionId: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+/**
+ * Bentuk baca jadwal yang harus identik di CMS, pratinjau, dan halaman publik.
+ * Dipakai sebagai kontrak kesetaraan, bukan sebagai parser runtime baru.
+ */
+export declare const programScheduleReadSchema: z.ZodObject<{
+    scheduleMode: z.ZodNullable<z.ZodEnum<{
+        SINGLE: "SINGLE";
+        RANGE: "RANGE";
+        TEXT: "TEXT";
+    }>>;
+    startDate: z.ZodNullable<z.ZodString>;
+    endDate: z.ZodNullable<z.ZodString>;
+    dateLabel: z.ZodNullable<z.ZodString>;
+    tanggalProker: z.ZodNullable<z.ZodString>;
+    periodLabel: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+}, z.core.$strip>;
+export type ProgramWrite = z.infer<typeof programWriteSchema>;
+export type ProgramScheduleRead = z.infer<typeof programScheduleReadSchema>;
+/**
+ * Batas galeri Program Kerja.
+ *
+ * `maxImages` adalah batas JUMLAH GAMBAR TOTAL, bukan "enam plus cover":
+ * cover adalah salah satu dari keenam anggota galeri dan tidak pernah menjadi
+ * unggahan ketujuh. Nilai ukuran/tipe di bawah adalah batas yang SUDAH ADA di
+ * repo (gambar Berita/Konten beranda: 5 MB, JPEG/PNG/WebP, sisi panjang 1920
+ * setelah konversi WebP) dan sengaja tidak dinaikkan oleh tiket ini.
+ */
+export declare const PROGRAM_GALLERY_LIMITS: {
+    readonly maxImages: 6;
+    readonly maxBytes: number;
+    readonly maxAltLength: 300;
+    readonly maxFilenameLength: 255;
+    /**
+     * Dimensi terpanjang berkas yang disimpan setelah dikonversi WebP. Sama
+     * dengan batas gambar Berita/Konten beranda; tidak dinaikkan di sini.
+     */
+    readonly maxSide: 1920;
+    readonly webpQuality: 80;
+    readonly acceptedMimeTypes: readonly ["image/jpeg", "image/png", "image/webp"];
+};
+/**
+ * Pesan batas yang ditampilkan SEBELUM unggah.
+ *
+ * Ditulis di shared package supaya UI dan API tidak pernah menyebut angka yang
+ * berbeda — dokumentasi batas yang salah lebih buruk daripada tanpa dokumentasi.
+ */
+export declare const PROGRAM_GALLERY_LIMIT_HINT: string;
+/** Bentuk baca satu anggota galeri; identik di CMS, pratinjau, dan publik. */
+export declare const programMediaItemSchema: z.ZodObject<{
+    src: z.ZodString;
+    alt: z.ZodString;
+    filename: z.ZodString;
+    position: z.ZodNumber;
+    isCover: z.ZodBoolean;
+}, z.core.$strip>;
+/**
+ * Payload penyuntingan galeri yang dikirim klien.
+ *
+ * Bentuknya sengaja SEMUA opsional dan `null` punya arti tersendiri:
+ * - `order` absen  → urutan tersimpan dipertahankan;
+ * - `cover` absen  → cover tersimpan dipertahankan;
+ * - `cover: null`  → menghapus cover (SAH hanya bila galeri menjadi kosong);
+ * - `cover: "<path/atau/id>"` → memilih anggota galeri sebagai cover.
+ *
+ * Klien tidak pernah mengirim berkas melalui payload ini: unggah adalah
+ * multipart terpisah supaya satu kegagalan berkas tidak membatalkan seluruh
+ * suntingan teks, dan supaya unggahan gagal dapat diulang satu per satu.
+ */
+export declare const programGalleryWriteSchema: z.ZodObject<{
+    order: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    cover: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    alt: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    complete: z.ZodOptional<z.ZodBoolean>;
+}, z.core.$strict>;
+export type ProgramGalleryWrite = z.infer<typeof programGalleryWriteSchema>;
+export type ProgramMediaRead = z.infer<typeof programMediaItemSchema>;
 export declare const membershipImportErrorCodeSchema: z.ZodEnum<{
     INVALID_FILE: "INVALID_FILE";
     INVALID_HEADER: "INVALID_HEADER";

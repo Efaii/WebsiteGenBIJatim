@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
-import { DEFAULT_PUBLIC_PERIOD, PUBLIC_PERIODS } from '../domain/public-periods';
+import { getPublicPeriodSelection, listRegisteredPeriodLabels } from '../services/public-periods.service';
 import { projectPublicAwardee, summarizeAwardeesByCommissariat } from '../domain/public-membership';
 import { sendSuccess } from '../middlewares/request-context.middleware';
 
@@ -14,12 +14,18 @@ const sendError = (res: Response, status: number, code: string, message: string)
  * optional commissariat filter and a per-commissariat count summary.
  */
 export const listPublicAwardees = async (req: Request, res: Response) => {
-  const requested =
-    typeof req.query.period === 'string' && req.query.period.trim()
-      ? req.query.period.trim()
-      : DEFAULT_PUBLIC_PERIOD;
-  const period = PUBLIC_PERIODS.find((label) => label === requested);
-  if (!period) return sendError(res, 400, 'VALIDATION_ERROR', `Unknown period "${requested}".`);
+  const requested = typeof req.query.period === 'string' ? req.query.period.trim() : '';
+  const registered = await listRegisteredPeriodLabels();
+  const period = requested || (await getPublicPeriodSelection({
+    content: 'awardee',
+    commissariatSlug: typeof req.query.commissariatSlug === 'string' ? req.query.commissariatSlug.trim() || undefined : undefined,
+  })).defaultPeriod;
+  if (requested && !registered.includes(requested)) {
+    return sendError(res, 400, 'VALIDATION_ERROR', `Unknown period "${requested}".`);
+  }
+  if (!period) return sendSuccess(res, {
+    period: null, awardees: [], summary: { total: 0, byCommissariat: [] },
+  });
 
   const commissariatSlug =
     typeof req.query.commissariatSlug === 'string' && req.query.commissariatSlug.trim()

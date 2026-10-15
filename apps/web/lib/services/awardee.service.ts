@@ -18,7 +18,7 @@ const awardeeSchema = z.object({
 });
 
 export const getAwardees = async (): Promise<Awardee[]> => {
-  const response = await apiFetch(`${API_BASE}/awardee?periodLabel=2025%2F2026`, PUBLIC_CACHE);
+  const response = await apiFetch(`${API_BASE}/awardee`, PUBLIC_CACHE);
   if (!response.ok) throw new Error("Awardee API error");
   const body = await response.json();
   const data = Array.isArray(body) ? body : body?.data;

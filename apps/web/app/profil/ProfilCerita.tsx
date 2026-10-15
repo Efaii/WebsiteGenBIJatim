@@ -1,100 +1,92 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
-import { Container } from "@/components/Container";
-import { profilCerita } from "@/content/profil";
+import { profileMediaSrc } from "@/lib/utils";
+import type { ProfileMedia } from "@/lib/services/profile-content.service";
+import styles from "./ProfilCerita.module.css";
 
-/*
- * Penutup halaman: "Cerita Kami". Teks cerita di kiri, kolase foto di kanan.
+/**
+ * Tata letak kolase "Cerita Kami".
  *
- * Kolase memakai dua kolom tumpukan (masonry sederhana): setiap kolom berisi
- * foto dengan rasio berbeda-beda (potret, kotak, lanskap) dan kolom kedua
- * digeser turun supaya tidak terbaca sebagai baris kotak yang seragam,
- * mengikuti referensi desain. Mobile tetap dua kolom.
+ * Geometri di bawah adalah koordinat tetap di ruang komposisi acuan 1650 × 1067
+ * (bukan viewport), jadi bentuk kolase tidak berubah saat periode berganti.
+ * Yang datang dari CMS hanya isi tiap slot: gambar dan teks alternatifnya.
+ * Urutan slot mengikuti susunan lama (indeks 3, 7, 10, 0, 1, 5, 2, 8, 4, 11 di
+ * `content/profil.ts`), sehingga konten periode 2025/2026 tetap tampil sama.
  */
-const LEFT_SHAPES = [
-  "aspect-[3/4]",
-  "aspect-square",
-  "aspect-[16/10]",
-  "aspect-[4/5]",
-  "aspect-square",
-];
-const RIGHT_SHAPES = [
-  "aspect-[16/10]",
-  "aspect-[4/5]",
-  "aspect-[3/4]",
-  "aspect-square",
-  "aspect-[4/5]",
-];
+const PHOTO_SLOTS = [
+  { x: 0, y: 485, width: 265, height: 265, position: "50% 42%" },
+  { x: 292, y: 384, width: 265, height: 276, position: "50% 45%" },
+  { x: 582, y: 359, width: 383, height: 305, position: "50% 45%" },
+  { x: 990, y: 83, width: 318, height: 322, position: "50% 70%" },
+  { x: 1334, y: 266, width: 315, height: 394, position: "50% 60%" },
+  { x: 990, y: 429, width: 318, height: 235, position: "50% 50%" },
+  { x: 0, y: 774, width: 265, height: 190, position: "50% 58%" },
+  { x: 292, y: 689, width: 265, height: 348, position: "50% 65%" },
+  { x: 582, y: 689, width: 440, height: 276, position: "50% 55%" },
+  { x: 1052, y: 689, width: 597, height: 378, position: "50% 55%" },
+] as const;
 
-function CollageTile({
-  src,
-  shape,
-  index,
+/**
+ * One continuous editorial composition; mobile uses two explicit columns.
+ *
+ * Sepuluh slot foto bersifat tetap (hanya bisa diganti gambarnya), sedangkan
+ * paragraf cerita boleh ditambah/dikurangi/diurutkan. Slot yang belum diisi
+ * dilewati supaya pratinjau editor tidak memanggil `next/image` tanpa `src`.
+ */
+export function ProfilCerita({
+  title,
+  paragraphs,
+  photos,
 }: {
-  src: string;
-  shape: string;
-  index: number;
+  title: string;
+  paragraphs: string[];
+  photos: ProfileMedia[];
 }) {
+  // The reference composition reserves only a short introduction. Longer CMS
+  // text remains fully readable in a keyboard-scrollable region, not over photos.
+  const scrollStory = paragraphs.length > 2 || paragraphs.join("").length > 350 ||
+    paragraphs.some(paragraph => /\S{40}|[WM@%]{8}|[^\u0000-\u007f]/u.test(paragraph));
   return (
-    <div
-      className={`relative overflow-hidden rounded-media bg-genbi-light ${shape}`}
-    >
-      <Image
-        src={src}
-        alt={`Dokumentasi kegiatan GenBI Jawa Timur ${index + 1}`}
-        fill
-        sizes="(max-width: 1024px) 45vw, 22vw"
-        className="object-cover"
-      />
-    </div>
-  );
-}
-
-export function ProfilCerita() {
-  const left = profilCerita.collage.filter((_, index) => index % 2 === 0);
-  const right = profilCerita.collage.filter((_, index) => index % 2 === 1);
-
-  return (
-    <section className="bg-genbi-soft py-16 md:py-20 lg:py-24">
-      <Container>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
-          <div>
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-              {profilCerita.title}
-            </h2>
-            {profilCerita.paragraphs.map((paragraph) => (
-              <p
-                key={paragraph}
-                className="mt-4 max-w-[60ch] text-sm leading-relaxed text-slate-600 md:text-base"
-              >
-                {paragraph}
-              </p>
+    <section data-section="profil-cerita" className={styles.section}>
+      <div className={styles.container}>
+        <h2 className={`font-heading ${styles.heading}`}>{title}</h2>
+        <div className={styles.composition}>
+          <div className={`${styles.story} break-words ${scrollStory ? styles.scrollStory : ""}`} tabIndex={scrollStory ? 0 : undefined} role={scrollStory ? "region" : undefined} aria-label={scrollStory ? `${title}, teks dapat digulir` : undefined}>
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
             ))}
           </div>
-
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
-            <div className="flex flex-col gap-3 md:gap-4">
-              {left.map((src, index) => (
-                <CollageTile
-                  key={src}
-                  src={src}
-                  shape={LEFT_SHAPES[index % LEFT_SHAPES.length]}
-                  index={index * 2}
-                />
-              ))}
-            </div>
-            <div className="flex flex-col gap-3 pt-8 md:gap-4 md:pt-12">
-              {right.map((src, index) => (
-                <CollageTile
-                  key={src}
-                  src={src}
-                  shape={RIGHT_SHAPES[index % RIGHT_SHAPES.length]}
-                  index={index * 2 + 1}
-                />
-              ))}
-            </div>
+          <div className={styles.photos}>
+            {PHOTO_SLOTS.map((slot, index) => {
+              const photo = photos[index];
+              if (!photo?.src) return null;
+              return (
+                <div
+                  key={`${index}-${photo.src}`}
+                  data-photo-slot={index + 1}
+                  className={styles.photo}
+                  style={{
+                    "--x": `${(slot.x / 1650) * 100}%`,
+                    "--y": `${(slot.y / 1067) * 100}%`,
+                    "--width": `${(slot.width / 1650) * 100}%`,
+                    "--height": `${(slot.height / 1067) * 100}%`,
+                    "--ratio": `${slot.width} / ${slot.height}`,
+                    "--position": slot.position,
+                  } as CSSProperties}
+                >
+                  <Image
+                    src={profileMediaSrc(photo.src)}
+                    alt={photo.alt}
+                    fill
+                    sizes={`(max-width: 1023px) 46vw, (max-width: 1919px) ${Math.ceil((slot.width / 1920) * 100)}vw, ${slot.width}px`}
+                    className={styles.image}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

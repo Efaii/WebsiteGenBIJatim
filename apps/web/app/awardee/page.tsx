@@ -10,13 +10,28 @@ import { getPublicAwardees } from "@/lib/services/awardee.service";
 import { getAllCommissariats } from "@/lib/services/commissariat.service";
 import { getPublicPeriods, periodFromSlug, periodSlug } from "@/lib/services/period.service";
 import { AwardeeToolbar } from "./AwardeeToolbar";
+import { AwardeeDirectoryList } from "@/components/awardee/AwardeeDirectoryList";
 
 /**
  * Halaman direktori awardee.
  *
- * Revisi terakhir (desain mengikuti halaman komisariat, lalu dirapikan lagi):
- * - Shell, judul, dan kartu ringkasan disamakan dengan Pusat Data Komisariat;
- *   jarak atas `pt-28` supaya judul tidak menempel ke navbar mengambang.
+ * Revisi terakhir (pita biru + arsip putih, mengikuti halaman berita):
+ * - Kepala halaman kini pita biru penuh bergradien dengan breadcrumb, disalin
+ *   dari hero halaman profil (`data-section="profil-hero"`); judulnya putih
+ *   dengan aksen kuning. Padding pita (pt-32 / md:pt-36) yang menyisakan
+ *   ruang untuk navbar `fixed`, jadi jarak atas tidak lagi diatur `pt-28`
+ *   pada `main`.
+ * - Seluruh area di bawah pita berlatar putih penuh (sebelumnya gradien
+ *   `genbi-light → genbi-soft` setinggi 500px). Toolbar filter dan pencarian
+ *   tetap di bagian ini, bukan di bidang biru, supaya menyatu dengan daftar
+ *   yang disaringnya.
+ * - Sudut kartu ringkasan dan sudut BAWAH kartu tabel diturunkan dari
+ *   `rounded-card` (28px) ke `rounded-lg` (16px, radius dasar halaman) karena
+ *   28px terlihat terlalu bulat. Sudut ATAS kartu tabel tetap 6px supaya pita
+ *   header biru menyatu dengan tepinya; tombol, lencana, dan petak sebaran
+ *   tetap pil / `rounded-thumb`.
+ *
+ * Catatan desain yang masih berlaku:
  * - Kartu ringkasan tampil tanpa animasi masuk (langsung dirender), sebaran
  *   komisariat memakai dua tingkat yang mengisi penuh kartu, dan hiasan
  *   lingkaran kanan atas dijaga agar tidak tertutup petak.
@@ -25,8 +40,7 @@ import { AwardeeToolbar } from "./AwardeeToolbar";
  *   opsi komisariat memakai logo kecil, sudut kontrol mendekati kotak.
  * - Kolom Divisi dihapus dari tabel; lebar kolom diratakan 40/32/28 dan
  *   pencarian menjangkau nama, komisariat, prodi.
- * - Header tabel memakai pita biru `genbi-blue` dengan teks putih, dan sudut
- *   atas kartu tabel dibuat lebih kotak (6px) daripada skala radius halaman.
+ * - Header tabel memakai pita biru `genbi-blue` dengan teks putih.
  * - Daftar dipaginasi 50 baris per halaman, dihitung di server lewat
  *   searchParams supaya nomor halaman bisa dibagikan lewat URL.
  */
@@ -40,9 +54,9 @@ export const metadata: Metadata = {
 /** Dibatasi 50 baris supaya satu halaman tetap ringan dan mudah dipindai. */
 const AWARDEES_PER_PAGE = 50;
 
-/** Gaya judul halaman yang sama dengan halaman komisariat dan judul section beranda. */
-const PAGE_TITLE_CLASS =
-  "font-heading text-[2rem] font-bold tracking-tight text-slate-900 md:text-[2.5rem] lg:text-[2.75rem]";
+/** Gaya judul di bidang biru, disalin dari hero halaman profil. */
+const HERO_TITLE_CLASS =
+  "mx-auto max-w-[58rem] text-balance font-heading text-[2rem] font-bold leading-[1.12] tracking-tight text-white md:text-[2.5rem] lg:text-[2.75rem]";
 
 /**
  * Jendela nomor halaman untuk pagination.
@@ -79,8 +93,11 @@ export default async function AwardeePage({
   await connection();
   const { periode, komisariat, q, page: pageParam } = await searchParams;
 
-  const { periods, defaultPeriod } = await getPublicPeriods();
-  const period = (periode && periodFromSlug(periode, periods)) || periods[0] || defaultPeriod;
+  const { periods, defaultPeriod } = await getPublicPeriods("awardee");
+  // Historical direct links may address a registered but not-yet-published period.
+  // Keep its empty state without advertising it as an eligible filter option.
+  const registered = periode ? (await getPublicPeriods()).periods : periods;
+  const period = (periode && periodFromSlug(periode, registered)) || defaultPeriod || "";
 
   const { awardees, summary } = period
     ? await getPublicAwardees(period)
@@ -167,26 +184,75 @@ export default async function AwardeePage({
     "inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-3 text-sm font-semibold transition-colors";
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-clip bg-genbi-soft text-slate-900 selection:bg-genbi-blue selection:text-white">
+    <div className="flex min-h-screen flex-col bg-white text-slate-900 selection:bg-genbi-blue selection:text-white">
       <Navbar />
 
-      {/* Latar hero yang mencair ke warna halaman, sama seperti halaman komisariat. */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 -z-10 h-[500px] bg-gradient-to-b from-genbi-light to-genbi-soft" />
+      {/*
+       * 1. Judul halaman: pita biru penuh dengan breadcrumb, disalin dari hero
+       * halaman profil (`data-section="profil-hero"`) — gradien, warna teks,
+       * ukuran judul, dan padding-nya sama persis, seperti yang sudah dipakai
+       * halaman berita. Padding atas pt-32 / md:pt-36 menyisakan ruang untuk
+       * navbar `fixed` (80-96px) supaya judul tidak tertutup; dua lingkaran
+       * blur di sudut adalah hiasan yang sama.
+       */}
+      <section
+        data-section="awardee-hero"
+        className="relative isolate overflow-hidden bg-gradient-to-br from-genbi-ink via-genbi-blue-hover to-genbi-blue pb-16 pt-32 text-white md:pb-20 md:pt-36"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-28 h-[380px] w-[380px] rounded-full bg-white/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[360px] rounded-full bg-genbi-cyan/10 blur-3xl"
+        />
+        <Container className="relative z-10 text-center">
+          <nav
+            aria-label="Breadcrumb"
+            className="mx-auto mb-7 w-fit rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm text-white/90 backdrop-blur-sm"
+          >
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link href="/" className="transition-colors hover:text-white">
+                  Beranda
+                </Link>
+              </li>
+              <li aria-hidden="true">
+                <ChevronRight size={15} />
+              </li>
+              <li
+                aria-current="page"
+                className="font-semibold text-genbi-yellow"
+              >
+                Awardee
+              </li>
+            </ol>
+          </nav>
+          <h1 className={HERO_TITLE_CLASS}>
+            Penerima Beasiswa{" "}
+            <span className="whitespace-nowrap text-genbi-yellow">
+              GenBI Jatim
+            </span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
+            Data penerima beasiswa Bank Indonesia periode {period} dari sembilan
+            komisariat GenBI Jawa Timur.
+          </p>
+        </Container>
+      </section>
 
-      <main className="relative z-10 flex-1 pt-28 pb-20">
+      {/*
+       * 2. Direktori: seluruh area di bawah pita biru berlatar putih penuh
+       * (sebelumnya gradien `genbi-light → genbi-soft`). Toolbar filter,
+       * kartu ringkasan, dan daftar ada di bagian ini supaya menyatu.
+       */}
+      <main className="flex-1 bg-white pb-20 pt-10 md:pt-14">
         <Container>
-          {/* Judul halaman */}
-          <header className="mx-auto mb-10 max-w-3xl text-center">
-            <h1 className={PAGE_TITLE_CLASS}>Penerima Beasiswa GenBI Jatim</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
-              Data penerima beasiswa Bank Indonesia periode {period} dari sembilan
-              komisariat GenBI Jawa Timur.
-            </p>
-          </header>
 
           {/* Kartu ringkasan: total periode + sebaran per komisariat yang bisa diklik. */}
           <section className="mb-8">
-            <div className="relative overflow-hidden rounded-card border border-genbi-line bg-white p-6 shadow-md md:p-8">
+            <div className="relative overflow-hidden rounded-lg border border-genbi-line bg-white p-6 shadow-md md:p-8">
               {/*
                * Hiasan lingkaran di kanan atas. Karena petak sebaran kini
                * memenuhi lebar kartu, ukurannya dikecilkan (96px) dan
@@ -270,75 +336,23 @@ export default async function AwardeePage({
           />
 
           {/* Daftar awardee */}
-          <section id="daftar" className="mt-6 scroll-mt-28">
+          <section id="daftar" className="mt-6 scroll-mt-28 lg:scroll-mt-36">
             {rows.length > 0 ? (
               /*
-               * Sudut atas sengaja lebih kotak (6px) daripada skala radius
-               * halaman: pita header biru menyatu dengan tepi kartu, dan
-               * sudut 28px membuat pita itu terlihat menggantung. Sudut
-               * bawah tetap mengikuti `rounded-card` halaman.
+               * Penyajian daftar diambil dari komponen bersama
+               * `AwardeeDirectoryList` supaya pratinjau admin memakai bentuk
+               * yang sama persis. Sudut atas sengaja lebih kotak (6px) agar pita
+               * header biru menyatu dengan tepi kartu; sudut bawah `rounded-lg`.
                */
-              <div className="overflow-hidden rounded-t-[6px] rounded-b-card border border-genbi-line bg-white shadow-sm">
-                {/* Versi desktop: tiga kolom tanpa Divisi, lebar diratakan 40/32/28. */}
-                <table className="hidden w-full border-collapse text-left md:table">
-                  <thead>
-                    <tr className="bg-genbi-blue">
-                      <th
-                        scope="col"
-                        className="w-[40%] px-5 py-3.5 text-xs font-bold uppercase tracking-widest text-white"
-                      >
-                        Nama
-                      </th>
-                      <th
-                        scope="col"
-                        className="w-[32%] px-5 py-3.5 text-xs font-bold uppercase tracking-widest text-white"
-                      >
-                        Komisariat
-                      </th>
-                      <th
-                        scope="col"
-                        className="w-[28%] px-5 py-3.5 text-xs font-bold uppercase tracking-widest text-white"
-                      >
-                        Program Studi
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-genbi-line/60">
-                    {rows.map((awardee) => (
-                      <tr
-                        key={awardee.id}
-                        className="transition-colors hover:bg-genbi-light/50"
-                      >
-                        <td className="px-5 py-3.5 text-sm font-semibold text-slate-900">
-                          {awardee.name}
-                        </td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">
-                          {awardee.commissariat.name}
-                        </td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">
-                          {awardee.studyProgram}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                {/* Versi mobile: baris runtuh menjadi daftar bertumpuk. */}
-                <ul className="divide-y divide-genbi-line/60 md:hidden">
-                  {rows.map((awardee) => (
-                    <li key={awardee.id} className="px-4 py-3.5">
-                      <p className="text-sm font-semibold text-slate-900">
-                        {awardee.name}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-600">
-                        {awardee.commissariat.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {awardee.studyProgram}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+              <div className="overflow-hidden rounded-t-[6px] rounded-b-lg border border-genbi-line bg-white shadow-sm">
+                <AwardeeDirectoryList
+                  rows={rows.map((awardee) => ({
+                    id: awardee.id,
+                    name: awardee.name,
+                    commissariatName: awardee.commissariat.name,
+                    studyProgram: awardee.studyProgram,
+                  }))}
+                />
 
                 {/* Footer kartu: jumlah yang tampil + pagination. */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-genbi-line/70 px-4 py-3 md:px-5">

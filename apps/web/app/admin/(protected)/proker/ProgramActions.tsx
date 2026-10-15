@@ -7,12 +7,17 @@ import {
   transitionCmsProgram,
   type CmsProgramItem,
 } from "@/lib/services/cms-program.service";
-import { BTN_PRIMARY, BTN_SECONDARY, PANEL } from "../../ui";
+import {
+  ADMIN_BADGE,
+  BTN_CLEAN_PRIMARY,
+  BTN_CLEAN_SECONDARY,
+  SURFACE,
+} from "../../ui";
 import { ProgramApprovalButtons } from "./ProgramApprovalButtons";
 import {
   PROGRAM_EXECUTION_LABEL,
-  PROGRAM_STATUS_BADGE,
   PROGRAM_STATUS_LABEL,
+  programExecutionClass,
   programStatusClass,
 } from "./status";
 
@@ -27,14 +32,21 @@ const extractMessage = (error: unknown): string => {
 };
 
 const HINT: Record<string, string> = {
+  /*
+   * Salinan ini SENGAJA tidak menyebut Proposal sebagai syarat pengajuan:
+   * server hanya mewajibkan judul, deskripsi, KPI/Target, format, dan jadwal
+   * (lihat `assertSubmittable`). T11 (#126) mempertahankan keputusan itu —
+   * Proposal dan LPJ tetap OPSIONAL untuk mengajukan — sehingga tidak ada
+   * syarat yang disebut di sini tetapi tidak ditegakkan server.
+   */
   DRAFT:
-    "Unggah Proposal sebelum mengajukan. Admin global yang menyetujui dan menerbitkan.",
+    "Lengkapi judul, deskripsi, KPI/Target, format, dan jadwal sebelum mengajukan. Proposal dan LPJ tidak diwajibkan. Admin global yang menyetujui dan menerbitkan.",
   REJECTED:
     "Program Kerja ditolak. Perbaiki sesuai catatan, lalu ajukan ulang ke admin global.",
   SUBMITTED: "Menunggu persetujuan admin global.",
   APPROVED: "Sudah disetujui; menunggu penerbitan admin global.",
   PUBLISHED:
-    "Tayang di halaman program publik. Unggah LPJ setelah kegiatan selesai.",
+    "Tayang di halaman program publik. Unggah LPJ setelah kegiatan selesai; mengganti dokumen yang sudah tayang diajukan lewat revisi.",
   ARCHIVED: "Program Kerja sudah diarsipkan.",
 };
 
@@ -95,23 +107,24 @@ export function ProgramActions({
   };
 
   return (
-    <section className={`${PANEL} p-6`}>
+    <section className={`${SURFACE} p-5`}>
       <h2 className="text-sm font-semibold text-slate-900">Status publikasi</h2>
-      <p className="mt-3">
-        <span
-          className={`${PROGRAM_STATUS_BADGE} ${programStatusClass(status)}`}
-        >
+      <p className="mt-3 flex flex-wrap items-center gap-2">
+        <span className={`${ADMIN_BADGE} ${programStatusClass(status)}`}>
           {PROGRAM_STATUS_LABEL[status] ?? status}
         </span>
-      </p>
-      <p className="mt-2 text-xs text-slate-500">
-        Pelaksanaan:{" "}
-        {PROGRAM_EXECUTION_LABEL[program.executionStatus] ??
-          program.executionStatus}
+        <span
+          className={`${ADMIN_BADGE} ${programExecutionClass(
+            program.executionStatus,
+          )}`}
+        >
+          {PROGRAM_EXECUTION_LABEL[program.executionStatus] ??
+            program.executionStatus}
+        </span>
       </p>
 
       {status === "REJECTED" && program.rejectionReason ? (
-        <p className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-700">
+        <p className="mt-3 rounded-[6px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-700">
           Catatan penolakan: {program.rejectionReason}
         </p>
       ) : null}
@@ -125,7 +138,7 @@ export function ProgramActions({
             type="button"
             disabled={busy}
             onClick={() => void submit()}
-            className={`${BTN_PRIMARY} w-full`}
+            className={`${BTN_CLEAN_PRIMARY} w-full`}
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {busy ? "Memproses..." : "Ajukan untuk terbit"}
@@ -136,7 +149,7 @@ export function ProgramActions({
             href={`/program/${program.id}`}
             target="_blank"
             rel="noreferrer"
-            className={`${BTN_SECONDARY} w-full`}
+            className={`${BTN_CLEAN_SECONDARY} w-full`}
           >
             <ExternalLink className="h-4 w-4" aria-hidden />
             Lihat publik
@@ -149,7 +162,7 @@ export function ProgramActions({
       )}
 
       {error && (
-        <p className="mt-3 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-relaxed text-red-700">
+        <p className="mt-3 rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700">
           {error}
         </p>
       )}

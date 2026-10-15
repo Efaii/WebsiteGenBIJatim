@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   Clock,
   PlayCircle,
   Repeat,
@@ -15,6 +16,7 @@ import type { ProkerData } from "@repo/types";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "framer-motion";
 import { programDateLabel } from "@/lib/program-presentation.mjs";
+import { shuffleOnce } from "@/lib/proker-order.mjs";
 import {
   curateProker,
   divisionLabel,
@@ -95,10 +97,26 @@ function ProgramDateTile({ chip }: { chip: DateChip }) {
  * pilihan pengguna) supaya kartu bergambar dan kartu teks tidak tercampur
  * dalam satu deret.
  *
+ * Urutan kartu bergambar diacak sekali dengan seed tetap supaya daftar tidak
+ * selalu mengikuti urutan API (permintaan pemilik produk); kartu teks tetap
+ * urut asli. Seed tetap dipakai agar server dan klien menghasilkan urutan yang
+ * sama — lihat `apps/web/lib/proker-order.mjs`.
+ *
+ * Filter divisi tampil sebagai dropdown di mobile dan sebagai deretan chip
+ * dari `md` ke atas, karena chip memakan terlalu banyak tinggi layar di ponsel.
+ *
  * Sebelum dipaginasi, daftar dikurasi lewat `curateProker`: proker dengan
  * dokumentasi kembar (satu kegiatan diklaim beberapa divisi) memakai foto
  * yang berbeda-beda, dan kalau fotonya tetap kembar kartunya dipisah ke
  * halaman lain.
+ *
+ * Radius (revisi pemilik produk, Oktober 2026): kartu daftar ini tidak lagi
+ * memakai `rounded-card` 28px karena terlihat terlalu bulat dan kurang rapi
+ * di halaman daftar. Kartu bergambar dan kartu teks sekarang memakai
+ * `rounded-thumb` (12px), dan gambar di dalam kartu `rounded-[6px]` supaya
+ * sudutnya jelas lebih kotak daripada tepi kartunya. Tombol "Lihat Detail"
+ * dan lencana status tetap pil: bentuk itu dipakai konsisten sebagai tombol
+ * aksi di halaman daftar lain.
  */
 export function ProkerPanel({ proker }: { proker: ProkerData[] }) {
   const [division, setDivision] = useState(ALL_DIVISIONS);
@@ -106,9 +124,17 @@ export function ProkerPanel({ proker }: { proker: ProkerData[] }) {
   const reduce = useReducedMotion() ?? false;
   const sectionRef = useRef<HTMLElement>(null);
 
-  /** Kelompok bergambar dan kelompok teks, masing-masing urut asli API. */
+  /**
+   * Kelompok bergambar dan kelompok teks.
+   *
+   * Kelompok bergambar diacak sekali dengan seed tetap (`shuffleOnce`) supaya
+   * daftar tidak lagi selalu mengikuti urutan API, sementara kelompok teks
+   * tetap urut asli. Seed tetap dipakai — bukan `Math.random()` — karena
+   * halaman ini dirender di server lalu di-hydrate di klien; acak yang tidak
+   * deterministik akan menghasilkan hydration mismatch. Lihat `proker-order.mjs`.
+   */
   const illustrated = useMemo(
-    () => proker.filter((item) => prokerImage(item) !== null),
+    () => shuffleOnce(proker.filter((item) => prokerImage(item) !== null)),
     [proker],
   );
   const plain = useMemo(
@@ -217,35 +243,77 @@ export function ProkerPanel({ proker }: { proker: ProkerData[] }) {
         Program Kerja
       </h2>
 
+      {/*
+        Filter divisi punya dua bentuk:
+        - Mobile: satu dropdown. Deretan chip memakan sampai lima baris di
+          layar sempit (permintaan pemilik produk, November 2026) dan mendorong
+          kartu proker jauh ke bawah.
+        - md ke atas: chip tetap dipertahankan supaya semua pilihan terlihat
+          sekaligus dan tidak perlu membuka menu.
+        Keduanya menggerakkan state `division` yang sama, jadi perilakunya
+        identik — hanya bentuk kontrolnya yang berbeda.
+      */}
       {divisions.length > 0 && (
-        <div
-          role="group"
-          aria-label="Filter divisi program kerja"
-          className="mb-6 flex flex-wrap items-center gap-2"
-        >
-          <FilterChip
-            active={division === ALL_DIVISIONS}
-            onClick={() => updateDivision(ALL_DIVISIONS)}
-          >
-            Semua
-            <FilterChipCount
-              active={division === ALL_DIVISIONS}
-              value={proker.length}
-            />
-          </FilterChip>
-          {divisions.map((key) => (
-            <FilterChip
-              key={key}
-              active={division === key}
-              onClick={() => updateDivision(key)}
+        <div className="mb-6">
+          <div className="md:hidden">
+            <label
+              htmlFor="proker-division-filter"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
             >
-              {divisionLabel(key)}
+              Filter divisi
+            </label>
+            <div className="relative">
+              <select
+                id="proker-division-filter"
+                value={division}
+                onChange={(event) => updateDivision(event.target.value)}
+                className="h-11 w-full appearance-none rounded-[6px] border border-genbi-line bg-white pl-3.5 pr-10 text-sm font-semibold text-slate-700 shadow-sm transition-colors focus-visible:border-genbi-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-genbi-blue/50 focus-visible:ring-offset-1"
+              >
+                <option value={ALL_DIVISIONS}>
+                  Semua divisi ({proker.length})
+                </option>
+                {divisions.map((key) => (
+                  <option key={key} value={key}>
+                    {divisionLabel(key)} ({counts.get(key) ?? 0})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filter divisi program kerja"
+            className="hidden flex-wrap items-center gap-2 md:flex"
+          >
+            <FilterChip
+              active={division === ALL_DIVISIONS}
+              onClick={() => updateDivision(ALL_DIVISIONS)}
+            >
+              Semua
               <FilterChipCount
-                active={division === key}
-                value={counts.get(key) ?? 0}
+                active={division === ALL_DIVISIONS}
+                value={proker.length}
               />
             </FilterChip>
-          ))}
+            {divisions.map((key) => (
+              <FilterChip
+                key={key}
+                active={division === key}
+                onClick={() => updateDivision(key)}
+              >
+                {divisionLabel(key)}
+                <FilterChipCount
+                  active={division === key}
+                  value={counts.get(key) ?? 0}
+                />
+              </FilterChip>
+            ))}
+          </div>
         </div>
       )}
 
@@ -262,9 +330,9 @@ export function ProkerPanel({ proker }: { proker: ProkerData[] }) {
               <li key={String(item.id)}>
                 <Link
                   href={`/program/${item.id}`}
-                  className="group flex h-full flex-col rounded-card border border-genbi-line bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-genbi-bright hover:shadow-md"
+                  className="group flex h-full flex-col rounded-thumb border border-genbi-line bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-genbi-bright hover:shadow-md"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-media bg-genbi-light">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[6px] bg-genbi-light">
                     {image && (
                       <Image
                         src={image}
@@ -346,7 +414,7 @@ export function ProkerPanel({ proker }: { proker: ProkerData[] }) {
                 <li key={String(item.id)}>
                   <Link
                     href={`/program/${item.id}`}
-                    className="group flex h-full flex-col rounded-card border border-genbi-line bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-genbi-bright hover:shadow-md"
+                    className="group flex h-full flex-col rounded-thumb border border-genbi-line bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-genbi-bright hover:shadow-md"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <ProgramDateTile chip={chip} />

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { footerConfig } from "@/config/footer";
+import { useContactModal } from "@/components/contact/ContactModalProvider";
 
 /**
  * FooterSocials Component
@@ -14,6 +14,7 @@ import { footerConfig } from "@/config/footer";
  */
 export function FooterSocials() {
   const { identity, socials, contact } = footerConfig;
+  const { openContact } = useContactModal();
 
   return (
     <div className="border-t border-slate-100 md:border-none pt-6 md:pt-0 mt-2 md:mt-0">
@@ -38,14 +39,15 @@ export function FooterSocials() {
       <p className="text-[13px] font-medium text-slate-900 mb-1">
         {contact.label}
       </p>
-      <Link
-        href={contact.href}
+      <button
+        type="button"
+        onClick={openContact}
         className="inline-flex min-h-[44px] items-center"
       >
         <span className="text-[14px] font-bold text-genbi-blue hover:text-genbi-blue-hover transition-colors cursor-pointer pb-0.5 hover:border-genbi-blue">
           {contact.cta}
         </span>
-      </Link>
+      </button>
 
       <div className="pt-4 mt-4 border-t border-slate-100 w-fit">
         <p className="text-[10px] uppercase tracking-wider text-genbi-blue font-bold mb-2">

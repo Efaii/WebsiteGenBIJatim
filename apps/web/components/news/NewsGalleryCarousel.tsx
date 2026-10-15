@@ -2,8 +2,21 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileImage } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/**
+ * Satu gambar galeri berita.
+ *
+ * `src` null berarti gambar belum punya URL publik (aset masih berstatus
+ * STAGED, mis. draft yang belum terbit). Slot seperti itu tetap ditampilkan
+ * sebagai penanda "gambar privat (tayang saat terbit)" supaya bentuk pratinjau
+ * tidak menyembunyikan gambar yang akan muncul setelah penerbitan.
+ */
+export type NewsGalleryImage = {
+  src: string | null;
+  alt?: string;
+};
 
 /**
  * Galeri dokumentasi berita: satu gambar tampil penuh (tanpa potongan gambar
@@ -12,13 +25,28 @@ import { cn } from "@/lib/utils";
  * Semua gambar dirender bertumpuk dan saling berganti lewat opacity supaya
  * perpindahan tidak menggeser layout; hanya tombol dan penghitung yang tampil
  * sebagai kendali.
+ *
+ * Lebar gambar mengikuti penuh kolom pemakainya. Sebelumnya dipatok `lg:w-[92%]`
+ * sehingga selalu tersisa celah kosong di kanan gambar yang menambah kesan
+ * lowong di samping kolom kanan; gambar yang mentok kolom membuat batas kolom
+ * terbaca tegas.
+ *
+ * `className` menampung penyesuaian tata letak dari pemakainya (mis. jarak atas
+ * atau lebar), sehingga halaman yang menaruh galeri di baris grid sendiri bisa
+ * mengaturnya tanpa mengubah bentuk baku komponen ini. Nilainya digabung lewat
+ * `cn`, jadi kelas Tailwind yang bertabrakan tetap dimenangkan pemakainya.
+ *
+ * Dipakai bersama oleh halaman publik `/news/[slug]` dan halaman pratinjau
+ * admin, jadi keduanya tidak mungkin berbeda bentuk.
  */
 export function NewsGalleryCarousel({
   images,
   title,
+  className,
 }: {
-  images: string[];
+  images: NewsGalleryImage[];
   title: string;
+  className?: string;
 }) {
   const [index, setIndex] = useState(0);
   if (images.length === 0) return null;
@@ -27,22 +55,43 @@ export function NewsGalleryCarousel({
   const go = (direction: number) => setIndex((current) => (current + direction + total) % total);
 
   return (
-    <div className="relative mt-8 bg-genbi-light lg:w-[92%]">
+    <div className={cn("relative mt-8 bg-genbi-light", className)}>
       <div className="relative aspect-[16/10] w-full overflow-hidden">
-        {images.map((src, position) => (
-          <Image
-            key={src}
-            src={src}
-            alt={`Dokumentasi ${position + 1}: ${title}`}
-            fill
-            priority={position === 0}
-            sizes="(max-width: 1024px) 100vw, 875px"
-            className={cn(
-              "object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none",
-              position === index ? "opacity-100" : "opacity-0",
-            )}
-          />
-        ))}
+        {images.map((image, position) => {
+          const alt = image.alt || `Dokumentasi ${position + 1}: ${title}`;
+          const classes = cn(
+            "object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none",
+            position === index ? "opacity-100" : "opacity-0",
+          );
+          return image.src ? (
+            <Image
+              key={`${position}-${image.src}`}
+              src={image.src}
+              alt={alt}
+              fill
+              priority={position === 0}
+              sizes="(max-width: 1024px) 100vw, 875px"
+              className={classes}
+            />
+          ) : (
+            <span
+              key={`staged-${position}`}
+              className={cn(
+                "absolute inset-0 flex flex-col items-center justify-center gap-2 bg-genbi-soft/70 text-center text-sm leading-snug text-slate-500 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+                position === index ? "opacity-100" : "opacity-0",
+              )}
+            >
+              <FileImage className="h-6 w-6" aria-hidden />
+              <span className="max-w-xs px-6">
+                <span className="font-semibold text-slate-600">
+                  Gambar privat
+                </span>
+                <br />
+                (tayang saat terbit)
+              </span>
+            </span>
+          );
+        })}
       </div>
 
       {total > 1 && (

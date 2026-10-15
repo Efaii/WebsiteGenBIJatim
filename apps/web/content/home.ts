@@ -23,10 +23,9 @@ export const homeContent = {
       "Komunitas penerima Beasiswa Bank Indonesia di Jawa Timur, garda terdepan transformasi bangsa sebagai",
     highlights: ["Front-liner", "Agent of Change", "Future Leaders"],
     /**
-     * Poster hero: lapisan media dasar saat video belum aktif. Gambar ini dulu
-     * dipatok langsung di komponen Hero; sekarang ikut dialirkan lewat konten
-     * supaya path dan alt-nya satu sumber. Berkasnya sengaja sama dengan
-     * `video.poster`, yang dipakai sebagai poster elemen video.
+     * Poster hero: pengganti media HANYA saat admin mematikan video
+     * (`video.enabled` false). Selama video aktif, poster tidak dirender sama
+     * sekali supaya pengunjung tidak melihat foto diam di depan video.
      */
     poster: {
       src: "/assets/images/hero.JPG",
@@ -43,23 +42,30 @@ export const homeContent = {
      * Status: AKTIF. Berkas ada di `apps/web/public/assets/videos/hero.mp4`,
      * dan `enabled` bernilai true supaya fallback statis ini memutar video saat
      * konten CMS tidak tersedia. Di CMS (ADR 0013), slot `hero.video` menunjuk
-     * path yang sama; poster `/assets/images/hero.JPG` tetap menjadi lapisan
-     * LCP dan video hanya lapisan kedua yang dipasang setelah mount (lihat
-     * HeroVideo).
+     * path yang sama. Video adalah satu-satunya lapisan media hero: poster
+     * tidak dipasang di depannya dan tidak dipakai sebagai atribut `poster`,
+     * jadi frame pertama video langsung terlihat (lihat HeroVideo).
      *
-     * Berkas final: 1920x1080, 30 fps, H.264 High/yuv420p, tanpa audio, 2-pass
-     * ~2650 kbps, `+faststart`, durasi penuh ~17 detik, 5,4 MB.
+     * Berkas final: 1920x1080, 30 fps, H.264 High/4.1, yuv420p, tanpa audio,
+     * CRF 36 satu pass, `+faststart`, durasi penuh ~17 detik, 2,4 MB.
      *
-     * Perintah encode:
+     * Perintah encode (dibungkus `scripts/optimize-hero-video.mjs`):
      * ffmpeg -i sumber.mp4 -vf "fps=30" -an -c:v libx264 -preset slow \
-     *   -b:v 2650k -pass 1 -passlogfile log -pix_fmt yuv420p \
-     *   -profile:v high -level 4.1 -f mp4 NUL
-     * ffmpeg -i sumber.mp4 -vf "fps=30" -an -c:v libx264 -preset slow \
-     *   -b:v 2650k -pass 2 -passlogfile log -pix_fmt yuv420p \
-     *   -profile:v high -level 4.1 -movflags +faststart hero.mp4
+     *   -crf 36 -pix_fmt yuv420p -profile:v high -level 4.1 \
+     *   -movflags +faststart hero.mp4
      *
      * Anggaran <= 2 MB (ADR 0005/0013) dinaikkan menjadi 5-6 MB atas
      * permintaan pemilik produk; batas unggah CMS di API belum ikut berubah.
+     *
+     * Kompresi ke 2,4 MB (dari 5,4 MB) mempertahankan durasi 17 detik penuh dan
+     * kecepatan putar normal; yang dikorbankan adalah kualitas terukur (SSIM
+     * 0,956 terhadap berkas sebelumnya). Penurunan resolusi, codec VP9/AV1, dan
+     * pemotongan durasi sudah diuji dan tidak memberi hasil lebih baik pada
+     * footage montase ini — rinciannya di docs/optimization/04-kompresi-video-hero.md.
+     *
+     * Catatan: field `poster` di objek ini sudah tidak dibaca komponen (foto
+     * hero dihapus dari jalur video). Nilainya dipertahankan untuk kontrak
+     * konten CMS sampai slot `hero.poster` diubah secara sengaja.
      */
     video: {
       enabled: true,

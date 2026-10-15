@@ -6,6 +6,8 @@
 
 import type { ProkerData } from "@repo/types";
 
+import { programCoverSrc, programImageCandidates } from "@/lib/program-media.mjs";
+
 /** Rapikan spasi ganda dan baris baru dari data Excel. */
 export const tidyText = (text: string): string => text.replace(/\s+/g, " ").trim();
 
@@ -105,26 +107,20 @@ export const sortAwardees = <
   );
 
 /**
- * Gambar dokumentasi pertama proker yang bisa dipakai `next/image`.
- * Urutan: kolom `image`, lalu galeri foto. Path yang tidak valid diabaikan
- * supaya `next/image` tidak pernah menerima URL rusak.
+ * Gambar dokumentasi yang dipakai kartu daftar proker.
+ *
+ * Aturannya hidup di `lib/program-media.mjs` supaya kartu daftar, kurasi
+ * thumbnail, dan pemanggil lama memakai SATU aturan yang sama dan aturan itu
+ * dapat diuji tanpa build. Urutan pemilihan (T10 / #124):
+ *   1. `cover` yang DIPILIH operator — anggota galeri, bukan berkas ketujuh;
+ *   2. kolom `image` warisan;
+ *   3. anggota galeri pertama sebagai cadangan.
  */
 export const prokerImage = (program: {
   image?: string;
   gallery?: string[];
-}): string | null => {
-  const candidates = [
-    program.image,
-    ...(Array.isArray(program.gallery) ? program.gallery : []),
-  ];
-  for (const candidate of candidates) {
-    const value = typeof candidate === "string" ? candidate.trim() : "";
-    if (value && (value.startsWith("/") || /^https?:\/\//.test(value))) {
-      return value;
-    }
-  }
-  return null;
-};
+  cover?: string | null;
+}): string | null => programCoverSrc(program);
 
 /**
  * Kunci identitas sebuah foto dokumentasi.
@@ -164,11 +160,24 @@ export type ProkerCuration = {
 };
 
 /**
+ * Kandidat foto sebuah kartu, COVER lebih dulu (T10 / #124).
+ *
+ * Memakai fungsi bersama dari `lib/program-media.mjs`, sehingga kurasi tidak
+ * dapat memilih kandidat pertama yang berbeda dari `prokerImage` — kalau itu
+ * terjadi, kartu akan menampilkan foto yang bukan cover pilihan operator tepat
+ * pada kasus yang justru harus paling jelas.
+ */
+const imageCandidates = (item: ProkerData): string[] =>
+  programImageCandidates(item);
+
+/**
  * Kurasi tampilan daftar proker:
  *
  * 1. Foto berbeda untuk proker dengan dokumentasi sama (mis. satu kegiatan
  *    yang diklaim beberapa divisi): kartu kedua dan seterusnya memakai foto
  *    berikutnya yang belum terpakai, bukan menyalin thumbnail yang sama.
+ *    Cover tetap dipertimbangkan lebih dulu, sehingga "kurasi kebetulan"
+ *    tidak pernah menimpa pilihan cover operator.
  * 2. Kalau dua kartu tetap berbagi foto identik (galerinya hanya satu foto),
  *    kemunculan pertama dipindah ke awal halaman berikutnya dan ditukar
  *    dengan kartu pertama halaman itu, supaya dokumentasi kembar tidak
@@ -184,21 +193,20 @@ export const curateProker = (
   const imageById = new Map<string, string>();
   const usedImages = new Set<string>();
   for (const item of ordered) {
-    const candidates = [
-      item.image,
-      ...(Array.isArray(item.gallery) ? item.gallery : []),
-    ]
-      .map((value) => (typeof value === "string" ? value.trim() : ""))
-      .filter(
-        (value) =>
-          value.length > 0 &&
-          (value.startsWith("/") || /^https?:\/\//.test(value)),
-      );
+    const candidates = imageCandidates(item);
     if (candidates.length === 0) continue;
+    /*
+     * Cover yang dipilih operator menang lebih dulu, bahkan bila fotonya sudah
+     * dipakai kartu lain: menampilkan cover yang benar lebih penting daripada
+     * menghindari thumbnail kembar, dan langkah 2 di bawah tetap memisahkan
+     * kartu yang fotonya benar-benar tidak dapat dibedakan.
+     */
+    const cover = typeof item.cover === "string" ? item.cover.trim() : "";
     const fresh = candidates.find(
       (value) => !usedImages.has(imageIdentity(value)),
     );
-    const chosen = fresh ?? candidates[0];
+    const chosen =
+      cover && candidates.includes(cover) ? cover : (fresh ?? candidates[0]);
     imageById.set(idOf(item), chosen);
     usedImages.add(imageIdentity(chosen));
   }

@@ -1,20 +1,27 @@
-/**
- * Canonical list of public period labels.
- *
- * This is the single source the public site uses for the Profil period menu
- * and for list filters. A label may be listed here before any data exists for
- * it; the database is the source of the data *within* a period, not the source
- * of the labels themselves. See docs/adr/0002-public-periods-source.md.
- */
-export const PUBLIC_PERIODS = ['2025/2026', '2026/2027'] as const;
+/** Period syntax/ordering only. Registration is resolved by public-periods.service. */
+export type PublicPeriod = string;
 
-export type PublicPeriod = (typeof PUBLIC_PERIODS)[number];
-
-export const DEFAULT_PUBLIC_PERIOD: PublicPeriod = PUBLIC_PERIODS[0];
-
-/** `2025/2026` -> `2025-2026`, for use in routes like `/profil/2025-2026`. */
 export const periodToSlug = (period: string) => period.replace('/', '-');
 
-/** `2025-2026` -> `2025/2026`, or null when the label is not a known period. */
-export const periodFromSlug = (slug: string): PublicPeriod | null =>
-  PUBLIC_PERIODS.find((period) => periodToSlug(period) === slug) ?? null;
+/** Parse syntax without claiming that a label is registered in the database. */
+export const parsePeriodLabel = (value: string): string | null => {
+  const match = /^(\d{4})\/(\d{4})$/.exec(value);
+  return match && Number(match[2]) > Number(match[1]) ? value : null;
+};
+
+export const parsePeriodSlug = (slug: string): string | null =>
+  /^\d{4}-\d{4}$/.test(slug) ? parsePeriodLabel(slug.replace('-', '/')) : null;
+
+/** Resolve an existing URL against a caller-provided database registry. */
+export const periodFromSlug = (slug: string, periods: readonly string[]): string | null =>
+  periods.find((period) => periodToSlug(period) === slug) ?? null;
+
+export const comparePeriodsNewestFirst = (a: string, b: string) => {
+  const [aStart, aEnd] = a.split('/').map(Number);
+  const [bStart, bEnd] = b.split('/').map(Number);
+  return bStart - aStart || bEnd - aEnd;
+};
+
+export const orderPeriodLabels = (labels: readonly string[]): string[] =>
+  [...new Set(labels.filter((label) => parsePeriodLabel(label) !== null))]
+    .sort(comparePeriodsNewestFirst);

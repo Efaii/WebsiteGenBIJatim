@@ -35,3 +35,17 @@ export const PROGRAM_EXECUTION_LABEL: Record<string, string> = {
   COMPLETED: "Selesai",
   CANCELLED: "Dibatalkan",
 };
+
+export const PROGRAM_EXECUTION_CLASS: Record<string, string> = {
+  PLANNED: "border-slate-200 bg-slate-50 text-slate-600",
+  ONGOING: "border-sky-200 bg-sky-50 text-sky-700",
+  COMPLETED: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  CANCELLED: "border-red-200 bg-red-50 text-red-700",
+};
+
+/** Kelas badge status pelaksanaan; default netral untuk nilai tak dikenal. */
+export const programExecutionClass = (status: string): string =>
+  PROGRAM_EXECUTION_CLASS[status] ?? PROGRAM_EXECUTION_CLASS.PLANNED;
+
+/** Penanda kolom kosong yang jujur (bukan tanda hubung kosong tanpa makna). */
+export const EMPTY_VALUE = "Belum diisi";

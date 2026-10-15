@@ -4,22 +4,45 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Container } from "@/components/Container";
-import type { ProfilDivision } from "@/content/profil";
+import { profileMediaSrc } from "@/lib/utils";
+import type { ProfileDivision } from "@/lib/services/profile-content.service";
 
 /*
  * Struktur organisasi tingkat korwil dengan carousel ala feed Instagram.
  *
- * Revisi terakhir (Oktober 2026): nama dan jabatan sudah tercetak di dalam
- * foto kiriman pemilik produk, sehingga tidak ada lagi caption di bawah
- * gambar; yang tersisa di bawah gambar hanya kontrol slider. Semua slide
- * berupa gambar dari `public/assets/struktur/`: cover kelompok (file tanpa
- * angka) lalu foto anggota bernomor.
+ * Revisi terakhir (Oktober 2026), dua kali:
+ * 1. Nama dan jabatan sudah tercetak di dalam foto kiriman pemilik produk,
+ *    sehingga tidak ada lagi caption di bawah gambar; yang tersisa di bawah
+ *    gambar hanya kontrol slider.
+ * 2. Header judul divisi di dalam kartu DIHAPUS (revisi pemilik produk),
+ *    jadi isi kartu hanya gambar lalu kontrol slider. Judulnya memang sudah
+ *    tercetak besar di dalam gambar kiriman, sehingga header putih di atas
+ *    gambar cuma mengulang dan membuat kartu terbaca bertingkat. Nama divisi
+ *    tetap tersedia untuk pembaca layar lewat h3 `sr-only` dan alt foto
+ *    pertama.
+ *    Karena gambar kini menempel ke tepi atas kartu, sudut atas dibuat hampir
+ *    kotak (6px, bukan `rounded-media` 24px) supaya sudut foto tidak terlihat
+ *    terpotong; sudut bawah tetap membulat 24px.
+ *
+ * Semua slide berupa gambar dari `public/assets/struktur/`: cover kelompok
+ * (file tanpa angka) lalu foto anggota bernomor.
+ *
+ * Sejak konten Profil dikelola per periode di CMS, komponen ini menerima props
+ * (`heading`, `description`, `divisions`) sehingga pratinjau editor memakai
+ * komponen yang sama persis dengan halaman publik. Judul dan deskripsi struktur
+ * memakai token `{period}` yang sudah disubstitusi pemanggil.
  */
 
-function DivisionCard({ division }: { division: ProfilDivision }) {
+function DivisionCard({ division }: { division: ProfileDivision }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const slideCount = division.images.length;
+  /*
+   * Hanya slide yang sudah punya gambar yang dirender. Di halaman publik semua
+   * slot terisi (validasi simpan menolak yang belum), sedangkan di pratinjau
+   * editor slot kosong tidak boleh menjadi `next/image` tanpa `src`.
+   */
+  const slides = division.images.filter((image) => image.src);
+  const slideCount = slides.length;
 
   function goTo(target: number) {
     const el = trackRef.current;
@@ -40,31 +63,50 @@ function DivisionCard({ division }: { division: ProfilDivision }) {
     if (next !== index) setIndex(next);
   }
 
+  /* Judul divisi tidak lagi tampil di kartu; tetap ada untuk pembaca layar. */
+  if (slideCount === 0) {
+    /*
+     * Slot foto belum diisi (pratinjau editor). Kotak netral tanpa kontrol
+     * supaya tinggi kartu tetap sama dengan kartu yang sudah punya foto.
+     */
+    return (
+      <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-t-[6px] rounded-b-media border border-genbi-line bg-white">
+        <h3 className="sr-only">{division.title}</h3>
+        <div className="aspect-[3/4] w-full bg-genbi-light" />
+      </article>
+    );
+  }
+
+  /* Indeks aman: pratinjau bisa menyusutkan jumlah slide saat konten diedit. */
+  const current = Math.min(index, slideCount - 1);
+
   return (
-    <div className="flex h-full flex-col">
-      <h3 className="mb-4 font-heading text-lg font-bold text-slate-900 md:min-h-[3.5rem] md:text-xl">
-        {division.title}
-      </h3>
-      <div className="flex-1 overflow-hidden rounded-thumb border border-genbi-line bg-white">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-t-[6px] rounded-b-media border border-genbi-line bg-white">
+      <h3 className="sr-only">{division.title}</h3>
+      <div className="flex flex-1 flex-col">
         {/* Jalur slide: tanpa scrollbar, geser per satu kartu. */}
         <div
           ref={trackRef}
           onScroll={handleScroll}
           className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {division.images.map((src, imageIndex) => (
-            <div key={src} className="w-full shrink-0 snap-center">
-              <div className="relative aspect-[4/5] w-full bg-genbi-light">
+          {slides.map((image, imageIndex) => (
+            <div
+              key={`${imageIndex}-${image.src}`}
+              className="w-full shrink-0 snap-center"
+            >
+              <div className="relative aspect-[3/4] w-full bg-genbi-light">
                 <Image
-                  src={src}
+                  src={profileMediaSrc(image.src)}
                   alt={
-                    imageIndex === 0
+                    image.alt ||
+                    (imageIndex === 0
                       ? `Foto kelompok divisi ${division.title}`
-                      : `Foto anggota divisi ${division.title} ${imageIndex}`
+                      : `Foto anggota divisi ${division.title} ${imageIndex}`)
                   }
                   fill
-                  sizes="(max-width: 768px) 80vw, 24vw"
-                  className="object-cover"
+                  sizes="(max-width: 768px) 90vw, (max-width: 1024px) 45vw, (max-width: 1440px) 22vw, 310px"
+                  className="object-contain"
                 />
               </div>
             </div>
@@ -75,53 +117,63 @@ function DivisionCard({ division }: { division: ProfilDivision }) {
         <div className="flex items-center justify-between border-t border-genbi-line px-4 py-3">
           <button
             type="button"
-            onClick={() => goTo(index - 1)}
-            disabled={index === 0}
+            onClick={() => goTo(current - 1)}
+            disabled={current === 0}
             aria-label="Slide sebelumnya"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-genbi-soft hover:text-genbi-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-genbi-light hover:text-genbi-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-genbi-blue disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
           >
             <ChevronLeft size={16} aria-hidden="true" />
           </button>
-          <div className="flex items-center gap-1.5">
-            {division.images.map((src, dotIndex) => (
-              <button
-                key={src}
-                type="button"
-                onClick={() => goTo(dotIndex)}
-                aria-label={`Ke slide ${dotIndex + 1}`}
-                aria-current={dotIndex === index}
-                className={`h-1.5 rounded-full transition-all ${
-                  dotIndex === index ? "w-5 bg-genbi-blue" : "w-1.5 bg-genbi-line"
-                }`}
-              />
-            ))}
-          </div>
+          <p aria-live="polite" aria-atomic="true" className="text-sm tabular-nums text-slate-500">
+            <span className="sr-only">{division.title}, slide </span>
+            <span className="font-semibold text-genbi-ink">{current + 1}</span>
+            <span aria-hidden="true"> / </span>
+            <span className="sr-only"> dari </span>
+            {slideCount}
+          </p>
           <button
             type="button"
-            onClick={() => goTo(index + 1)}
-            disabled={index === slideCount - 1}
+            onClick={() => goTo(current + 1)}
+            disabled={current === slideCount - 1}
             aria-label="Slide berikutnya"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-genbi-soft hover:text-genbi-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-genbi-light hover:text-genbi-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-genbi-blue disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
           >
             <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
-export function ProfilStruktur({ divisions }: { divisions: ProfilDivision[] }) {
+export function ProfilStruktur({
+  heading,
+  description,
+  divisions,
+}: {
+  heading: string;
+  description: string;
+  divisions: ProfileDivision[];
+}) {
   return (
-    <section className="border-b border-genbi-line bg-white py-16 md:py-20 lg:py-24">
+    <section
+      data-section="profil-struktur"
+      className="bg-genbi-light py-20 md:py-24 lg:py-28"
+    >
       <Container>
-        <h2 className="text-center font-heading text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-          Struktur Organisasi
-        </h2>
-        <p className="mx-auto mt-3 max-w-[60ch] text-center text-sm leading-relaxed text-slate-600 md:text-base">
-          Susunan pengurus Koordinator Komisariat GenBI Jawa Timur periode
-          2025/2026.
-        </p>
+        {/*
+         * Judul rata kiri mengikuti judul section lain di halaman ini
+         * (kegiatan, cerita). Sebelumnya rata tengah dengan latar putih rata,
+         * sehingga terbaca sebagai pita pucat tanpa arah.
+         */}
+        <div className="max-w-[46rem]">
+          <h2 className="font-heading text-[1.75rem] font-bold tracking-tight text-slate-900 md:text-[2rem]">
+            {heading}
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-slate-600 md:text-base">
+            {description}
+          </p>
+        </div>
 
         {/*
           Satu tingkat, urut dari kiri: BPH lalu tiga divisi lain (revisi
@@ -129,9 +181,9 @@ export function ProfilStruktur({ divisions }: { divisions: ProfilDivision[] }) {
           tablet menjadi 2x2 dan di mobile satu kolom.
         */}
         {divisions.length > 0 && (
-          <div className="mt-8 grid grid-cols-1 gap-8 md:mt-10 md:grid-cols-2 md:gap-6 lg:grid-cols-4 lg:gap-6">
-            {divisions.map((division) => (
-              <DivisionCard key={division.title} division={division} />
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {divisions.map((division, index) => (
+              <DivisionCard key={index} division={division} />
             ))}
           </div>
         )}

@@ -102,3 +102,13 @@ backups/
 !.env.production.example
 *.tar
 *.tar.gz
+
+# ─── Ruang kerja agen ───
+# Catatan kerja, harness QA, dan bukti mentah disimpan lokal, bukan di repo.
+# Di dalamnya ada cookie sesi CMS, kredensial fixture, dan profil peramban
+# (puluhan ribu berkas) — semuanya TIDAK boleh masuk GitHub.
+.scratch/
+.checkpoints/
+
+# `browser-qa` di root adalah junction ke .scratch/kepengurusan-lintas-periode/browser-qa.
+/browser-qa

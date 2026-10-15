@@ -40,11 +40,14 @@ export default async function Page({
   const { slug } = await params;
   const { periode, tab } = await searchParams;
 
-  const commissariat = await getCommissariatBySlug(slug);
+  const content = tab === "proker" ? "program" : "awardee";
+  const { periods, defaultPeriod } = await getPublicPeriods(content, slug);
+  const registered = periode ? (await getPublicPeriods()).periods : periods;
+  const period = (periode && periodFromSlug(periode, registered)) || defaultPeriod || "";
+  const commissariat = await getCommissariatBySlug(slug, period || undefined);
   if (!commissariat) notFound();
-
-  const { periods, defaultPeriod } = await getPublicPeriods();
-  const period = (periode && periodFromSlug(periode, periods)) || periods[0] || defaultPeriod;
+  // No eligible period means an honest empty list, never all historical programs.
+  if (!period) commissariat.proker = [];
 
   const [structure, awardees] = await Promise.all([
     period ? getCommissariatStructure(slug, period) : Promise.resolve(null),

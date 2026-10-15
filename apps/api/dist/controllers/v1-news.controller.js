@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteNewsGalleryAsset = exports.orderNewsGalleryAssets = exports.addNewsGalleryAsset = exports.transitionNews = exports.previewNews = exports.setNewsFeaturedOrder = exports.updateNewsSlug = exports.transitionNewsRevision = exports.cancelNewsRevision = exports.updateNewsRevision = exports.createNewsRevision = exports.updateDraftNews = exports.createDraftNews = exports.listCmsNews = exports.getPublishedNews = exports.listPublishedNews = void 0;
+exports.deleteNewsGalleryAsset = exports.orderNewsGalleryAssets = exports.addNewsGalleryAsset = exports.publishNews = exports.transitionNews = exports.buildNewsStatusClaim = exports.previewNews = exports.setNewsFeaturedOrder = exports.updateNewsSlug = exports.transitionNewsRevision = exports.cancelNewsRevision = exports.updateNewsRevision = exports.createNewsRevision = exports.updateDraftNews = exports.createDraftNews = exports.listCmsNews = exports.getPublishedNews = exports.listPublishedNews = void 0;
 const client_1 = require("@prisma/client");
 const prisma_1 = require("../lib/prisma");
 const api_error_1 = require("../lib/api-error");
@@ -118,11 +118,10 @@ const categories = Object.values(client_1.NewsCategory);
  * thumbnail pilihan editor), sisanya mengikuti sortOrder lalu createdAt.
  * Berita lama yang seluruh asetnya GALLERY tetap tampil dengan urutan stabil.
  */
-const publicNewsImages = (news) => [...(news.coverAssets ?? [])]
-    .sort((left, right) => Number(right.role === "COVER") - Number(left.role === "COVER") ||
+const orderNewsAssets = (assets) => [...assets].sort((left, right) => Number(right.role === "COVER") - Number(left.role === "COVER") ||
     left.sortOrder - right.sortOrder ||
-    left.createdAt.getTime() - right.createdAt.getTime())
-    .map((asset) => asset.storageKey);
+    left.createdAt.getTime() - right.createdAt.getTime());
+const publicNewsImages = (news) => orderNewsAssets(news.coverAssets ?? []).map((asset) => asset.storageKey);
 const publicProjection = (news) => {
     const images = publicNewsImages(news);
     return {
@@ -145,6 +144,11 @@ const includeCms = {
     coverAssets: true,
     revisions: { orderBy: { updatedAt: "desc" } },
     slugAliases: true,
+    /*
+     * Komisariat asal dibutuhkan antrean persetujuan untuk memfilter per
+     * komisariat. Berita kanal GenBI Jatim tidak punya komisariat (null).
+     */
+    commissariat: { select: { name: true, slug: true } },
 };
 const audit = (accountId, action, entityId, oldStatus, newStatus) => prisma_1.prisma.auditEvent.create({
     data: {
@@ -178,6 +182,29 @@ const assertNewsScope = (req, news) => {
     if (!news.commissariatId || news.commissariatId !== scope.commissariatId)
         throw new api_error_1.ApiError("FORBIDDEN", "The requested News is outside the active CMS scope.", 403);
 };
+/*
+ * Kepemilikan penulis (issue #127, spec bagian 12).
+ *
+ * Daftar Berita tetap boleh dibaca se-Komisariat — sekretaris perlu melihat
+ * rekan satu Komisariatnya. Yang dibatasi adalah TULIS: mengubah atau
+ * mengajukan draft milik akun lain ditolak walaupun Komisariatnya sama.
+ * Admin Global dipertahankan sebagai pengelola penuh (termasuk terbit langsung).
+ *
+ * Baris legacy `authorAccountId = null` tidak ditebak pemiliknya: hak tulisnya
+ * hanya untuk Admin Global, dan UI menerima penandanya lewat `writeRights`.
+ */
+const newsOwnership = (req, news) => ({
+    role: req.cmsSession.cmsAccount.role,
+    accountId: req.cmsSession.cmsAccountId,
+    authorAccountId: news.authorAccountId,
+});
+/** Penjaga jalur tulis: dipakai simpan draft, unggah/media, dan pengajuan. */
+const assertNewsWriteAccess = (req, news) => {
+    assertNewsScope(req, news);
+    return (0, news_lifecycle_1.assertNewsWriteOwnership)(newsOwnership(req, news));
+};
+/** Hak tulis untuk proyeksi CMS — supaya UI tidak menampilkan aksi yang gagal. */
+const newsWriteRights = (req, news) => (0, news_lifecycle_1.resolveNewsWriteRights)(newsOwnership(req, news));
 const listPublishedNews = async (req, res) => {
     const { page, pageSize, skip } = (0, pagination_1.parseNewsPagination)(req.query.page, req.query.pageSize);
     /*
@@ -249,7 +276,17 @@ const listCmsNews = async (req, res) => {
         include: includeCms,
         orderBy: { updatedAt: "desc" },
     });
-    return (0, request_context_middleware_1.sendSuccess)(res, items);
+    /*
+     * Daftar tetap se-Komisariat (sekretaris perlu melihat Berita rekan
+     * sekomisariatnya), tetapi setiap baris membawa hak tulis akun pemanggil
+     * supaya UI tidak menampilkan aksi yang pasti ditolak server. `writeRights`
+     * hanya metadata keputusan; ia tidak membocorkan identitas penulis akun lain
+     * (hanya boolean + alasan).
+     */
+    return (0, request_context_middleware_1.sendSuccess)(res, items.map((item) => ({
+        ...item,
+        writeRights: newsWriteRights(req, item),
+    })));
 };
 exports.listCmsNews = listCmsNews;
 const parseNewsFields = (body) => {
@@ -328,7 +365,12 @@ const updateDraftNews = async (req, res) => {
     const news = await prisma_1.prisma.news.findUnique({ where: { id: req.params.id } });
     if (!news)
         throw new api_error_1.ApiError("NOT_FOUND", "News not found.", 404);
-    assertNewsScope(req, news);
+    /*
+     * Sebelumnya cukup `assertNewsScope`: siapa pun di Komisariat yang sama bisa
+     * menyunting draft akun lain. Sekarang kepemilikan penulis ditegakkan di sini
+     * (Admin Global tetap pengecualian).
+     */
+    assertNewsWriteAccess(req, news);
     if (news.publicationStatus !== "DRAFT" &&
         news.publicationStatus !== "REJECTED")
         throw new api_error_1.ApiError("CONFLICT", "Only editable News drafts can be updated.", 409);
@@ -614,20 +656,100 @@ const setNewsFeaturedOrder = async (req, res) => {
     return (0, request_context_middleware_1.sendSuccess)(res, updated);
 };
 exports.setNewsFeaturedOrder = setNewsFeaturedOrder;
+/*
+ * Pratinjau terautentikasi Berita (#127).
+ *
+ * Berbeda dari endpoint publik `/:slug` yang hanya menyajikan `PUBLISHED`, di
+ * sini pemanggil ber-sesi boleh membaca bentuk publik Berita yang belum terbit.
+ * Sesi dan scope Komisariat tetap menjadi gerbangnya:
+ *
+ * - Admin Global: semua Berita (termasuk kanal GenBI Jatim tanpa Komisariat);
+ * - sekretaris: hanya Berita Komisariatnya, termasuk draft rekan sekomisariat
+ *   (daftar memang se-Komisariat) — tetapi `writeRights` menandai bahwa draft
+ *   orang lain tidak dapat dia ubah/ajukan, jadi pratinjau tidak memberi
+ *   kesan kepemilikan palsu.
+ *
+ * Tanggapannya `private, no-store` (dipasang `requireCmsSession`), tidak masuk
+ * sitemap, dan tidak pernah menandai Berita belum terbit sebagai terbit.
+ */
 const previewNews = async (req, res) => {
+    /*
+     * Pratinjau TIDAK memakai `includePublic` (yang hanya mengambil aset
+     * berstatus PUBLIC). Draft menyimpan covernya sebagai STAGED, jadi memakai
+     * filter publik akan menampilkan pratinjau tanpa gambar sama sekali dan
+     * menyesatkan operator. Aset SUPERSEDED tetap dibuang karena sudah digantikan.
+     */
     const news = await prisma_1.prisma.news.findUnique({
         where: { id: req.params.id },
-        include: includePublic,
+        include: {
+            coverAssets: { where: { status: { not: "SUPERSEDED" } } },
+            commissariat: { select: { name: true, slug: true } },
+        },
     });
-    if (!news)
+    if (!news || news.deletedAt)
         throw new api_error_1.ApiError("NOT_FOUND", "News not found.", 404);
+    assertNewsScope(req, news);
+    /*
+     * Aset berstatus STAGED belum punya URL publik — berkasnya masih di area
+     * privat dan baru disalin ke publik saat terbit. Pratinjau tetap menampilkan
+     * slotnya (supaya operator melihat gambar yang akan muncul), tetapi sebagai
+     * entri `null` yang dirender komponen galeri bersama sebagai "gambar privat",
+     * bukan sebagai URL tebakan.
+     */
+    const assets = orderNewsAssets(news.coverAssets);
+    const images = assets.map((asset) => asset.status === "STAGED" ? null : asset.storageKey);
     return (0, request_context_middleware_1.sendSuccess)(res, {
-        ...publicProjection(news),
+        ...publicProjection({ ...news, coverAssets: assets }),
+        coverImage: images[0] ?? null,
+        images,
         isPreview: true,
         publicationStatus: news.publicationStatus,
+        rejectionReason: news.rejectionReason,
+        updatedAt: news.updatedAt,
+        commissariat: news.commissariat ?? null,
+        writeRights: newsWriteRights(req, news),
     });
 };
 exports.previewNews = previewNews;
+/*
+ * Klaim transisi Berita tanpa membuka DB: bentuk `updateMany` yang dipakai
+ * controller. `where` memuat status yang diharapkan sehingga DUA admin yang
+ * menekan tombol bersamaan tidak bisa sama-sama menang — klik kedua membaca
+ * status yang sudah berubah dan menghasilkan count 0, bukan penerbitan ganda.
+ * Diekspor agar kontraknya bisa diuji tanpa database (approval-concurrency).
+ */
+const buildNewsStatusClaim = (input) => ({
+    where: {
+        id: input.newsId,
+        publicationStatus: input.expectedStatus,
+        deletedAt: null,
+    },
+    data: {
+        publicationStatus: input.nextStatus,
+        ...(input.nextStatus === "REJECTED"
+            ? { rejectionReason: input.rejectionReason ?? null }
+            : {}),
+        ...(input.publishedAt !== undefined
+            ? { publishedAt: input.publishedAt }
+            : {}),
+    },
+});
+exports.buildNewsStatusClaim = buildNewsStatusClaim;
+/*
+ * Konflik dua reviewer: status sudah bukan lagi yang dibaca controller.
+ * Selalu dibaca ulang supaya pesannya menyebut keadaan terbaru — bukan
+ * mengklaim sukses padahal tidak ada baris yang berubah.
+ */
+const newsTransitionConflict = async (newsId, to) => {
+    const current = await prisma_1.prisma.news.findUnique({
+        where: { id: newsId },
+        select: { publicationStatus: true },
+    });
+    const state = current
+        ? `status terbaru ${current.publicationStatus}`
+        : "record sudah tidak tersedia";
+    return new api_error_1.ApiError("CONFLICT", `Transisi ke ${to} dibatalkan: Berita sudah diproses reviewer lain (${state}). Muat ulang antrean persetujuan.`, 409);
+};
 const transitionNews = async (req, res) => {
     const news = await prisma_1.prisma.news.findUnique({ where: { id: req.params.id } });
     if (!news)
@@ -639,6 +761,12 @@ const transitionNews = async (req, res) => {
         });
     assertNewsScope(req, news);
     (0, news_lifecycle_1.assertNewsRoleTransition)(req.cmsSession.cmsAccount.role, news.publicationStatus, to, req.body.rejectionReason);
+    /*
+     * Sekretaris hanya boleh mengajukan draft yang dia tulis sendiri. Penjaga
+     * peran di atas sudah menolak target non-pengajuan, jadi pesan kepemilikan di
+     * sini khusus untuk pengajuan draft akun lain pada Komisariat yang sama.
+     */
+    assertNewsWriteAccess(req, news);
     const stagedAssets = await prisma_1.prisma.newsCoverAsset.findMany({
         where: { newsId: news.id, status: "STAGED" },
         orderBy: { createdAt: "asc" },
@@ -664,6 +792,7 @@ const transitionNews = async (req, res) => {
         await (0, storage_1.ensureStorageRoots)();
         await promises_1.default.mkdir(publicNewsDir(), { recursive: true });
         const promoted = [];
+        let conflict = null;
         try {
             for (const asset of stagedAssets) {
                 const publicFilename = `${crypto_1.default.randomUUID()}${path_1.default.extname(asset.originalFilename).toLowerCase()}`;
@@ -676,9 +805,29 @@ const transitionNews = async (req, res) => {
                 });
             }
             const updated = await prisma_1.prisma.$transaction(async (tx) => {
+                /*
+                 * Klaim status dulu dengan conditional update: hanya pemegang status
+                 * APPROVED yang boleh menerbitkan. Kalah balapan = count 0 dan seluruh
+                 * transaksi dibatalkan, jadi tidak ada aset yang dipromosikan atau
+                 * status tersangkut.
+                 */
+                const claim = await tx.news.updateMany((0, exports.buildNewsStatusClaim)({
+                    newsId: news.id,
+                    expectedStatus: "APPROVED",
+                    nextStatus: "PUBLISHED",
+                    publishedAt: new Date(),
+                }));
+                if (claim.count !== 1) {
+                    conflict = await newsTransitionConflict(news.id, to);
+                    throw conflict;
+                }
                 for (const item of promoted) {
-                    await tx.newsCoverAsset.update({
-                        where: { id: item.id },
+                    await tx.newsCoverAsset.updateMany({
+                        where: {
+                            id: item.id,
+                            newsId: news.id,
+                            status: "STAGED",
+                        },
                         data: {
                             storageKey: item.publicKey,
                             visibility: "PUBLIC",
@@ -686,13 +835,13 @@ const transitionNews = async (req, res) => {
                         },
                     });
                 }
-                const published = await tx.news.update({
+                /*
+                 * APPROVED -> PUBLISHED konsisten: konten disanitasi bersamaan dengan
+                 * status supaya tidak ada baris yang tertinggal setengah terbit.
+                 */
+                await tx.news.update({
                     where: { id: news.id },
-                    data: {
-                        content: (0, rich_text_1.sanitizeRichText)(news.content),
-                        publicationStatus: to,
-                        publishedAt: new Date(),
-                    },
+                    data: { content: (0, rich_text_1.sanitizeRichText)(news.content) },
                 });
                 await tx.auditEvent.create({
                     data: {
@@ -704,27 +853,35 @@ const transitionNews = async (req, res) => {
                         newStatus: to,
                     },
                 });
-                return published;
+                return tx.news.findUniqueOrThrow({ where: { id: news.id } });
             });
             return (0, request_context_middleware_1.sendSuccess)(res, updated);
         }
         catch (error) {
+            /*
+             * Urutan penting: kalah klaim status berarti tidak ada status yang
+             * berubah, jadi berkas promosi dibersihkan lalu konflik yang dilempar
+             * membawa penyebab aslinya (bukan error filesystem).
+             */
             await Promise.all(promoted.map((item) => promises_1.default.rm(item.publicPath, { force: true })));
+            if (conflict)
+                throw conflict;
             throw error;
         }
     }
-    const updated = await prisma_1.prisma.news.update({
-        where: { id: news.id },
-        data: {
-            publicationStatus: to,
-            rejectionReason: to === "REJECTED" ? req.body.rejectionReason : news.rejectionReason,
-            publishedAt: to === "PUBLISHED"
+    const claim = await prisma_1.prisma.news.updateMany((0, exports.buildNewsStatusClaim)({
+        newsId: news.id,
+        expectedStatus: news.publicationStatus,
+        nextStatus: to,
+        rejectionReason: to === "REJECTED" ? req.body.rejectionReason : news.rejectionReason,
+        publishedAt: to === "DRAFT"
+            ? null
+            : to === "PUBLISHED"
                 ? new Date()
-                : to === "DRAFT"
-                    ? null
-                    : news.publishedAt,
-        },
-    });
+                : news.publishedAt,
+    }));
+    if (claim.count !== 1)
+        throw await newsTransitionConflict(news.id, to);
     await prisma_1.prisma.auditEvent.create({
         data: {
             cmsAccountId: req.cmsSession.cmsAccount.id,
@@ -735,9 +892,108 @@ const transitionNews = async (req, res) => {
             newStatus: to,
         },
     });
-    return (0, request_context_middleware_1.sendSuccess)(res, updated);
+    return (0, request_context_middleware_1.sendSuccess)(res, await prisma_1.prisma.news.findUniqueOrThrow({ where: { id: news.id } }));
 };
 exports.transitionNews = transitionNews;
+/*
+ * Jalur penerbitan Berita dalam SATU keputusan.
+ *
+ * `expectedStatuses` menentukan status yang boleh diklaim. Dipakai oleh
+ * `publishNews` dengan SUBMITTED + APPROVED, sehingga keputusan
+ * "Setujui & terbitkan" tidak pernah menyisakan pengajuan tersangkut di
+ * APPROVED bila langkah berikutnya gagal. `where` memuat status yang
+ * diharapkan sehingga klik ganda / dua admin bersamaan menghasilkan count 0.
+ */
+const runNewsPublish = async (req, res, expectedStatuses) => {
+    const news = await prisma_1.prisma.news.findUnique({ where: { id: req.params.id } });
+    if (!news || news.deletedAt)
+        throw new api_error_1.ApiError("NOT_FOUND", "News not found.", 404);
+    assertNewsScope(req, news);
+    if (req.cmsSession.cmsAccount.role !== "ADMIN_GLOBAL")
+        throw new api_error_1.ApiError("FORBIDDEN", "Only the publisher can move News to this status.", 403);
+    if (!expectedStatuses.includes(news.publicationStatus))
+        throw await newsTransitionConflict(news.id, "PUBLISHED");
+    const stagedAssets = await prisma_1.prisma.newsCoverAsset.findMany({
+        where: { newsId: news.id, status: "STAGED" },
+        orderBy: { createdAt: "asc" },
+    });
+    const activeCover = stagedAssets.find((asset) => asset.role === "COVER");
+    const publicCoverCount = activeCover === undefined
+        ? await prisma_1.prisma.newsCoverAsset.count({
+            where: { newsId: news.id, role: "COVER", status: "PUBLIC" },
+        })
+        : 0;
+    if (!news.excerpt ||
+        !news.content ||
+        !news.category ||
+        (!activeCover && publicCoverCount === 0))
+        throw new api_error_1.ApiError("VALIDATION_ERROR", "News is incomplete for publishing.", 400);
+    await (0, storage_1.ensureStorageRoots)();
+    await promises_1.default.mkdir(publicNewsDir(), { recursive: true });
+    const promoted = [];
+    let conflict = null;
+    try {
+        for (const asset of stagedAssets) {
+            const publicFilename = `${crypto_1.default.randomUUID()}${path_1.default.extname(asset.originalFilename).toLowerCase()}`;
+            const publicPath = path_1.default.join(publicNewsDir(), publicFilename);
+            await promises_1.default.copyFile(privateStagedNewsPath(path_1.default.basename(asset.storageKey)), publicPath);
+            promoted.push({
+                id: asset.id,
+                publicPath,
+                publicKey: `/uploads/news/${publicFilename}`,
+            });
+        }
+        const updated = await prisma_1.prisma.$transaction(async (tx) => {
+            const claim = await tx.news.updateMany({
+                where: {
+                    id: news.id,
+                    publicationStatus: { in: expectedStatuses },
+                    deletedAt: null,
+                },
+                data: { publicationStatus: "PUBLISHED", publishedAt: new Date() },
+            });
+            if (claim.count !== 1) {
+                conflict = await newsTransitionConflict(news.id, "PUBLISHED");
+                throw conflict;
+            }
+            for (const item of promoted) {
+                await tx.newsCoverAsset.updateMany({
+                    where: { id: item.id, newsId: news.id, status: "STAGED" },
+                    data: {
+                        storageKey: item.publicKey,
+                        visibility: "PUBLIC",
+                        status: "PUBLIC",
+                    },
+                });
+            }
+            await tx.news.update({
+                where: { id: news.id },
+                data: { content: (0, rich_text_1.sanitizeRichText)(news.content) },
+            });
+            await tx.auditEvent.create({
+                data: {
+                    cmsAccountId: req.cmsSession.cmsAccount.id,
+                    action: "PUBLISHED",
+                    entity: "NEWS",
+                    entityId: news.id,
+                    oldStatus: news.publicationStatus,
+                    newStatus: "PUBLISHED",
+                },
+            });
+            return tx.news.findUniqueOrThrow({ where: { id: news.id } });
+        });
+        return (0, request_context_middleware_1.sendSuccess)(res, updated);
+    }
+    catch (error) {
+        await Promise.all(promoted.map((item) => promises_1.default.rm(item.publicPath, { force: true })));
+        if (conflict)
+            throw conflict;
+        throw error;
+    }
+};
+/** Keputusan review "Setujui & terbitkan": SUBMITTED/APPROVED → PUBLISHED. */
+const publishNews = async (req, res) => runNewsPublish(req, res, ["SUBMITTED", "APPROVED"]);
+exports.publishNews = publishNews;
 const addNewsGalleryAsset = async (req, res) => {
     const news = await prisma_1.prisma.news.findUnique({ where: { id: req.params.id } });
     if (!news || news.deletedAt)

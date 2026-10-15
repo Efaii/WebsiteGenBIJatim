@@ -15,23 +15,35 @@ import v1FaqRoutes from "./routes/v1-faq.route";
 import membershipImportRoutes from "./routes/membership-import.route";
 import readinessRoutes from "./routes/readiness.route";
 import membershipRoutes from "./routes/membership.route";
-import { assertRuntimeConfig } from "./lib/runtime-config";
+import { assertRuntimeConfig, assertCredentialDeliveryConfig } from "./lib/runtime-config";
 import masterRoutes from "./routes/master.route";
 import programRoutes from "./routes/program.route";
 import publicPeriodRoutes from "./routes/public-periods.route";
 import publicStructureRoutes from "./routes/public-structure.route";
 import publicAwardeeRoutes from "./routes/public-awardee.route";
 import cmsAccountRoutes from "./routes/cms-account.route";
+import accountRequestRoutes from "./routes/account-request.route";
+import adminCorrectionRoutes from "./routes/admin-correction.route";
+import credentialResetRoutes from "./routes/credential-reset.route";
 import overviewRoutes from "./routes/overview.route";
+import v1ProfileRoutes from "./routes/v1-profile.route";
 import helmet from "helmet";
 import { prisma } from "./lib/prisma";
 import { contactRateLimiter, loginRateLimiter } from "./middlewares/rate-limit.middleware";
+import { cmsSensitiveMutationGuard } from "./middlewares/cms-sensitive-mutation.middleware";
 import { privateNoStore } from "./middlewares/private-no-store.middleware";
 
 dotenv.config();
 
-if (["staging", "production"].includes(process.env.NODE_ENV ?? ""))
+if (["staging", "production"].includes(process.env.NODE_ENV ?? "")) {
   assertRuntimeConfig();
+  /*
+   * Fail closed at boot: tanpa kunci pengiriman kredensial yang sah, akun
+   * operator tidak boleh dibuat sama sekali. Readiness route juga melaporkan
+   * statusnya supaya masalah konfigurasi terlihat sebelum ada permintaan.
+   */
+  assertCredentialDeliveryConfig();
+}
 
 export const app = express();
 const portValue = process.env.PORT ?? "5000";
@@ -61,6 +73,12 @@ app.use(
   }),
 );
 app.use("/api/v1/auth", privateNoStore);
+/*
+ * Guard CSRF sempit untuk penulisan akun/kredensial/auth. Dipasang sebelum
+ * router supaya respons kesalahan pun `private, no-store`; rute lain tidak
+ * terpengaruh karena guard memeriksa path tulis sensitif saja.
+ */
+app.use(cmsSensitiveMutationGuard);
 app.use(requestContext);
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
@@ -96,7 +114,31 @@ app.use("/api/v1/periods", publicPeriodRoutes);
 app.use("/api/v1/commissariats", publicStructureRoutes);
 app.use("/api/v1/awardees", publicAwardeeRoutes);
 app.use("/api/v1/cms-accounts", cmsAccountRoutes);
+/*
+ * Pengajuan akun Sekretaris divisi (T05 / #119). Prefix sengaja BERBEDA dari
+ * `/api/v1/cms-accounts` karena `requiresSensitiveMutationGuard` mencocokkan
+ * prefix itu secara literal; router ini memasang guard dan `no-store`-nya
+ * sendiri sehingga penulisan pengajuan terlindungi sama seperti router akun.
+ */
+app.use("/api/v1/cms-account-requests", accountRequestRoutes);
+/*
+ * Permintaan reset kredensial akun Divisi (T06 / #120). Prefix terpisah dari
+ * pengajuan akun baru T05 supaya permukaan reset dapat dicabut sendiri, tetapi
+ * tabelnya SATU (`AccountRequest`, kind `CREDENTIAL_RESET`). Router ini juga
+ * memasang guard Origin/JSON dan `no-store`-nya sendiri karena prefix-nya tidak
+ * tercakup pencocokan literal `requiresSensitiveMutationGuard`.
+ */
+app.use("/api/v1/cms-credential-resets", credentialResetRoutes);
+/*
+ * Koreksi Admin Global pada Periode TERTUTUP (T14 / #128). Prefix terpisah
+ * dengan sengaja: koreksi bukan alur review biasa, hanya terbuka untuk Admin
+ * Global, dan hanya berlaku pada Periode yang sudah ditutup. Router ini
+ * memasang guard Origin/JSON dan `no-store`-nya sendiri karena prefix-nya tidak
+ * tercakup pencocokan literal `requiresSensitiveMutationGuard`.
+ */
+app.use("/api/v1/cms-admin-corrections", adminCorrectionRoutes);
 app.use("/api/v1/overview", overviewRoutes);
+app.use("/api/v1/profile", v1ProfileRoutes);
 
 // Global Error Handler Middleware
 app.use(errorHandler);

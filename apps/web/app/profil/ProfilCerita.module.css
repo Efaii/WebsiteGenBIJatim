@@ -1,0 +1,112 @@
+.section {
+  background: white;
+  padding-block: 64px;
+  color: #171717;
+}
+
+/* Wider than the shared Container, local to this reference-driven section. */
+.container {
+  width: calc(100% - 48px);
+  max-width: 1650px;
+  margin-inline: auto;
+}
+
+.heading {
+  margin-bottom: 32px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.story {
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 17px;
+  line-height: 1.85;
+}
+
+.story p + p {
+  margin-top: 20px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-top: 32px;
+}
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  border-radius: 13px;
+}
+
+.image {
+  object-fit: cover;
+  object-position: var(--position);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .container { width: calc(100% - 80px); }
+  .story { font-size: 22px; }
+  .photos { gap: 24px; }
+}
+
+@media (min-width: 1024px) {
+  .section { padding-block: 80px; }
+  .container { width: calc(100% - 14.0625vw); }
+  .heading { font-size: 36px; margin-bottom: 40px; }
+
+  .composition {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 1650 / 1067;
+  }
+
+  .story {
+    position: relative;
+    width: 58.787879%;
+    /* 28px at 1650px, scaling with the coordinate system rather than screen. */
+    font-size: 1.69697cqw;
+    line-height: 1.85;
+  }
+
+  /* Narrow only the last lines so photo 3 can enter below the text's right edge. */
+  .story::before {
+    content: "";
+    float: right;
+    width: 42.6%;
+    height: 26cqw;
+    shape-outside: polygon(100% 0, 100% 100%, 0 100%, 0 17cqw, 100% 17cqw);
+  }
+
+  .story p + p { margin-top: 1.575758cqw; }
+
+  /* Long editorial content must not move or cover the fixed photo slots.
+     Keep the approved short introduction unchanged; only longer text scrolls. */
+  .scrollStory {
+    max-height: 23cqw;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  .scrollStory::before { height: 22.9cqw; }
+
+  .photos {
+    display: contents;
+    margin: 0;
+  }
+
+  .photo {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--width);
+    height: var(--height);
+    aspect-ratio: auto;
+  }
+}

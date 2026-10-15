@@ -25,6 +25,7 @@
     "test:initial-production-verification": "node --test scripts/verify-initial-production.test.mjs",
     "proker-promotion": "node scripts/proker-promotion.mjs",
     "check:migration-mode": "node scripts/check-migration-mode.mjs",
+    "optimize:hero-video": "node scripts/optimize-hero-video.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
   "devDependencies": {

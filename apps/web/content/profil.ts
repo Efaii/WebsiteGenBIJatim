@@ -1,7 +1,9 @@
 /**
- * Konten halaman Profil tingkat Korwil Jawa Timur, fokus periode 2025/2026.
+ * Arsip konten Profil terkurasi periode 2025/2026 sebelum CMS (ADR 0018).
+ * Halaman publik kini membaca API; pembaruan dilakukan lewat /admin/profil.
+ * Snapshot migrasi: profile-seed.json, bukan fallback publik (ADR 0020).
  *
- * Kenapa statis:
+ * Riwayat keputusan statis:
  * Hasil pengecekan database/API (Oktober 2026) menunjukkan struktur tingkat
  * korwil (koordinator, empat divisi korwil, foto anggota) belum punya sumber
  * data sama sekali. Tabel `commissariat` hanya berisi 9 kampus, dan struktur
@@ -9,12 +11,12 @@
  * ditulis sebagai konten terkurasi di file ini.
  *
  * Yang perlu diisi pemilik produk:
- * - `profilKoorkom.name` dan `profilKoorkom.image` (foto portrait koordinator).
+ * - `profilKoorkom.name` dan `profilKoorkom.image` (foto landscape kegiatan korwil).
  * - `profilKoorkom.caption` boleh dibiarkan kosong.
  * - Foto struktur divisi sudah tersedia di `public/assets/struktur/`
  *   (file tanpa angka = cover, berangka = slide anggota berurutan).
  *
- * Catatan penulisan: seluruh string di file ini tampil di halaman publik.
+ * Catatan penulisan historis untuk konten yang dipromosikan ke CMS:
  * Jangan memakai em-dash, dan gunakan ejaan "GenBI" yang konsisten.
  */
 
@@ -38,7 +40,7 @@ export const profilPeriode = "2025/2026";
 export const profilKoorkom = {
   name: "", // TODO: isi nama koordinator komisariat.
   caption: "Koordinator Komisariat GenBI Jawa Timur",
-  image: "/assets/images/individu.jpg", // TODO: ganti dengan foto portrait asli.
+  image: "/assets/images/pilar-frontliners.webp", // TODO: ganti dengan dokumentasi landscape Korwil.
 };
 
 export const profilVisi =
@@ -152,6 +154,16 @@ export const profilDivisions: ProfilDivision[] = [
 /**
  * Cerita penutup + kolase foto. Foto memakai dokumentasi kegiatan asli dari
  * unggahan /uploads/proker supaya kolase terasa nyata, bukan aset generik.
+ *
+ * `ProfilCerita` memilih 10 aset dari daftar ini untuk slot referensi eksplisit
+ * pada bidang 1650 x 1067. Pemetaan indeks, posisi, ukuran, dan titik crop ada
+ * di PHOTOS dalam komponen; jangan mengurutkan ulang daftar tanpa memperbarui
+ * pemetaan tersebut. Dua aset sisanya tetap tersedia untuk kurasi berikutnya.
+ * Posisi bertingkat dan ruang putih disengaja, bukan masonry otomatis.
+ *
+ * Semua entri adalah FOTO KEGIATAN asli, bukan poster atau tangkapan layar
+ * media sosial: kolase ini bagian "Cerita Kami", jadi yang ditampilkan harus
+ * orang dan kegiatannya.
  */
 export const profilCerita = {
   title: "Cerita Kami",
@@ -160,15 +172,17 @@ export const profilCerita = {
     "Dari sosialisasi beasiswa, bakti sosial, sampai malam keakraban pengurus, setiap kegiatan dirancang untuk membawa manfaat nyata bagi kampus dan masyarakat sekitar.",
   ],
   collage: [
-    "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/d627d01aaba929a2f727053f2793c864fb8c13ccdd2c5649aab7165dd1f234e4.webp",
-    "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/9092e228b4e6e71b8841aea378b411bc78af0a3a360a0ff80167a8b2d7ea5f82.webp",
-    "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/6b8d52a899ed368474722551d29fbcdca3d68ead5a22934ddf53371b7d173226.webp",
-    "/uploads/proker/pens/747caf32-4116-4a59-a934-419b64def412/be9c25c286ab47b68c91dfa6879f77601b580f78a9038d80f3fd281e85d9bfd8.webp",
-    "/uploads/proker/uin-madura/fa5c0a82-b75f-465f-96b7-a8260debfb41/a7e613128d29b8b3052f74c37beaa80bf3be3f6949d92ecbe6856efb7a07d689.webp",
-    "/uploads/proker/uin-madura/fa5c0a82-b75f-465f-96b7-a8260debfb41/91cfdb442c1a8c3688648b7a000f2e8242d20427937a2162b1444d2720999ed0.webp",
+    "/uploads/proker/utm/383e0ae0-4181-42f4-8e3c-4e51747d514f/foto2.webp",
+    "/uploads/proker/utm/383e0ae0-4181-42f4-8e3c-4e51747d514f/foto4.webp",
+    "/uploads/proker/utm/6d6a8135-3e27-4ebc-bc81-7fdbd3b979b4/foto3.webp",
     "/uploads/proker/uin-madura/edea9e73-b1b9-43e3-8131-2a7e53c48f7d/adfc05b6a80830168177554c5b2270655a89662ffb5281484957f811dce69a11.webp",
     "/uploads/proker/uin-madura/edea9e73-b1b9-43e3-8131-2a7e53c48f7d/4c63a3995c96563db0b777808d4cb363ad5c4d99002d3ba8d98d60deb7288b75.webp",
+    "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/6b8d52a899ed368474722551d29fbcdca3d68ead5a22934ddf53371b7d173226.webp",
+    "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/d627d01aaba929a2f727053f2793c864fb8c13ccdd2c5649aab7165dd1f234e4.webp",
+    "/uploads/proker/pens/dfbab638-96f7-434d-b026-62ecb4bd954c/9092e228b4e6e71b8841aea378b411bc78af0a3a360a0ff80167a8b2d7ea5f82.webp",
     "/uploads/proker/uin-madura/de379c96-408a-4bae-ba78-4a7d5d9cccaa/dd999c2c886f93f4b16e9026b22fa41db1d8bfaed6dd68c1e084c863be7c36eb.webp",
     "/uploads/proker/uin-madura/d34c93be-6993-4e67-804f-2d0e03139572/cce9db1def7d64633bb131804c20a20eb02b1261bbbbd19fac57b17a9dbaaba0.webp",
+    "/uploads/proker/its/b5ac7c94-9b9e-4c44-83ef-2fb98509d937/foto1.webp",
+    "/uploads/proker/uinsa/6a61e2dd-e8cf-406f-89f0-ea49abcf84c6/foto1.webp",
   ],
 };

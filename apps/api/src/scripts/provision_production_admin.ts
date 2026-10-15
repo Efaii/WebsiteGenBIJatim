@@ -104,67 +104,170 @@ async function main(): Promise<void> {
 
   const passwordHash = await bcrypt.hash(password, 10);
   const existing = await prisma.user.findUnique({ where: { username } });
-  const admin = existing
-    ? await prisma.user.update({
-        where: { id: existing.id },
-        data: {
-          password: passwordHash,
-          name: "Super Admin",
-          role: "ADMIN_GLOBAL",
+  const existingCmsAccount = existing
+    ? await prisma.cmsAccount.findUnique({
+        where: { userId: existing.id },
+        include: {
+          assignments: {
+            where: { active: true },
+            select: { id: true, commissariatId: true, periodId: true, divisionId: true },
+          },
         },
       })
-    : await prisma.user.create({
-        data: {
-          username,
-          password: passwordHash,
-          name: "Super Admin",
-          role: "ADMIN_GLOBAL",
-        },
-      });
-  await prisma.cmsAccount.upsert({
-    where: { userId: admin.id },
-    update: {
-      role: "ADMIN_GLOBAL",
-      status: "ACTIVE",
-      mustChangePassword: true,
-    },
-    create: {
-      userId: admin.id,
-      role: "ADMIN_GLOBAL",
-      status: "ACTIVE",
-      mustChangePassword: true,
-    },
-  });
+    : null;
 
-  const disabledAccounts: string[] = [];
-  for (const account of devAccounts) {
-    if (account.username === username || !account.cmsAccount) continue;
-    if (account.cmsAccount.status !== "DISABLED") {
-      await prisma.cmsAccount.update({
-        where: { id: account.cmsAccount.id },
-        data: { status: "DISABLED" },
-      });
-      disabledAccounts.push(account.username);
-    }
-  }
-
-  const activeGlobalAdmins = await prisma.cmsAccount.count({
-    where: { role: "ADMIN_GLOBAL", status: "ACTIVE" },
-  });
-  if (activeGlobalAdmins < 1) {
+  /*
+   * Guard role conversion: skrip ini hanya boleh mempromosikan akun global atau
+   * membuatnya dari nol. Akun berscope (sekretaris) tidak pernah diubah menjadi
+   * ADMIN_GLOBAL di sini — itu akan melewati pemeriksaan scope/uniqueness dan
+   * meninggalkan `activeScopeKey` yang basi.
+   */
+  if (
+    existingCmsAccount &&
+    (existingCmsAccount.role !== "ADMIN_GLOBAL" || existingCmsAccount.assignments.length > 0)
+  ) {
     throw new Error(
-      "Tidak ada ADMIN_GLOBAL aktif setelah provisioning; periksa database secara manual.",
+      `Akun "${username}" sudah dipakai sebagai akun berscope (role=${existingCmsAccount.role}, penugasan aktif=${existingCmsAccount.assignments.length}). Skrip ini menolak mengubahnya menjadi ADMIN_GLOBAL; pilih username admin global lain.`,
     );
   }
+
+  /*
+   * Seluruh perubahan akun admin dan penonaktifan akun pengembangan terjadi
+   * dalam satu transaksi: status, rilis `activeScopeKey`, pencabutan sesi, dan
+   * pencabutan material kredensial yang menyasar/milik akun tersebut. Akun
+   * berscope milik akun yang dinonaktifkan tidak dihapus — hanya dilepas
+   * kuncinya supaya riwayat dan kepemilikan konten tetap utuh.
+   */
+  const result = await prisma.$transaction(async (tx) => {
+    const admin = existing
+      ? await tx.user.update({
+          where: { id: existing.id },
+          data: {
+            password: passwordHash,
+            name: "Super Admin",
+            role: "ADMIN_GLOBAL",
+          },
+        })
+      : await tx.user.create({
+          data: {
+            username,
+            password: passwordHash,
+            name: "Super Admin",
+            role: "ADMIN_GLOBAL",
+          },
+        });
+
+    const previousVersion = existingCmsAccount?.passwordVersion ?? 0;
+    await tx.cmsAccount.upsert({
+      where: { userId: admin.id },
+      update: {
+        role: "ADMIN_GLOBAL",
+        status: "ACTIVE",
+        mustChangePassword: true,
+        passwordVersion: previousVersion + 1,
+        passwordChangedAt: new Date(),
+      },
+      create: {
+        userId: admin.id,
+        role: "ADMIN_GLOBAL",
+        status: "ACTIVE",
+        mustChangePassword: true,
+        passwordVersion: 1,
+        passwordChangedAt: new Date(),
+      },
+    });
+
+    const adminAccount = await tx.cmsAccount.findUniqueOrThrow({
+      where: { userId: admin.id },
+      select: { id: true },
+    });
+    // Password admin berubah: sesi lama dan kredensial sementara yang terkait
+    // tidak boleh tetap berlaku.
+    const revokedSessions = await tx.cmsSession.updateMany({
+      where: { cmsAccountId: adminAccount.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    const revokedDeliveries = await tx.credentialDelivery.updateMany({
+      where: {
+        status: { in: ["AVAILABLE", "DISCLOSING"] },
+        OR: [
+          { targetAccountId: adminAccount.id },
+          { recipientAccountId: adminAccount.id },
+        ],
+      },
+      data: {
+        status: "REVOKED",
+        encryptedPayload: null,
+        encryptionNonce: null,
+        encryptionTag: null,
+        claimedSessionId: null,
+        disclosureExpiresAt: null,
+        revokedAt: new Date(),
+      },
+    });
+
+    const disabledAccounts: string[] = [];
+    for (const account of devAccounts) {
+      if (account.username === username || !account.cmsAccount) continue;
+      if (account.cmsAccount.status !== "DISABLED") {
+        await tx.cmsAssignment.updateMany({
+          where: { cmsAccountId: account.cmsAccount.id, activeScopeKey: { not: null } },
+          data: { activeScopeKey: null },
+        });
+        await tx.cmsAccount.update({
+          where: { id: account.cmsAccount.id },
+          data: { status: "DISABLED" },
+        });
+        await tx.cmsSession.updateMany({
+          where: { cmsAccountId: account.cmsAccount.id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        await tx.credentialDelivery.updateMany({
+          where: {
+            status: { in: ["AVAILABLE", "DISCLOSING"] },
+            OR: [
+              { targetAccountId: account.cmsAccount.id },
+              { recipientAccountId: account.cmsAccount.id },
+            ],
+          },
+          data: {
+            status: "REVOKED",
+            encryptedPayload: null,
+            encryptionNonce: null,
+            encryptionTag: null,
+            claimedSessionId: null,
+            disclosureExpiresAt: null,
+            revokedAt: new Date(),
+          },
+        });
+        disabledAccounts.push(account.username);
+      }
+    }
+
+    const activeGlobalAdmins = await tx.cmsAccount.count({
+      where: { role: "ADMIN_GLOBAL", status: "ACTIVE" },
+    });
+    if (activeGlobalAdmins < 1) {
+      throw new Error(
+        "Tidak ada ADMIN_GLOBAL aktif setelah provisioning; periksa database secara manual.",
+      );
+    }
+
+    return {
+      adminCreated: !existing,
+      disabledAccounts,
+      activeGlobalAdmins,
+      revokedSessions: revokedSessions.count,
+      revokedDeliveries: revokedDeliveries.count,
+    };
+  });
 
   console.log(
     JSON.stringify(
       {
         ...plan,
         applied: true,
-        adminCreated: !existing,
-        disabledAccounts,
-        activeGlobalAdmins,
+        ...result,
         note: "Sesi lama tidak dihapus: SESSION_COOKIE_SECRET produksi berbeda sehingga cookie dev tidak dapat diverifikasi.",
       },
       null,

@@ -1,16 +1,22 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Award,
+  Building2,
   CircleHelp,
   ClipboardCheck,
   History,
   House,
+  KeyRound,
   LayoutDashboard,
   ListChecks,
+  Network,
   Newspaper,
   Plus,
+  ShieldAlert,
+  Undo2,
   Upload,
   UserCog,
+  Users,
 } from "lucide-react";
 
 /**
@@ -22,7 +28,8 @@ import {
  *
  * Tiket lanjutan menambah item ke kelompok yang sudah disiapkan di sini:
  * - Persetujuan: Berita, Program Kerja, Awardee.
- * - Data: Program Kerja lintas komisariat, Awardee per periode.
+ * - Data: Program Kerja lintas komisariat, Awardee per periode, Divisi
+ *   kepengurusan untuk Sekretaris umum (tiket #117), Akun operator.
  * - Sistem: Akun operator.
  */
 
@@ -76,6 +83,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         href: "/admin/beranda",
         label: "Beranda",
         icon: House,
+        roles: GLOBAL_ONLY,
+      },
+      {
+        href: "/admin/profil",
+        label: "Profil",
+        icon: Users,
         roles: GLOBAL_ONLY,
       },
       {
@@ -136,6 +149,18 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Data",
     items: [
       {
+        href: "/admin/data",
+        label: "Komisariat & Periode",
+        icon: Building2,
+        roles: GLOBAL_ONLY,
+      },
+      {
+        href: "/admin/kepengurusan",
+        label: "Divisi Kepengurusan",
+        icon: Network,
+        roles: ["SEKRETARIS_UMUM"],
+      },
+      {
         href: "/admin/proker/lintas",
         label: "Program Kerja",
         icon: ListChecks,
@@ -171,6 +196,20 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: Award,
         roles: GLOBAL_ONLY,
       },
+      /*
+       * T14 / #128: koreksi data pada Periode TERTUTUP.
+       *
+       * Diletakkan di kelompok Persetujuan karena ia sama-sama sebuah
+       * KEPUTUSAN, bukan penyuntingan biasa — tetapi halamannya sendiri dan
+       * hanya untuk Admin Global. Ia tidak pernah muncul untuk sekretaris, dan
+       * memang tidak ada endpoint koreksi yang menerima peran itu.
+       */
+      {
+        href: "/admin/koreksi",
+        label: "Koreksi Periode Tertutup",
+        icon: ShieldAlert,
+        roles: GLOBAL_ONLY,
+      },
     ],
   },
   {
@@ -180,6 +219,30 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         href: "/admin/sistem/akun",
         label: "Akun Operator",
         icon: UserCog,
+        roles: GLOBAL_ONLY,
+      },
+      /*
+       * T05 / #119: pengajuan akun Divisi dipisahkan dari Akun Operator supaya
+       * "menyetujui pengajuan" tidak tercampur dengan "membuat akun langsung".
+       * Hanya Admin Global yang meninjau; Sekretaris umum mengajukan dari
+       * halaman Divisi Kepengurusan.
+       */
+      {
+        href: "/admin/sistem/akun/pengajuan",
+        label: "Persetujuan Akun Divisi",
+        icon: KeyRound,
+        roles: GLOBAL_ONLY,
+      },
+      /*
+       * T06 / #120: permintaan reset kredensial dipisahkan dari pengajuan akun
+       * baru karena keputusannya berbeda arti — yang satu membuat akun, yang lain
+       * mengganti kredensial akun yang sudah ada. Keduanya berbagi shell review
+       * yang sama.
+       */
+      {
+        href: "/admin/sistem/akun/reset",
+        label: "Persetujuan Reset Kredensial",
+        icon: Undo2,
         roles: GLOBAL_ONLY,
       },
     ],

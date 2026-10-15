@@ -1,12 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, FileImage, Newspaper, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  FileImage,
+  Newspaper,
+  Plus,
+  TriangleAlert,
+} from "lucide-react";
 import { cmsApiGet } from "@/lib/cms-api";
 import { getCmsPageSession } from "@/lib/cms-guard";
-import type { CmsNewsItem } from "@/lib/services/cms-news.service";
+import {
+  canEditCmsNews,
+  type CmsNewsItem,
+} from "@/lib/services/cms-news.service";
 import { newsAssetUrl } from "@/lib/services/news.service";
 import { newsBylineParts, newsBylineText } from "@/lib/news-byline";
-import { BTN_PRIMARY, PANEL } from "../../ui";
+import {
+  ADMIN_BADGE,
+  BTN_CLEAN_PRIMARY,
+  BTN_PRIMARY,
+  PANEL,
+  SURFACE,
+} from "../../ui";
 import { FeatureSlotCards, type SlotCardNews } from "./FeatureSlotCards";
 import { SlotSelect } from "./SlotSelect";
 import {
@@ -44,12 +60,48 @@ const toCard = (item: CmsNewsItem): SlotCardNews => ({
  * lengkap dengan thumbnail dan status) lalu tabel seluruh berita dengan
  * thumbnail, status, dan pemilih slot cepat. Hanya admin global yang melihat
  * bagian slot.
+ *
+ * Kegagalan muat dibedakan dari daftar kosong (#69): `cmsApiGet` mengembalikan
+ * `null` saat permintaan gagal, dan itu ditampilkan sebagai panel galat dengan
+ * tindakan muat ulang — bukan "Belum ada berita" yang menyesatkan.
+ *
+ * Kepemilikan penulis (#127): daftar tetap se-Komisariat, tetapi setiap baris
+ * membawa `writeRights` dari server sehingga baris draft milik akun lain
+ * ditandai dan tombol Kelola diarahkan ke mode baca, bukan sunting.
  */
 export default async function AdminNewsListPage() {
   const session = await getCmsPageSession();
   const isGlobal = session.role === "ADMIN_GLOBAL";
 
-  const items = (await cmsApiGet<CmsNewsItem[]>("/v1/news/cms")) ?? [];
+  const items = await cmsApiGet<CmsNewsItem[]>("/v1/news/cms");
+
+  if (items === null) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+            Berita
+          </h1>
+        </div>
+        <div className={`${SURFACE} px-6 py-14 text-center`} role="alert">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-[8px] bg-red-50 text-red-600">
+            <TriangleAlert className="h-6 w-6" aria-hidden />
+          </span>
+          <p className="mt-4 text-sm font-semibold text-slate-900">
+            Gagal memuat daftar Berita
+          </p>
+          <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-500">
+            Permintaan ke API tidak berhasil, jadi daftar ini tidak dapat
+            dipastikan kosong. Periksa koneksi ke API lalu muat ulang.
+          </p>
+          <Link href="/admin/berita" className={`${BTN_CLEAN_PRIMARY} mt-5`}>
+            Muat ulang
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const published = items.filter(
     (item) => item.publicationStatus === "PUBLISHED",
   );
@@ -57,6 +109,7 @@ export default async function AdminNewsListPage() {
     const occupant = items.find((item) => item.featuredOrder === order) ?? null;
     return { order, news: occupant ? toCard(occupant) : null };
   });
+  const foreignDrafts = items.filter((item) => !canEditCmsNews(item)).length;
 
   return (
     <div className="space-y-6">
@@ -70,12 +123,41 @@ export default async function AdminNewsListPage() {
               ? "Tulis dan terbitkan berita, pilih tiga berita untuk slot beranda, dan pantau status semua berita."
               : "Tulis dan ajukan berita komisariat Anda. Admin global yang menyetujui dan menerbitkannya."}
           </p>
+          {/*
+            Konteks scope terlihat dan Berita dinyatakan bebas Periode: akun
+            aktif tetap menulis Berita walau periode penugasannya sudah ditutup.
+          */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span
+              className={`${ADMIN_BADGE} border-genbi-haze bg-genbi-light text-genbi-blue`}
+            >
+              {isGlobal
+                ? "Lintas Komisariat"
+                : (session.commissariatName ?? "Komisariat akun")}
+            </span>
+            <span
+              className={`${ADMIN_BADGE} border-slate-200 bg-slate-50 text-slate-600`}
+            >
+              Berita tidak terikat Periode
+            </span>
+          </div>
         </div>
         <Link href="/admin/berita/baru" className={BTN_PRIMARY}>
           <Plus className="h-4 w-4" aria-hidden />
           Berita baru
         </Link>
       </div>
+
+      {!isGlobal && foreignDrafts > 0 ? (
+        <p className="rounded-[6px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800">
+          <span className="font-semibold">
+            {foreignDrafts} Berita bukan milik akun Anda.
+          </span>{" "}
+          Berita rekan sekomisariat tetap dapat dibaca dan dipratinjau, tetapi
+          hanya penulisnya dan Admin Global yang dapat mengubah atau
+          mengajukannya.
+        </p>
+      ) : null}
 
       {items.length === 0 ? (
         <div
@@ -114,6 +196,9 @@ export default async function AdminNewsListPage() {
                       <th className="px-5 py-3 font-semibold">Judul</th>
                       <th className="px-5 py-3 font-semibold">Kategori</th>
                       <th className="px-5 py-3 font-semibold">Status</th>
+                      {!isGlobal ? (
+                        <th className="px-5 py-3 font-semibold">Hak tulis</th>
+                      ) : null}
                       {isGlobal ? (
                         <th className="px-5 py-3 font-semibold">
                           Slot beranda
@@ -129,6 +214,7 @@ export default async function AdminNewsListPage() {
                       const invalidPick =
                         item.featuredOrder !== null &&
                         item.publicationStatus !== "PUBLISHED";
+                      const canEdit = canEditCmsNews(item);
                       return (
                         <tr
                           key={item.id}
@@ -175,6 +261,32 @@ export default async function AdminNewsListPage() {
                                 item.publicationStatus}
                             </span>
                           </td>
+                          {!isGlobal ? (
+                            <td className="px-5 py-3">
+                              {canEdit ? (
+                                <span
+                                  className={`${ADMIN_BADGE} border-genbi-haze bg-genbi-light text-genbi-blue`}
+                                >
+                                  Milik Anda
+                                </span>
+                              ) : (
+                                <span
+                                  className={`${ADMIN_BADGE} border-amber-200 bg-amber-50 text-amber-800`}
+                                  title={
+                                    item.writeRights?.reason ===
+                                    "LEGACY_UNOWNED"
+                                      ? "Belum punya pemilik akun; hanya Admin Global yang dapat mengubahnya."
+                                      : "Ditulis akun lain pada Komisariat yang sama."
+                                  }
+                                >
+                                  {item.writeRights?.reason ===
+                                  "LEGACY_UNOWNED"
+                                    ? "Tanpa pemilik"
+                                    : "Akun lain"}
+                                </span>
+                              )}
+                            </td>
+                          ) : null}
                           {isGlobal ? (
                             <td className="px-5 py-3">
                               <SlotSelect
@@ -196,13 +308,28 @@ export default async function AdminNewsListPage() {
                             {new Date(item.updatedAt).toLocaleString("id-ID")}
                           </td>
                           <td className="px-5 py-3 text-right">
-                            <Link
-                              href={`/admin/berita/${item.id}`}
-                              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-genbi-blue transition-colors duration-200 hover:bg-genbi-light"
-                            >
-                              Kelola
-                              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                            </Link>
+                            <div className="flex items-center justify-end gap-1">
+                              <Link
+                                href={`/admin/berita/${item.id}/pratinjau`}
+                                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-slate-600 transition-colors duration-200 hover:bg-genbi-soft hover:text-genbi-blue"
+                                title="Pratinjau tampilan publik"
+                              >
+                                <Eye className="h-3.5 w-3.5" aria-hidden />
+                                Pratinjau
+                              </Link>
+                              <Link
+                                href={`/admin/berita/${item.id}`}
+                                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-genbi-blue transition-colors duration-200 hover:bg-genbi-light"
+                                title={
+                                  canEdit
+                                    ? "Kelola berita"
+                                    : "Baca berita (tidak dapat disunting)"
+                                }
+                              >
+                                {canEdit ? "Kelola" : "Lihat"}
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                              </Link>
+                            </div>
                           </td>
                         </tr>
                       );

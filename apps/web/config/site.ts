@@ -4,6 +4,11 @@ export type NavItem = {
   label: string;
   href: string;
   dropdown?: NavDropdown;
+  /**
+   * Bila diisi, item ini bukan tautan: ia membuka popup terkait di halaman
+   * mana pun. `href` tetap dipakai sebagai identitas item (ikon menu mobile).
+   */
+  modal?: "contact";
 };
 
 const navItems: NavItem[] = [
@@ -16,7 +21,11 @@ const navItems: NavItem[] = [
   { label: "Komisariat", href: "/commissariat" },
   { label: "Awardee", href: "/awardee" },
   { label: "Berita", href: "/news" },
-  { label: "Hubungi Kami", href: "/contact" },
+  /*
+   * Hubungi Kami tidak lagi punya halaman sendiri: item ini membuka popup
+   * kontak (lihat ContactModalProvider). `href` disimpan sebagai identitas.
+   */
+  { label: "Hubungi Kami", href: "/contact", modal: "contact" },
 ];
 
 export const siteConfig = {

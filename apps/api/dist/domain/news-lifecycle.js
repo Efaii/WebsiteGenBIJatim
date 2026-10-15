@@ -1,8 +1,41 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.newsSlug = exports.normalizeNewsText = exports.resolveNewsAuthor = exports.assertNewsRoleTransition = exports.assertNewsTransition = void 0;
+exports.newsSlug = exports.normalizeNewsText = exports.resolveNewsAuthor = exports.assertNewsRoleTransition = exports.assertNewsTransition = exports.assertNewsWriteOwnership = exports.resolveNewsWriteRights = void 0;
 const client_1 = require("@prisma/client");
 const api_error_1 = require("../lib/api-error");
+/**
+ * Aturan kepemilikan penulis Berita.
+ *
+ * Admin Global tetap memegang pengelolaan penuh (termasuk penerbitan langsung).
+ * Sekretaris hanya boleh mengubah/mengajukan draft yang DIA tulis: satu
+ * Komisariat saja tidak memberi hak tulis atas draft akun lain. Baris legacy
+ * dengan `authorAccountId` null tidak ditebak pemiliknya — hak tulisnya
+ * dikembalikan ke Admin Global supaya draft lama tidak terbuka untuk semua
+ * akun sekretaris, dan juga tidak menghilang dari daftar.
+ */
+const resolveNewsWriteRights = (input) => {
+    if (input.role === client_1.CmsRole.ADMIN_GLOBAL)
+        return { canEdit: true, reason: null };
+    if (input.authorAccountId === null)
+        return { canEdit: false, reason: "LEGACY_UNOWNED" };
+    return input.authorAccountId === input.accountId
+        ? { canEdit: true, reason: "OWNER" }
+        : { canEdit: false, reason: "FOREIGN_AUTHOR" };
+};
+exports.resolveNewsWriteRights = resolveNewsWriteRights;
+/**
+ * Penjaga jalur tulis Berita: dipanggil sebelum perubahan draft/pengajuan.
+ * Pesannya menyebut sebabnya supaya UI tidak menampilkan kegagalan senyap.
+ */
+const assertNewsWriteOwnership = (input) => {
+    const rights = (0, exports.resolveNewsWriteRights)(input);
+    if (rights.canEdit)
+        return rights;
+    if (rights.reason === "LEGACY_UNOWNED")
+        throw new api_error_1.ApiError("FORBIDDEN", "Berita lama ini belum punya pemilik akun yang tercatat, jadi hanya Admin Global yang dapat mengubahnya. Laporkan ke Admin Global untuk menetapkan pemiliknya.", 403);
+    throw new api_error_1.ApiError("FORBIDDEN", "Berita ini milik akun lain pada Komisariat yang sama. Anda hanya dapat mengubah dan mengajukan Berita yang Anda tulis sendiri.", 403);
+};
+exports.assertNewsWriteOwnership = assertNewsWriteOwnership;
 const transitions = {
     DRAFT: ["SUBMITTED"],
     SUBMITTED: ["APPROVED", "REJECTED"],

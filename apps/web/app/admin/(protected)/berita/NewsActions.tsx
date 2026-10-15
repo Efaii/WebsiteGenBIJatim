@@ -54,13 +54,22 @@ const SECRETARY_HINT: Record<string, string> = {
  * PUBLISHED). Admin global menjalankan seluruh lifecycle; sekretaris hanya
  * mengajukan (ADR 0016). Validasi kelengkapan ditegakkan API dan pesannya
  * ditampilkan apa adanya.
+ *
+ * Kepemilikan penulis (#127): sekretaris hanya boleh mengajukan draft yang dia
+ * tulis sendiri. `canEdit` berasal dari hak tulis server-side pada baris Berita
+ * (`writeRights`), sehingga tombol pengajuan tidak ditawarkan untuk draft milik
+ * akun lain atau baris lama tanpa pemilik — dan bila tetap ditekan (mis. draft
+ * berpindah pemilik di tab lain), pesan 403 server ditampilkan, bukan gagal
+ * senyap.
  */
 export function NewsActions({
   news,
   role,
+  canEdit = true,
 }: {
   news: CmsNewsItem;
   role: NewsRole;
+  canEdit?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -83,7 +92,19 @@ export function NewsActions({
 
   const status = news.publicationStatus;
   const isGlobal = role === "ADMIN_GLOBAL";
-  const hint = (isGlobal ? GLOBAL_HINT : SECRETARY_HINT)[status];
+  /*
+   * Sekretaris tanpa hak tulis tidak ditawari pengajuan sama sekali. Admin
+   * Global tetap penuh tanpa syarat ini (pengelolaan dan terbit langsung).
+   */
+  const canSubmit = isGlobal || canEdit;
+  /*
+   * Petunjuk status tidak boleh menyuruh "ajukan" pada draft milik akun lain:
+   * itu akan menjanjikan aksi yang server tolak.
+   */
+  const hint =
+    !isGlobal && !canSubmit
+      ? undefined
+      : (isGlobal ? GLOBAL_HINT : SECRETARY_HINT)[status];
 
   return (
     <section className={`${PANEL} p-6`}>
@@ -157,7 +178,13 @@ export function NewsActions({
           </>
         ) : (
           <>
-            {(status === "DRAFT" || status === "REJECTED") && (
+            {!canSubmit ? (
+              <p className="rounded-[6px] border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
+                Pengajuan hanya tersedia untuk Berita yang Anda tulis sendiri.
+                Hubungi penulisnya atau Admin Global.
+              </p>
+            ) : null}
+            {canSubmit && (status === "DRAFT" || status === "REJECTED") && (
               <button
                 type="button"
                 disabled={busy}
