@@ -94,7 +94,13 @@ export interface HeroContent {
   description: string;
   /** Nama peran statis yang dicetak tebal di ujung subteks. */
   highlights: string[];
+  /** Pengganti media saat video dimatikan admin; tidak dirender selama video aktif. */
   poster: { src: string; alt: string };
+  /**
+   * `poster` di sini sudah tidak dibaca Hero/HeroVideo (foto hero dihapus dari
+   * jalur video). Nilainya masih diisi kontrak konten CMS; hapus dari kontrak
+   * hanya lewat perubahan yang disengaja pada slot `hero.video`.
+   */
   video: { enabled: boolean; src: string; type: string; poster: string };
   /** Metrik statis yang menyatu dengan konten utama hero. */
   stats: { label: string; number: number; suffix: string }[];
@@ -113,9 +119,9 @@ export interface HeroContent {
  * - Overlay dinaikkan sedikit kepekatannya agar lebih sinematik tanpa membuat
  *   media latar hilang.
  *
- * Lapisan media menerima gambar poster ATAU video lewat props `content`:
- * selama `video.enabled` masih false, poster yang tampil dan tampilannya
- * sudah final. Menyalakan video hanya mengubah satu boolean.
+ * Lapisan media hero adalah VIDEO, bukan foto: gambar poster hanya dipakai
+ * sebagai pengganti ketika admin mematikan video (`video.enabled` false),
+ * sehingga pengunjung tidak pernah melihat foto diam di depan video.
  */
 export function Hero({ content }: { content: HeroContent }) {
   const { heading, description, highlights, poster, video, stats } = content;
@@ -128,18 +134,23 @@ export function Hero({ content }: { content: HeroContent }) {
       className="relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden bg-genbi-ink"
     >
       {/* --- LAPISAN MEDIA --- */}
+      {/*
+        Video dirender lebih dulu dan tanpa lapisan foto di depannya, jadi
+        frame pertama video langsung menggantikan latar navy section. Poster
+        hanya muncul di cabang "video dimatikan" supaya hero tidak kosong.
+      */}
       <div className="absolute inset-0 z-0">
-        <Image
-          src={poster.src}
-          alt={poster.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-
-        {video.enabled && (
-          <HeroVideo src={video.src} type={video.type} poster={video.poster} />
+        {video.enabled ? (
+          <HeroVideo src={video.src} type={video.type} />
+        ) : (
+          <Image
+            src={poster.src}
+            alt={poster.alt}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
         )}
 
         {/* Tint biru: warna dasar tetap memakai arah palet GenBI. */}

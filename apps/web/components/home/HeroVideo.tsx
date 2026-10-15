@@ -1,29 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type HeroVideoProps = {
   src: string;
   type: string;
-  poster: string;
 };
+
+/**
+ * Berapa lama frame pertama ditahan sebelum video mulai berputar. Frame awal
+ * video disukai pemilik produk, jadi pengunjung harus melihatnya lebih dulu.
+ * Satu detik (revisi dari 2 detik) supaya hero tidak terasa diam terlalu lama.
+ */
+const FIRST_FRAME_HOLD_MS = 1000;
 
 /**
  * Latar video untuk hero.
  *
- * Guardrail performa (video autoplay 5 MB adalah pembunuh LCP nomor satu):
- * - gambar poster di belakang komponen ini tetap menjadi elemen LCP;
- * - <video> baru dipasang setelah mount + jeda singkat, jadi tidak berebut
- *   bandwidth dengan poster;
- * - `preload="none"` menjauhkan file dari jalur kritis sampai browser memutuskan
- *   memutar;
- * - dilewati total saat `prefers-reduced-motion` atau koneksi hemat data / 2G;
- * - di-fade setelah event `playing`, jadi frame setengah buffer tidak terlihat.
+ * Video adalah SATU-SATUNYA lapisan media hero: tidak ada gambar poster
+ * sebagai lapisan terpisah maupun sebagai atribut `poster` pada elemen video,
+ * jadi pengunjung tidak pernah melihat foto diam di depan video.
+ *
+ * Alur pemuatan:
+ * - elemen <video> sudah ada di HTML awal dengan `preload="none"`, sehingga
+ *   tidak ada byte video yang diunduh sebelum keputusan diambil;
+ * - setelah mount, `preload` dinaikkan ke `auto` dan `load()` dipanggil TANPA
+ *   memutar apa pun, lalu kita menunggu event `loadeddata`: frame pertama
+ *   sudah ter-decode dan siap dilukis;
+ * - frame pertama itu ditahan `FIRST_FRAME_HOLD_MS` (dan `currentTime` tetap 0,
+ *   jadi yang terlihat memang frame awal, bukan frame yang sudah bergeser),
+ *   baru `play()` dipanggil;
+ * - `prefers-reduced-motion`, koneksi hemat data, dan 2G tidak pernah memuat
+ *   atau memutar video, jadi hero memakai latar navy `bg-genbi-ink`;
+ * - autoplay yang ditolak browser (mis. mode hemat daya) dibiarkan gagal
+ *   dengan tenang: frame pertama tetap terlihat sebagai gambar diam.
  */
-export function HeroVideo({ src, type, poster }: HeroVideoProps) {
-  const [active, setActive] = useState(false);
+export function HeroVideo({ src, type }: HeroVideoProps) {
+  const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const connection = (
@@ -36,26 +53,58 @@ export function HeroVideo({ src, type, poster }: HeroVideoProps) {
       return;
     }
 
-    const timer = window.setTimeout(() => setActive(true), 500);
-    return () => window.clearTimeout(timer);
-  }, []);
+    // `muted` juga dipastikan lewat properti: autoplay tanpa mute ditolak
+    // browser, dan atribut dari HTML tidak selalu terbaca sebagai properti.
+    element.muted = true;
 
-  if (!active) return null;
+    let holdTimer: number | undefined;
+    let revealed = false;
+
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      element.dataset.ready = "true";
+      holdTimer = window.setTimeout(() => {
+        void element.play().catch(() => {
+          // Autoplay ditolak (mis. mode hemat daya): frame pertama tetap diam.
+        });
+      }, FIRST_FRAME_HOLD_MS);
+    };
+
+    const onLoadedData = () => reveal();
+    // Jaring pengaman: kalau `playing` lebih dulu terjadi, jangan biarkan
+    // video berputar tanpa terlihat.
+    const onPlaying = () => reveal();
+
+    element.addEventListener("loadeddata", onLoadedData);
+    element.addEventListener("playing", onPlaying);
+
+    if (element.readyState >= 2 /* HAVE_CURRENT_DATA: frame pertama siap */) {
+      reveal();
+    } else {
+      // `preload="none"` di HTML menahan unduhan sampai titik ini; naikkan ke
+      // "auto" lalu `load()` supaya frame pertama benar-benar diambil.
+      element.preload = "auto";
+      element.load();
+    }
+
+    return () => {
+      element.removeEventListener("loadeddata", onLoadedData);
+      element.removeEventListener("playing", onPlaying);
+      if (holdTimer !== undefined) window.clearTimeout(holdTimer);
+    };
+  }, []);
 
   return (
     <video
-      className="absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 data-playing:opacity-100"
-      autoPlay
+      ref={ref}
+      className="absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-400 data-ready:opacity-100 motion-reduce:transition-none"
       muted
       loop
       playsInline
       preload="none"
-      poster={poster}
       aria-hidden="true"
       tabIndex={-1}
-      onPlaying={(event) => {
-        event.currentTarget.dataset.playing = "true";
-      }}
     >
       <source src={src} type={type} />
     </video>
