@@ -25,6 +25,13 @@ export const restoreEvidenceSha256 = (evidence) => {
   return createHash('sha256').update(JSON.stringify(canonicalize(unsignedEvidence))).digest('hex');
 };
 
+// Line endings must not participate in the inventory digest: the evidence is produced on a
+// Windows checkout (core.autocrlf=true) while the runtime image, built from a Linux worktree,
+// carries the same files with different terminators. Hashing raw bytes made a release image
+// reject its own matching evidence (image CRLF -> 6229db75…, evidence CRLF-mixed -> a412bbb7…).
+// Normalising to LF makes the digest describe the SQL content only, which is what the gate means.
+export const normalizeMigrationSql = (sql) => sql.replace(/\r\n/g, '\n');
+
 export async function prismaMigrationSet(directory = migrationDirectory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const migrations = [];
@@ -34,7 +41,7 @@ export async function prismaMigrationSet(directory = migrationDirectory) {
     let sql;
     try { sql = await readFile(sqlPath, 'utf8'); }
     catch (error) { if (error?.code === 'ENOENT') throw new Error(`Prisma migration ${entry.name} is missing migration.sql; deployment is blocked.`); throw error; }
-    migrations.push({ name: entry.name, sha256: createHash('sha256').update(sql).digest('hex') });
+    migrations.push({ name: entry.name, sha256: createHash('sha256').update(normalizeMigrationSql(sql)).digest('hex') });
   }
   if (migrations.length === 0) throw new Error('No Prisma migration SQL found in the runtime image; deployment is blocked.');
   return migrations.sort((left, right) => left.name.localeCompare(right.name));

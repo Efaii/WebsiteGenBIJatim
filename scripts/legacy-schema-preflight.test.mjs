@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
+import { readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+
+const sha256Hex = (value) => createHash('sha256').update(value).digest('hex');
 import { buildAdditivePlan, buildProgramSchemaPlan, compareRestore, legacyPhotoReferences, migrationHistoryReady, migrationPlanHash, missingRequiredTables, parseDatabaseUrl, requiredLegacyTables, sanitizeBackupSql, validateLegacyRestoreDatabaseName, stagingAcceptance, stagingAcceptanceReason, structuralSchemaDiscrepancies } from './legacy-schema-preflight.mjs';
-import { assertSchemaReady, prismaMigrationSet, prismaMigrationSetHash, restoreEvidenceSha256, validateRestoreEvidence, validateSchemaReadiness } from './check-schema-readiness.mjs';
+import { assertSchemaReady, normalizeMigrationSql, prismaMigrationSet, prismaMigrationSetHash, restoreEvidenceSha256, validateRestoreEvidence, validateSchemaReadiness } from './check-schema-readiness.mjs';
 import { repositorySchemaDiscrepancies } from './legacy-schema-preflight.mjs';
 import { parseMysqlCommandArgs } from './mysql-command.mjs';
 import { EventEmitter } from 'node:events';
@@ -301,10 +305,26 @@ test('failed CREATE never authorizes cleanup of a pre-existing target', async ()
 
 test('hashes the exact sorted SQL files in the Prisma migration inventory', async () => {
   const migrations = await prismaMigrationSet(fileURLToPath(new URL('../apps/api/prisma/migrations', import.meta.url)));
-  assert.equal(migrations.length, 13);
+  const repositoryMigrations = (await readdir(fileURLToPath(new URL('../apps/api/prisma/migrations', import.meta.url)), { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  assert.equal(migrations.length, repositoryMigrations.length);
   assert.deepEqual(migrations.map(({ name }) => name), [...migrations.map(({ name }) => name)].sort());
   assert.ok(migrations.every(({ sha256 }) => /^[a-f0-9]{64}$/.test(sha256)));
   assert.match(prismaMigrationSetHash(migrations), /^[a-f0-9]{64}$/);
+});
+
+// Regression: evidence produced on a Windows checkout (CRLF) must match the digest computed
+// inside a Linux release image (LF) built from the same commit. Before this normalisation the
+// release image rejected its own evidence, so a fresh VPS could never pass `preflight`.
+test('migration inventory digest is independent of line endings', () => {
+  const sql = '-- migration\r\nCREATE TABLE a (id INT);\r\n';
+  assert.equal(normalizeMigrationSql(sql), '-- migration\nCREATE TABLE a (id INT);\n');
+  assert.equal(normalizeMigrationSql(sql.replace(/\r\n/g, '\n')), normalizeMigrationSql(sql));
+
+  const crlfSet = [{ name: '20260101000000_example', sha256: sha256Hex(normalizeMigrationSql(sql)) }];
+  const lfSet = [{ name: '20260101000000_example', sha256: sha256Hex(normalizeMigrationSql(sql.replace(/\r\n/g, '\n'))) }];
+  assert.equal(prismaMigrationSetHash(crlfSet), prismaMigrationSetHash(lfSet));
 });
 
 test('schema plan hash binds exact Prisma migration set digest', () => {
