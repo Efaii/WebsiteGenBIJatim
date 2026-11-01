@@ -221,11 +221,28 @@ export function ProgramRevisionPanel({
   program,
   canManage,
   disabledReason,
+  canDecide = false,
 }: {
   program: CmsProgramItem;
   /** Kewenangan pengaju menurut server (`canWrite` di daftar CMS). */
   canManage: boolean;
   disabledReason?: string | null;
+  /*
+   * Sinyal peran approver yang EKSPLISIT (T07 / #137).
+   *
+   * Sebelumnya blok "Keputusan admin global" digerbangi `state.canManage`, dan
+   * `canManage` server berarti "pemilik ATAU Admin Global pada program terbit".
+   * Akibatnya pemilik Program Kerja melihat tombol Setujui/Tolak yang kliknya
+   * pasti ditolak server dengan 403 (D11). Peran tidak boleh disimpulkan dari
+   * kewenangan mengelola: keduanya kebetulan sama-sama menyentuh revisi, tetapi
+   * hanya Admin Global yang boleh memutuskan.
+   *
+   * Nilainya datang dari pemanggil yang benar-benar tahu peran sesi
+   * (`ProgramDetailContent`). DEFAULT `false` supaya panel tidak pernah
+   * menawarkan keputusan kepada siapa pun yang belum dinyatakan berwenang;
+   * server tetap otoritatif dan menolak 403 bila dipaksa.
+   */
+  canDecide?: boolean;
 }) {
   const router = useRouter();
   const [state, setState] = useState<CmsProgramRevisionState | null>(null);
@@ -290,9 +307,26 @@ export function ProgramRevisionPanel({
     };
   }, [program.id]);
 
+  /*
+   * Permukaan baca PEMILIK = revisi aktif + revisi yang ditolak.
+   *
+   * `active` dari server sengaja TIDAK memuat `REJECTED` (status itu tidak
+   * menahan pembuatan revisi baru). Tetapi baris yang ditolak adalah pekerjaan
+   * yang masih harus diselesaikan pemiliknya: ia dapat disunting dan diajukan
+   * ulang pada baris yang SAMA. Jadi panel menggabungkan `active` dengan
+   * `rejected` yang dikirim server, dan memakai daftar tanpa `REJECTED` untuk
+   * memutuskan tombol "Ajukan revisi" — kalau tidak, revisi yang ditolak akan
+   * mengunci pembuatan revisi perbaikan (D15).
+   *
+   * Bacaan `rejected` tetap defensif (`?? []`): field ini dikirim server setelah
+   * patch controller T06 diterapkan, dan panel ini harus aman dibuka lebih dulu
+   * (rollout gabungan). Tanpa patch itu ia berperilaku seperti sebelumnya, bukan
+   * pecah.
+   */
   const active = state?.active ?? [];
+  const rejected = state?.rejected ?? [];
+  const running = active[0] ?? rejected[0] ?? null;
   const history = state?.history ?? [];
-  const running = active[0] ?? null;
   const editing = running && openRevisionId === running.id ? running : null;
 
   const serverCanManage = state?.canManage ?? canManage;
@@ -397,7 +431,24 @@ export function ProgramRevisionPanel({
 
   const startRevision = () =>
     run("start", async () => {
-      const created = await createCmsProgramRevision(program.id, {});
+      /*
+       * Payload memuat JADWAL versi terbit, bukan `{}`.
+       *
+       * Draf revisi dibuat dengan aturan "field yang tidak dikirim berarti
+       * dibiarkan kosong" — aturan yang benar untuk PATCH, tetapi salah untuk
+       * baris BARU. Mengirim `{}` membuat revisi dari Program Kerja berjadwal
+       * teks menyimpan `scheduleMode`/`dateLabel` NULL, lalu pengajuan ditolak
+       * `400 "belum lengkap untuk diajukan"` sampai pengaju mengetik ulang jadwal
+       * yang tidak pernah ingin ia ubah (D14).
+       *
+       * `buildPayload()` menyusun jadwal dari `form`, dan `form` diinisialisasi
+       * dari baris program yang sedang diterbitkan (`formFrom`), jadi yang
+       * terkirim adalah jadwal versi terbit APA ADANYA: jadwal teks tetap teks,
+       * rentang tetap rentang, tanpa tanggal karangan. Server tetap satu-satunya
+       * yang memutuskan (dan setelah patch controller, ia juga menyalin jadwal
+       * untuk permintaan langsung ke API).
+       */
+      const created = await createCmsProgramRevision(program.id, buildPayload());
       setOpenRevisionId(created.id);
       setMessage("Draf revisi dibuat dari versi terbit. Sunting bagian yang perlu diperbaiki.");
       await refresh();
@@ -572,6 +623,11 @@ export function ProgramRevisionPanel({
       </div>
 
       {/* ---------------------- Mulai revisi ---------------------- */}
+      {/*
+        Tombol "Ajukan revisi" hanya butuh TIDAK ADA revisi aktif. Revisi yang
+        ditolak sengaja tidak dihitung: yang ditawarkan kepadanya adalah "Buka
+        penyuntingan" lalu "Ajukan ulang" pada baris yang sama.
+      */}
       {serverCanManage && !running ? (
         <div className="mt-4">
           <button
@@ -629,18 +685,43 @@ export function ProgramRevisionPanel({
                 className={BTN_CLEAN_SECONDARY}
               >
                 <PenLine className="h-4 w-4" aria-hidden />
-                {cmsRevisionIsEditable(running.publicationStatus)
-                  ? "Buka penyuntingan revisi"
-                  : "Lihat isi revisi"}
+                {running.publicationStatus === "REJECTED"
+                  ? "Perbaiki & ajukan ulang"
+                  : cmsRevisionIsEditable(running.publicationStatus)
+                    ? "Buka penyuntingan revisi"
+                    : "Lihat isi revisi"}
               </button>
             )}
           </div>
 
-          {running.publicationStatus === "REJECTED" && running.rejectionReason ? (
-            <p className="rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700">
-              <span className="font-semibold">Catatan penolakan:</span>{" "}
-              {running.rejectionReason}
-            </p>
+          {running.publicationStatus === "REJECTED" ? (
+            <div className="rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5">
+              <p className="text-xs leading-relaxed text-red-700">
+                <span className="font-semibold">Catatan penolakan:</span>{" "}
+                {running.rejectionReason ?? "Tidak ada catatan yang tersimpan."}
+              </p>
+              {/*
+                Jalur perbaikan pada BARIS YANG SAMA (D15). Baris ini tidak
+                dihapus dan tidak diganti; yang berubah nanti hanya isinya dan
+                statusnya saat diajukan ulang, sehingga histori penolakannya
+                tetap terbaca.
+              */}
+              <p className="mt-2 text-xs leading-relaxed text-red-700">
+                Perbaiki bagian yang diminta, lalu ajukan ulang dari baris ini. Versi
+                terbit tetap tayang sampai revisi perbaikannya disetujui.
+              </p>
+              {!editing && serverCanManage ? (
+                <button
+                  type="button"
+                  onClick={() => setOpenRevisionId(running.id)}
+                  disabled={busyNow}
+                  className={`${BTN_CLEAN_PRIMARY} mt-2`}
+                >
+                  <PenLine className="h-4 w-4" aria-hidden />
+                  Perbaiki revisi ini
+                </button>
+              ) : null}
+            </div>
           ) : null}
 
           <p className="text-xs leading-relaxed text-slate-500">
@@ -801,7 +882,11 @@ export function ProgramRevisionPanel({
                   ) : (
                     <Send className="h-4 w-4" aria-hidden />
                   )}
-                  {busy === "submit" ? "Mengajukan..." : "Ajukan ke admin global"}
+                  {busy === "submit"
+                    ? "Mengajukan..."
+                    : running.publicationStatus === "REJECTED"
+                      ? "Ajukan ulang ke admin global"
+                      : "Ajukan ke admin global"}
                 </button>
                 <p className="text-xs leading-relaxed text-slate-500">
                   {dirty
@@ -845,6 +930,15 @@ export function ProgramRevisionPanel({
                       program={program}
                       canManage={serverCanManage && editable}
                       role="SEKRETARIS_DIVISI"
+                      /*
+                       * Awalan id per CAKUPAN (T07 / #137, OBS-1). Halaman detail
+                       * merender panel dokumen live DI ATAS panel revisi ini, jadi
+                       * id tetap akan menggandakan `proker-proposal`/`proker-lpj`:
+                       * setiap `<label for>` menunjuk dua input dan galat satu
+                       * panel terbaca dari panel lain. Id revisi diikutkan supaya
+                       * awalan ini juga unik bila beberapa revisi ditampilkan.
+                       */
+                      idPrefix={`proker-rev-${editing.id}`}
                     />
                   </div>
                 </div>
@@ -871,7 +965,14 @@ export function ProgramRevisionPanel({
           ) : null}
 
           {/* ------------------- Keputusan admin ------------------- */}
-          {state?.canManage && program.publicationStatus === "PUBLISHED" && serverCanManage ? (
+          {/*
+            Gerbang keputusan memakai sinyal peran EKSPLISIT (`canDecide`), bukan
+            `state.canManage`. `canManage` berarti "pemilik atau Admin Global",
+            jadi memakainya di sini menampilkan tombol Setujui/Tolak kepada
+            pemilik yang kliknya pasti ditolak 403 (D11). Server tetap
+            otoritatif: menyembunyikan tombol hanya mencegah tawaran palsu.
+          */}
+          {canDecide && program.publicationStatus === "PUBLISHED" && serverCanManage ? (
             <div className={`${SURFACE_MUTED} p-4`}>
               <h3 className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                 <FileText className="h-3.5 w-3.5 text-genbi-blue" aria-hidden />

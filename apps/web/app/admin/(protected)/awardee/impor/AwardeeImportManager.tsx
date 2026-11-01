@@ -402,7 +402,16 @@ export function AwardeeImportManager({
 
   const hasPreview = preview !== null;
 
-  const problemCount = countBlockingRows(preview?.rows ?? []);
+  /**
+   * Jumlah baris bermasalah yang menghalangi commit.
+   *
+   * Sumbernya adalah detail TERBARU dari server (`detail.rows`), bukan respons
+   * unggah: respons unggah tidak pernah disegarkan, sehingga setelah pemetaan
+   * disimpan ia masih melaporkan klasifikasi lama dan tombol simpan tetap mati
+   * walaupun server sudah menyatakan batch siap (F2b). Respons unggah hanya
+   * dipakai sebagai cadangan selagi detail belum termuat.
+   */
+  const problemCount = countBlockingRows(detail?.rows ?? preview?.rows ?? []);
 
   /**
    * Nilai Divisi yang masih harus diputuskan operator.

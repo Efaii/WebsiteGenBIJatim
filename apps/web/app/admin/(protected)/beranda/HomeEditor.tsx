@@ -14,11 +14,14 @@ import { Portal } from "@/components/home/Portal";
 import { News } from "@/components/home/News";
 import { FAQ } from "@/components/home/FAQ";
 import { buildHomeSections } from "@/lib/home-content";
+import { homeContent } from "@/content/home";
 import {
   clearHomeMedia,
   updateHomeContent,
   uploadHomeMedia,
   type HomeContentResponse,
+  type HomePilarItemContent,
+  type HomeStoryMilestoneContent,
 } from "@/lib/services/home-content.service";
 import type { PublicNewsSummary } from "@/lib/services/news.service";
 import type { CommissariatItem, FAQItem } from "@/types/home.types";
@@ -36,6 +39,67 @@ const EMPTY_HERO = {
 
 const wordCount = (value: string) =>
   value.trim().split(/\s+/).filter(Boolean).length;
+
+/*
+ * Jumlah kartu Pilar dan milestone Sejarah memang STATIS di desain Beranda —
+ * teks bantuan di halaman ini pun mengatakannya. Karena itu angkanya diambil
+ * dari kamus konten statis, bukan ditulis ulang sebagai angka lepas, supaya
+ * editor dan validasi tidak pernah berbeda pendapat.
+ */
+const PILAR_SLOTS = homeContent.pilar.items.length;
+const STORY_SLOTS = homeContent.story.milestones.length;
+
+/**
+ * Lengkapi slot statis yang belum ada di data server.
+ *
+ * Kenapa perlu: kedua bagian itu dirender dengan MEMETAKAN isi data, sementara
+ * tombol Simpan menuntut `items.length === 3` dan `milestones.length === 4`.
+ * Kalau server mengembalikan lebih sedikit — termasuk nol, yang terjadi saat
+ * konten Beranda belum pernah di-seed — tidak ada satu pun input yang dirender
+ * untuk bagian itu, sehingga syaratnya mustahil dipenuhi dan halaman Beranda
+ * tidak akan pernah bisa disimpan. Slot kosong ini memberi operator jalan
+ * mengisinya lewat UI.
+ */
+const padPilarItems = (
+  items: HomePilarItemContent[],
+): HomePilarItemContent[] =>
+  Array.from({ length: PILAR_SLOTS }, (_, index) => {
+    const existing =
+      items.find((item) => item.position === index + 1) ?? items[index];
+    return {
+      position: index + 1,
+      title: existing?.title ?? "",
+      description: existing?.description ?? "",
+      points:
+        existing?.points && existing.points.length > 0
+          ? existing.points
+          : ["", "", ""],
+      image: existing?.image ?? null,
+    };
+  });
+
+const padStoryMilestones = (
+  milestones: HomeStoryMilestoneContent[],
+): HomeStoryMilestoneContent[] =>
+  Array.from({ length: STORY_SLOTS }, (_, index) => {
+    const existing =
+      milestones.find((item) => item.position === index + 1) ??
+      milestones[index];
+    return {
+      position: index + 1,
+      title: existing?.title ?? "",
+      description: existing?.description ?? "",
+    };
+  });
+
+/** Draft dan baseline sama-sama dilengkapi, jadi `dirty` tetap false saat muat. */
+const withStaticSlots = (
+  content: HomeContentResponse,
+): HomeContentResponse => ({
+  ...content,
+  pilar: { items: padPilarItems(content.pilar?.items ?? []) },
+  story: { milestones: padStoryMilestones(content.story?.milestones ?? []) },
+});
 
 const extractErrorMessage = (error: unknown): string => {
   if (typeof error === "object" && error !== null) {
@@ -68,8 +132,17 @@ export function HomeEditor({
   news,
   faqs,
 }: Props) {
-  const [draft, setDraft] = useState<HomeContentResponse>(initialContent);
-  const [saved, setSaved] = useState<HomeContentResponse>(initialContent);
+  /*
+   * Draft DAN baseline memakai konten yang sudah dilengkapi slot statis, supaya
+   * `dirty` tetap false saat halaman dimuat (kalau hanya draft yang dilengkapi,
+   * halaman akan langsung dianggap "ada perubahan belum disimpan").
+   */
+  const [draft, setDraft] = useState<HomeContentResponse>(() =>
+    withStaticSlots(initialContent),
+  );
+  const [saved, setSaved] = useState<HomeContentResponse>(() =>
+    withStaticSlots(initialContent),
+  );
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
     "idle",
   );
@@ -85,26 +158,46 @@ export function HomeEditor({
     hero.heading.line2.trim().length > 0 &&
     heroWords > 0 &&
     heroWords <= HERO_DESCRIPTION_MAX_WORDS;
+  /*
+   * Bagian yang isinya STATIS jumlahnya (Pilar, Sejarah) hanya boleh menahan
+   * Simpan kalau operator memang sedang mengisinya. Kalau tidak ada satu pun
+   * field terisi, bagian itu tidak dikirim dan tidak divalidasi — kalau tidak,
+   * sekadar memperbaiki satu kata di hero menuntut 15 field Pilar ikut diisi,
+   * dan halaman publik justru berisiko tertimpa kartu kosong.
+   */
+  const pilarAuthored = draft.pilar.items.some(
+    (item) =>
+      item.title.trim().length > 0 ||
+      item.description.trim().length > 0 ||
+      item.points.some((point) => point.trim().length > 0),
+  );
+  const storyAuthored = draft.story.milestones.some(
+    (milestone) =>
+      milestone.title.trim().length > 0 ||
+      milestone.description.trim().length > 0,
+  );
   const storyValid =
-    draft.story.milestones.length === 4 &&
-    draft.story.milestones.every(
-      (milestone) =>
-        milestone.title.trim().length > 0 &&
-        milestone.description.trim().length > 0,
-    );
+    !storyAuthored ||
+    (draft.story.milestones.length === STORY_SLOTS &&
+      draft.story.milestones.every(
+        (milestone) =>
+          milestone.title.trim().length > 0 &&
+          milestone.description.trim().length > 0,
+      ));
   const aboutValid =
     (draft.about?.paragraphLead.trim().length ?? 0) > 0 &&
     (draft.about?.paragraph.trim().length ?? 0) > 0 &&
     (draft.about?.emphasis.trim().length ?? 0) > 0;
   const pilarValid =
-    draft.pilar.items.length === 3 &&
-    draft.pilar.items.every(
-      (item) =>
-        item.title.trim().length > 0 &&
-        item.description.trim().length > 0 &&
-        item.points.length === 3 &&
-        item.points.every((point) => point.trim().length > 0),
-    );
+    !pilarAuthored ||
+    (draft.pilar.items.length === PILAR_SLOTS &&
+      draft.pilar.items.every(
+        (item) =>
+          item.title.trim().length > 0 &&
+          item.description.trim().length > 0 &&
+          item.points.length === 3 &&
+          item.points.every((point) => point.trim().length > 0),
+      ));
   const dirty = useMemo(
     () => JSON.stringify(draft) !== JSON.stringify(saved),
     [draft, saved],
@@ -362,31 +455,44 @@ export function HomeEditor({
           paragraph: draft.about?.paragraph ?? "",
           emphasis: draft.about?.emphasis ?? "",
         },
-        pilar: {
-          items: draft.pilar.items.map(
-            ({ position, title, description, points }) => ({
-              position,
-              title,
-              description,
-              points,
-            }),
-          ),
-        },
-        story: {
-          milestones: draft.story.milestones.map(
-            ({ position, title, description }) => ({
-              position,
-              title,
-              description,
-            }),
-          ),
-        },
+        /* Hanya kirim bagian statis kalau operator memang mengisinya. */
+        ...(pilarAuthored
+          ? {
+              pilar: {
+                items: draft.pilar.items.map(
+                  ({ position, title, description, points }) => ({
+                    position,
+                    title,
+                    description,
+                    points,
+                  }),
+                ),
+              },
+            }
+          : {}),
+        ...(storyAuthored
+          ? {
+              story: {
+                milestones: draft.story.milestones.map(
+                  ({ position, title, description }) => ({
+                    position,
+                    title,
+                    description,
+                  }),
+                ),
+              },
+            }
+          : {}),
         ...(Object.keys(mediaAltUpdates).length > 0
           ? { media: mediaAltUpdates }
           : {}),
       });
-      setDraft(updated);
-      setSaved(updated);
+      /*
+       * Respons server bisa kembali tanpa slot statis (bagian itu tidak dikirim),
+       * jadi keduanya dilengkapi lagi supaya editor tetap punya field untuk diisi.
+       */
+      setDraft(withStaticSlots(updated));
+      setSaved(withStaticSlots(updated));
       setStatus("saved");
     } catch (error) {
       setStatus("error");

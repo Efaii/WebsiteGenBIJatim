@@ -32,6 +32,7 @@ import {
   TABLE_ROW,
 } from "@/app/admin/ui";
 import { CredentialDisclosureDialog } from "../sistem/akun/CredentialDisclosureDialog";
+import { notifyDivisionReadinessChanged } from "./division-readiness-signal";
 
 /*
  * Panel pengajuan akun Sekretaris divisi (tiket #119 / T05).
@@ -216,6 +217,9 @@ export function AccountRequestPanel() {
             : `Pengajuan akun untuk Divisi "${divisionName}" terkirim dan menunggu keputusan Admin Global.`,
         );
         await load();
+        // Kartu kesiapan Divisi di halaman yang sama membaca angkanya dari
+        // server; beri tahu supaya tidak menampilkan "0 pengajuan" yang basi.
+        notifyDivisionReadinessChanged();
         router.refresh();
       } catch (err) {
         setError(extractMessage(err));

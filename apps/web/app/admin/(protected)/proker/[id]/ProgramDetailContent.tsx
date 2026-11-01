@@ -115,6 +115,13 @@ export default async function AdminProgramDetailContent({
         <ProgramRevisionPanel
           program={program}
           canManage={program.canWrite === true}
+          /*
+           * Sinyal peran approver dikirim EKSPLISIT dari sesi (T07 / #137).
+           * Halaman inilah yang tahu peran sebenarnya; panel tidak boleh
+           * menyimpulkannya dari `canManage`, karena pemilik Program Kerja juga
+           * `canManage` tetapi keputusannya pasti ditolak 403.
+           */
+          canDecide={canApprove}
           disabledReason={
             !periodOpen
               ? "Periode penugasan sudah ditutup: revisi tidak dapat dibuat lagi, dan histori hanya dapat dibaca. Koreksi periode tertutup adalah tindakan Admin Global yang terpisah."

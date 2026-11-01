@@ -168,8 +168,14 @@ strict_1.default.match(service, /promotionCleanupCandidates/, 'kandidat pembersi
 /* -------------------------------------------------------------------------- */
 strict_1.default.match(controller, /const PROGRAM_ARTIFACT_PROMOTION_SEAM: ProgramArtifactPromotionSeam = \{\s*promote: promoteProgramArtifactsForRevision,\s*rollback: rollbackProgramArtifactsForRevision,?\s*\}/, 'seam promosi dokumen menyusun fungsi T11 yang sudah ada');
 strict_1.default.match(controller, /import \{[\s\S]*?promoteProgramRevision[\s\S]*?\} from '\.\.\/services\/program-revision\.service'/, 'controller memakai service promosi, bukan menulis pipeline kedua');
-strict_1.default.match(service, /writeProgramMediaFile\(/, 'berkas publikasi ditulis lewat penolong storage T10');
-strict_1.default.match(service, /resolveProgramMediaFile\(/, 'berkas staging dibaca lewat penolong resolusi T10, bukan path yang disusun sendiri');
+/*
+ * Sejak #135 jalur revisi TIDAK boleh menyimpan salinan langkah staging →
+ * publik sendiri: salinan itu menelan berkas sumber yang tidak terbaca dan
+ * tetap menulis baris `PUBLIC` yang menunjuk kunci staging. Karena itu yang
+ * diperiksa sekarang adalah PRIMITIF BERSAMA-nya, bukan penolong tingkat rendah.
+ */
+strict_1.default.match(service, /publishStagedProgramMediaFile\(/, 'berkas publikasi revisi memakai primitif promosi bersama T10, bukan salinan kedua');
+strict_1.default.doesNotMatch(service, /writeProgramMediaFile\(|resolveProgramMediaFile\(/, 'jalur revisi tidak boleh menyalin langkah storage T10 sendiri lagi');
 strict_1.default.match(service, /legacyPhotoPaths\(/, 'cermin foto warisan memakai penolong T10, bukan enumerasi kolom sendiri');
 strict_1.default.match(service, /planLegacyPhotoMirror\(/, 'cermin `foto1..foto6` ditulis saat promosi karena `applyGalleryWrite` melewatkannya untuk cakupan revisi');
 /* -------------------------------------------------------------------------- */

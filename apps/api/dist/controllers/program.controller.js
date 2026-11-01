@@ -581,7 +581,13 @@ const createProgramRevision = async (req, res) => prisma_1.prisma
          */
         activeClaimKey: (0, program_revision_1.programRevisionClaimKey)(program.id),
     };
-    applySchedule(data, scheduleWriteOrThrow(program, input));
+    // A new revision inherits the published schedule when the caller did
+    // not edit it; omitting the schedule must not create an incomplete row.
+    applySchedule(data, (0, program_revision_service_1.programRevisionScheduleMerge)({
+        current: null,
+        planned: scheduleWriteOrThrow(program, input),
+        inheritFrom: program,
+    }));
     const created = await tx.programKerjaRevision.create({
         data: data,
         select: {
@@ -812,7 +818,13 @@ const updateProgramRevision = async (req, res) => prisma_1.prisma
         throw new api_error_1.ApiError('CONFLICT', `Revisi berstatus ${revision.publicationStatus} tidak dapat disunting lagi. Tunggu keputusan reviewer, lalu ajukan revisi baru bila masih perlu perubahan.`, 409);
     const input = readWriteInput(req.body ?? {});
     const data = planTextWrite(input);
-    applySchedule(data, scheduleWriteOrThrow(revision, input));
+    // Repair schedule-less rows from earlier versions without retyping;
+    // an existing revision schedule remains authoritative.
+    applySchedule(data, (0, program_revision_service_1.programRevisionScheduleMerge)({
+        current: revision,
+        planned: scheduleWriteOrThrow(revision, input),
+        inheritFrom: revision.programKerja,
+    }));
     const updated = await tx.programKerjaRevision.update({
         where: { id: revision.id },
         data: {
@@ -1234,6 +1246,14 @@ const getProgramRevisionState = async (req, res) => {
         },
         orderBy: { updatedAt: 'desc' },
     }));
+    const ownerRows = (await db.programKerjaRevision.findMany({
+        where: {
+            programKerjaId: program.id,
+            cancelledAt: null,
+            publicationStatus: { in: [...program_revision_service_1.OWNER_VISIBLE_PROGRAM_REVISION_STATUSES] },
+        },
+        orderBy: { updatedAt: 'desc' },
+    }));
     const historyRows = (await db.programKerjaRevision.findMany({
         where: {
             programKerjaId: program.id,
@@ -1307,6 +1327,19 @@ const getProgramRevisionState = async (req, res) => {
             proposal,
         });
     }
+    const rejected = [];
+    for (const row of (0, program_revision_service_1.programRevisionOwnerReadPartition)(ownerRows).rejected) {
+        const proposal = await proposalFor(row);
+        rejected.push({
+            id: row.id,
+            publicationStatus: row.publicationStatus,
+            rejectionReason: row.rejectionReason,
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt,
+            diff: proposal.diff,
+            proposal,
+        });
+    }
     const history = [];
     for (const row of historyRows) {
         /*
@@ -1339,6 +1372,7 @@ const getProgramRevisionState = async (req, res) => {
         programId: program.id,
         programPublicationStatus: program.publicationStatus,
         canManage,
+        rejected,
         live: {
             gallery: liveGallery.gallery,
             cover: liveGallery.cover,
@@ -1582,40 +1616,72 @@ const buildProgramPublishClaim = (input) => ({
     data: { publicationStatus: client_1.PublicationStatus.PUBLISHED, rejectionReason: null },
 });
 exports.buildProgramPublishClaim = buildProgramPublishClaim;
-const publishProgram = async (req, res) => prisma_1.prisma
-    .$transaction(async (tx) => {
-    const program = await tx.programKerja.findUnique({ where: { id: req.params.id } });
-    if (!program)
-        throw new api_error_1.ApiError('NOT_FOUND', 'Program Kerja not found.', 404);
-    assertProgramOwner(req, program);
-    await (0, period_lifecycle_service_1.assertPeriodMutationAccess)(req.cmsSession, {
-        commissariatId: program.commissariatId,
-        periodId: program.periodId ?? undefined,
-        divisionId: program.divisionId ?? undefined,
-    }, tx);
+const publishProgram = async (req, res) => {
     /*
-     * Penerbitan tetap milik admin global; Program Kerja lama hasil
-     * rekonsiliasi tidak punya jalur keputusan sama sekali (sudah PUBLISHED
-     * sejak awal).
+     * Berkas publik ditulis DI DALAM transaksi, sedangkan rollback database tidak
+     * mengembalikan berkas. Hasil promosi karena itu disimpan di LUAR transaksi
+     * supaya berkas yang sudah ditulis tetap dapat dibersihkan ketika transaksi
+     * gagal setelah promosi berhasil (mis. audit gagal) — kalau tidak, storage
+     * publik menyimpan berkas yatim (#135).
      */
-    (0, status_transitions_1.assertProgramRoleTransition)(req.cmsSession.cmsAccount.role, client_1.PublicationStatus.PUBLISHED);
-    const claim = (0, exports.buildProgramPublishClaim)({ programId: program.id });
-    const result = await tx.programKerja.updateMany(claim);
-    if (result.count !== 1)
-        throw await programTransitionConflict(program.id, client_1.PublicationStatus.PUBLISHED, tx);
-    await tx.auditEvent.create({
-        data: {
-            cmsAccountId: req.cmsSession.cmsAccountId,
-            action: client_1.PublicationStatus.PUBLISHED,
-            entity: 'PROGRAM',
-            entityId: program.id,
-            oldStatus: program.publicationStatus,
-            newStatus: client_1.PublicationStatus.PUBLISHED,
-        },
+    let promotedFiles = [];
+    const result = await prisma_1.prisma
+        .$transaction(async (tx) => {
+        const program = await tx.programKerja.findUnique({ where: { id: req.params.id } });
+        if (!program)
+            throw new api_error_1.ApiError('NOT_FOUND', 'Program Kerja not found.', 404);
+        assertProgramOwner(req, program);
+        await (0, period_lifecycle_service_1.assertPeriodMutationAccess)(req.cmsSession, {
+            commissariatId: program.commissariatId,
+            periodId: program.periodId ?? undefined,
+            divisionId: program.divisionId ?? undefined,
+        }, tx);
+        /*
+         * Penerbitan tetap milik admin global; Program Kerja lama hasil
+         * rekonsiliasi tidak punya jalur keputusan sama sekali (sudah PUBLISHED
+         * sejak awal).
+         */
+        (0, status_transitions_1.assertProgramRoleTransition)(req.cmsSession.cmsAccount.role, client_1.PublicationStatus.PUBLISHED);
+        const claim = (0, exports.buildProgramPublishClaim)({ programId: program.id });
+        const result = await tx.programKerja.updateMany(claim);
+        if (result.count !== 1)
+            throw await programTransitionConflict(program.id, client_1.PublicationStatus.PUBLISHED, tx);
+        /*
+         * PROMOSI MEDIA (T05 / #135).
+         *
+         * Draft menyimpan dokumentasinya sebagai baris `STAGED` di storage privat.
+         * Tanpa langkah ini penerbitan hanya mengubah status: baris tetap staging,
+         * proyeksi publik (yang hanya memakai baris `PUBLIC`) jatuh ke galeri
+         * warisan kosong, dan dokumentasi yang sudah diunggah tidak pernah tayang
+         * (D13). Primitif promosi yang sama juga dipakai jalur penerbitan revisi,
+         * sehingga cermin `foto1..foto6` selalu berisi kunci PUBLIK.
+         */
+        const mediaPromotion = await (0, program_media_service_1.promoteProgramScopeMedia)({
+            tx,
+            program,
+            rows: await (0, program_media_service_1.loadProgramMediaRows)(tx, program.id, null),
+        });
+        promotedFiles = mediaPromotion.files;
+        await tx.auditEvent.create({
+            data: {
+                cmsAccountId: req.cmsSession.cmsAccountId,
+                action: client_1.PublicationStatus.PUBLISHED,
+                entity: 'PROGRAM',
+                entityId: program.id,
+                oldStatus: program.publicationStatus,
+                newStatus: client_1.PublicationStatus.PUBLISHED,
+                metadata: { promotedMedia: mediaPromotion.promotedIds.length },
+            },
+        });
+        return tx.programKerja.findUnique({ where: { id: program.id } });
+    })
+        .catch(async (error) => {
+        // `tx` sudah mati di sini: pembersihan memakai klien Prisma biasa.
+        await (0, program_media_service_1.revertProgramMediaFilePromotion)({ db: prisma_1.prisma, files: promotedFiles });
+        throw error;
     });
-    return tx.programKerja.findUnique({ where: { id: program.id } });
-})
-    .then((result) => (0, request_context_middleware_1.sendSuccess)(res, result));
+    return (0, request_context_middleware_1.sendSuccess)(res, result);
+};
 exports.publishProgram = publishProgram;
 /** Teks terlihat dari HTML tersanitasi; `<p><br></p>` berarti "belum diisi". */
 const visibleRichText = (value) => (value ?? '')
@@ -1651,52 +1717,80 @@ const assertSubmittable = (program) => {
         throw new api_error_1.ApiError('VALIDATION_ERROR', 'Program Kerja belum lengkap untuk diajukan.', 400, fields);
 };
 exports.assertSubmittable = assertSubmittable;
-const transitionProgram = async (req, res) => prisma_1.prisma
-    .$transaction(async (tx) => {
-    const program = await tx.programKerja.findUnique({ where: { id: req.params.id } });
-    if (!program)
-        throw new api_error_1.ApiError('NOT_FOUND', 'Program Kerja not found.', 404);
-    const to = req.body.status;
-    if (!Object.values(client_1.PublicationStatus).includes(to))
-        throw new api_error_1.ApiError('VALIDATION_ERROR', 'Invalid publication status.', 400);
-    /*
-     * Peran diperiksa LEBIH DULU: sekretaris yang mencoba menyetujui tidak
-     * boleh menerima pesan tentang kelengkapan konten, karena persetujuan
-     * memang bukan kewenangannya.
-     */
-    (0, status_transitions_1.assertProgramRoleTransition)(req.cmsSession.cmsAccount.role, to);
-    assertProgramOwner(req, program);
-    await (0, period_lifecycle_service_1.assertPeriodMutationAccess)(req.cmsSession, {
-        commissariatId: program.commissariatId,
-        periodId: program.periodId ?? undefined,
-        divisionId: program.divisionId ?? undefined,
-    }, tx);
-    (0, status_transitions_1.assertPublicationTransition)(program.publicationStatus, to, req.body.rejectionReason);
-    // Pengajuan wajib lengkap; penerbitan/penolakan tidak memeriksa konten.
-    if (to === client_1.PublicationStatus.SUBMITTED)
-        (0, exports.assertSubmittable)(program);
-    const claim = (0, exports.buildProgramStatusClaim)({
-        programId: program.id,
-        expectedStatus: program.publicationStatus,
-        nextStatus: to,
-        rejectionReason: req.body.rejectionReason,
+const transitionProgram = async (req, res) => {
+    // Jalur penerbitan KEDUA: berkas publik yang sudah ditulis harus tetap dapat
+    // dibersihkan bila transaksi gagal setelah promosi (lihat publishProgram).
+    let promotedFiles = [];
+    const result = await prisma_1.prisma
+        .$transaction(async (tx) => {
+        const program = await tx.programKerja.findUnique({ where: { id: req.params.id } });
+        if (!program)
+            throw new api_error_1.ApiError('NOT_FOUND', 'Program Kerja not found.', 404);
+        const to = req.body.status;
+        if (!Object.values(client_1.PublicationStatus).includes(to))
+            throw new api_error_1.ApiError('VALIDATION_ERROR', 'Invalid publication status.', 400);
+        /*
+         * Peran diperiksa LEBIH DULU: sekretaris yang mencoba menyetujui tidak
+         * boleh menerima pesan tentang kelengkapan konten, karena persetujuan
+         * memang bukan kewenangannya.
+         */
+        (0, status_transitions_1.assertProgramRoleTransition)(req.cmsSession.cmsAccount.role, to);
+        assertProgramOwner(req, program);
+        await (0, period_lifecycle_service_1.assertPeriodMutationAccess)(req.cmsSession, {
+            commissariatId: program.commissariatId,
+            periodId: program.periodId ?? undefined,
+            divisionId: program.divisionId ?? undefined,
+        }, tx);
+        (0, status_transitions_1.assertPublicationTransition)(program.publicationStatus, to, req.body.rejectionReason);
+        // Pengajuan wajib lengkap; penerbitan/penolakan tidak memeriksa konten.
+        if (to === client_1.PublicationStatus.SUBMITTED)
+            (0, exports.assertSubmittable)(program);
+        const claim = (0, exports.buildProgramStatusClaim)({
+            programId: program.id,
+            expectedStatus: program.publicationStatus,
+            nextStatus: to,
+            rejectionReason: req.body.rejectionReason,
+        });
+        const result = await tx.programKerja.updateMany(claim);
+        if (result.count !== 1)
+            throw await programTransitionConflict(program.id, to, tx);
+        /*
+         * PROMOSI MEDIA (T05 / #135). Penerbitan lewat transisi `APPROVED →
+         * PUBLISHED` adalah jalur kedua yang juga mengubah status menjadi terbit,
+         * jadi ia memakai primitif promosi yang SAMA dengan `/publish`; tanpa itu
+         * dokumentasi draft tetap staging dan tidak pernah tayang (D13).
+         */
+        const mediaPromotion = to === client_1.PublicationStatus.PUBLISHED
+            ? await (0, program_media_service_1.promoteProgramScopeMedia)({
+                tx,
+                program,
+                rows: await (0, program_media_service_1.loadProgramMediaRows)(tx, program.id, null),
+            })
+            : null;
+        if (mediaPromotion)
+            promotedFiles = mediaPromotion.files;
+        await tx.auditEvent.create({
+            data: {
+                cmsAccountId: req.cmsSession.cmsAccountId,
+                action: to,
+                entity: 'PROGRAM',
+                entityId: program.id,
+                oldStatus: program.publicationStatus,
+                newStatus: to,
+                ...(mediaPromotion
+                    ? { metadata: { promotedMedia: mediaPromotion.promotedIds.length } }
+                    : {}),
+            },
+        });
+        return tx.programKerja.findUnique({ where: { id: program.id } });
+    })
+        .catch(async (error) => {
+        // `tx` sudah mati di sini: pembersihan memakai klien Prisma biasa.
+        await (0, program_media_service_1.revertProgramMediaFilePromotion)({ db: prisma_1.prisma, files: promotedFiles });
+        throw error;
     });
-    const result = await tx.programKerja.updateMany(claim);
-    if (result.count !== 1)
-        throw await programTransitionConflict(program.id, to, tx);
-    await tx.auditEvent.create({
-        data: {
-            cmsAccountId: req.cmsSession.cmsAccountId,
-            action: to,
-            entity: 'PROGRAM',
-            entityId: program.id,
-            oldStatus: program.publicationStatus,
-            newStatus: to,
-        },
-    });
-    return tx.programKerja.findUnique({ where: { id: program.id } });
-})
-    .then((result) => (0, request_context_middleware_1.sendSuccess)(res, result));
+    return (0, request_context_middleware_1.sendSuccess)(res, result);
+};
 exports.transitionProgram = transitionProgram;
 /**
  * Status pelaksanaan.
@@ -2564,6 +2658,25 @@ const uploadProgramMedia = async (req, res) => {
                     sortOrder: existing.length,
                 },
             });
+            /*
+             * Unggahan PERTAMA sudah menjadikan galeri ini galeri KELOLAAN, dan itu
+             * harus tercatat pada baris program di transaksi yang sama.
+             *
+             * Proyeksi CMS memutuskan lewat `program.hasManagedGallery` apakah baris
+             * kelolaan otoritatif atau galeri warisan yang dipakai. Tanpa penulisan
+             * ini, operator mengunggah enam gambar, setiap berkas dilaporkan
+             * "Berhasil", tetapi panel tetap memproyeksikan galeri warisan dan
+             * menampilkan `0 dari 6` (D10) — dan penerbitan tidak pernah
+             * mempromosikan dokumentasi itu ke permukaan publik (D13).
+             *
+             * Hanya untuk cakupan program: flag ini milik baris terbit, dan unggahan
+             * pada revisi yang belum disetujui tidak boleh mengubahnya.
+             */
+            if (scope.revisionId === null && !program.hasManagedGallery) {
+                await (0, program_media_service_1.markGalleryAsManaged)(tx, program.id);
+                // Project the same state just persisted, not the pre-upload flag.
+                program.hasManagedGallery = true;
+            }
             const rows = await (0, program_media_service_1.loadProgramMediaRows)(tx, program.id, scope.revisionId);
             const photos = await loadProgramLegacyPhotos(tx, program.id);
             const projection = projectCmsProgramMedia({
@@ -2774,6 +2887,16 @@ const serveProgramMediaFile = async (req, res) => {
     if (!absolute)
         throw new api_error_1.ApiError('NOT_FOUND', 'Berkas gambar tidak tersedia.', 404);
     res.setHeader('Cache-Control', 'private, no-store');
+    /*
+     * Permukaan web hidup di origin BERBEDA dari API, jadi CORP `same-origin`
+     * bawaan helmet MEMBLOKIR gambar ini di peramban
+     * (`ERR_BLOCKED_BY_RESPONSE.NotSameOrigin`) walaupun responsnya 200 — tepat
+     * gejala thumbnail 0x0 di panel galeri admin. Respons ini tetap bergerbang
+     * sesi, kepemilikan, dan cakupan, serta `private, no-store`; membukanya untuk
+     * disematkan TIDAK membocorkan apa pun ke pihak ketiga karena cookie sesi
+     * `SameSite=lax` tidak ikut pada permintaan lintas-situs.
+     */
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     return res.sendFile(absolute, (error) => {
         if (error && !res.headersSent)
             res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Berkas gambar tidak tersedia.' } });

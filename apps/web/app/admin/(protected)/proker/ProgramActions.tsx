@@ -162,7 +162,16 @@ export function ProgramActions({
       )}
 
       {error && (
-        <p className="mt-3 rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700">
+        /*
+         * Galat transisi WAJIB diumumkan (OBS-2 / T07 #137). Tanpa `role="alert"`
+         * penolakan server hanya muncul secara visual: pengguna pembaca layar
+         * menekan "Ajukan untuk terbit", tidak mendengar apa pun, dan tombolnya
+         * kembali seperti semula — seolah tidak terjadi apa-apa.
+         */
+        <p
+          role="alert"
+          className="mt-3 rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700"
+        >
           {error}
         </p>
       )}

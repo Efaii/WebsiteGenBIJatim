@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.constantTimeEqual = exports.latestDeliveryStatusByTarget = exports.findDeliveryForRecipient = exports.finishCredentialDisclosure = exports.readDisclosedCredential = exports.openCredentialDisclosure = exports.expireStaleDeliveries = exports.revokeDeliveriesForRecipient = exports.revokeDeliveriesForTarget = exports.eraseDeliveryMaterial = exports.createCredentialDelivery = exports.deliveryStatusOf = exports.toDeliveryMetadata = exports.requireCredentialDeliveryConfig = exports.hashRequestFingerprint = exports.hashOperationKey = exports.generateTemporaryPassword = exports.MAX_SAME_SESSION_DISCLOSURES = void 0;
+exports.constantTimeEqual = exports.latestDeliveryStatusByTarget = exports.findDeliveryForRecipient = exports.finishCredentialDisclosure = exports.readDisclosedCredential = exports.openCredentialDisclosure = exports.expireStaleDeliveries = exports.revokeDeliveriesForRecipient = exports.revokeDeliveriesForTarget = exports.eraseDeliveryMaterial = exports.createCredentialDelivery = exports.effectiveDeliveryMetadata = exports.deliveryStatusOf = exports.toDeliveryMetadata = exports.requireCredentialDeliveryConfig = exports.hashRequestFingerprint = exports.hashOperationKey = exports.generateTemporaryPassword = exports.MAX_SAME_SESSION_DISCLOSURES = void 0;
 exports.throwDisclosureDenial = throwDisclosureDenial;
 const node_crypto_1 = require("node:crypto");
 const api_error_1 = require("../lib/api-error");
@@ -102,6 +102,24 @@ const deliveryStatusOf = (delivery, now = new Date()) => (0, credential_delivery
     disclosureExpiresAt: delivery.disclosureExpiresAt,
 }, now);
 exports.deliveryStatusOf = deliveryStatusOf;
+/**
+ * Metadata kredensial dengan status EFEKTIF menurut waktu, bukan kolom
+ * tersimpan.
+ *
+ * Kolom `status` hanya berubah ketika ada penulisan (reset, disable, penutupan
+ * sesi, pembersihan oportunistik). Sebuah delivery yang sudah lewat
+ * `expiresAt`/`disclosureExpiresAt` tetap terbaca `AVAILABLE`/`DISCLOSING`
+ * sampai ada penulisan berikutnya — dan pembacaan itu yang membuat UI
+ * menawarkan membuka kredensial yang sebenarnya sudah kedaluwarsa (defect B5).
+ * Semua permukaan BACA memakai fungsi ini supaya "ditawarkan untuk dibuka"
+ * selalu berarti "masih berlaku sekarang". Penulisan tetap memakai aturan
+ * terkunci di `openCredentialDisclosure`/`finishCredentialDisclosure`.
+ */
+const effectiveDeliveryMetadata = (delivery, now = new Date()) => ({
+    ...(0, exports.toDeliveryMetadata)(delivery),
+    status: (0, exports.deliveryStatusOf)(delivery, now),
+});
+exports.effectiveDeliveryMetadata = effectiveDeliveryMetadata;
 /**
  * Buat satu delivery terenkripsi. Wajib dipanggil di dalam transaksi kanonik
  * yang juga menulis akun/password, sehingga kegagalan enkripsi tidak pernah
@@ -415,10 +433,13 @@ exports.findDeliveryForRecipient = findDeliveryForRecipient;
  * untuk membedakan "kredensial tersedia" dari "sudah selesai" dan "wajib ganti
  * password". Tidak pernah memuat ciphertext.
  *
+ * Status yang dikembalikan adalah status EFEKTIF menurut waktu, sehingga baris
+ * yang sudah lewat batas tidak pernah ditawarkan untuk dibuka (B5).
+ *
  * Pemanggil dapat mengirim klien biasa maupun `tx`; hanya delegate
  * `credentialDelivery` yang dibutuhkan.
  */
-const latestDeliveryStatusByTarget = async (db, targetAccountIds) => {
+const latestDeliveryStatusByTarget = async (db, targetAccountIds, now = new Date()) => {
     if (targetAccountIds.length === 0)
         return new Map();
     const rows = await db.credentialDelivery.findMany({
@@ -428,7 +449,7 @@ const latestDeliveryStatusByTarget = async (db, targetAccountIds) => {
     const map = new Map();
     for (const row of rows)
         if (!map.has(row.targetAccountId))
-            map.set(row.targetAccountId, (0, exports.toDeliveryMetadata)(row));
+            map.set(row.targetAccountId, (0, exports.effectiveDeliveryMetadata)(row, now));
     return map;
 };
 exports.latestDeliveryStatusByTarget = latestDeliveryStatusByTarget;

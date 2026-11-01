@@ -546,6 +546,12 @@ export const assertGalleryCapacity = (
  * historis". Berkasnya sendiri tidak pernah disentuh fungsi ini; baris
  * `ProgramKerjaPhoto` juga tidak pernah dihapus, sehingga arsip tetap utuh
  * sekalipun jumlahnya melebihi enam dan sebagian tidak lagi muat di kolom.
+ *
+ * KUNCI STAGING TIDAK PERNAH MASUK CERMIN. `foto1..foto6` dibaca juga oleh
+ * pemanggil lama yang TIDAK memakai proyeksi galeri kelolaan, dan kunci staging
+ * (`program/{id}/...`) menunjuk storage privat tanpa URL publik. Menulisnya ke
+ * cermin akan menjadi gambar rusak pada proyeksi warisan (D13), jadi anggota
+ * yang belum dipromosikan dilewati — sisa slot tetap diisi path warisan.
  */
 export const planLegacyPhotoMirror = (
   members: Array<{ storageKey: string }>,
@@ -555,7 +561,7 @@ export const planLegacyPhotoMirror = (
   const seen = new Set<string>();
   const push = (value: string | null | undefined) => {
     const text = typeof value === 'string' ? value.trim() : '';
-    if (text.length === 0 || seen.has(text)) return;
+    if (text.length === 0 || seen.has(text) || isProgramMediaStagingKey(text)) return;
     seen.add(text);
     ordered.push(text);
   };

@@ -41,8 +41,48 @@ export type ReviewWorkspaceItem = {
   kind?: ReviewWorkspaceKind;
 };
 
+/**
+ * Kata-kata aksi persetujuan. Antrean yang BUKAN publikasi konten (mis. akun
+ * dan kredensial) memakai salinan sendiri supaya "menyetujui" tidak pernah
+ * terbaca sebagai "menerbitkan ke publik"; antrean konten tetap memakai kata
+ * baku yang sama seperti sebelumnya.
+ */
+export type ReviewWorkspaceApproveCopy = {
+  /** Label tombol keputusan utama. */
+  actionLabel: string;
+  /** Label tombol saat permintaan berjalan. */
+  busyLabel: string;
+  /** Kalimat konfirmasi; menerima item supaya judulnya tetap disebut. */
+  confirm: (item: ReviewWorkspaceItem) => ReactNode;
+  /** Label tombol pada langkah konfirmasi. */
+  confirmLabel: string;
+  /** Pesan sukses yang diumumkan after aksi selesai. */
+  success: (item: ReviewWorkspaceItem) => string;
+};
+
+/**
+ * Salinan baku untuk antrean publikasi konten. Nilai-nilai ini identik dengan
+ * teks yang dipakai sebelum salinan dapat dikonfigurasi, sehingga antrean
+ * Program Kerja/Berita/Awardee tidak berubah perilakunya.
+ */
+export const REVIEW_PUBLISH_COPY: ReviewWorkspaceApproveCopy = {
+  actionLabel: "Setujui & terbitkan",
+  busyLabel: "Menerbitkan...",
+  confirm: (item) => (
+    <>
+      Setujui &amp; terbitkan{" "}
+      <span className="font-semibold text-slate-900">&ldquo;{item.title}&rdquo;</span>?
+      Tindakan ini menayangkannya ke publik.
+    </>
+  ),
+  confirmLabel: "Ya, setujui & terbitkan",
+  success: (item) => `"${item.title}" berhasil diterbitkan.`,
+};
+
 export type ReviewWorkspaceProps = {
   items: ReviewWorkspaceItem[];
+  /** Kata-kata aksi persetujuan; default = salinan publikasi konten. */
+  approveCopy?: ReviewWorkspaceApproveCopy;
   kindLabel?: string;
   kindOptions?: Array<{ value: ReviewWorkspaceKind; label: string }>;
   searchPlaceholder?: string;
@@ -161,6 +201,7 @@ export function ReviewWorkspace({
   onApprove,
   onReject,
   onConflict,
+  approveCopy = REVIEW_PUBLISH_COPY,
 }: ReviewWorkspaceProps) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<ReviewWorkspaceKind | "ALL">("ALL");
@@ -237,18 +278,24 @@ export function ReviewWorkspace({
       await onApprove(item);
       setProcessedIds((ids) => [...ids, item.id]);
       focusNext(item.id);
-      setNotice(`"${item.title}" berhasil diterbitkan.`);
+      setNotice(approveCopy.success(item));
       void onRefresh?.();
     } catch (err) {
       const status = HTTP_STATUS(err);
       if (status === 409) {
-        // Reviewer lain sudah memproses; keluarkan dari antrean, jangan klaim sukses.
+        /*
+         * Konflik reviewer ATAU gerbang server menolak keputusan sementara
+         * pengajuan masih ada. Item TIDAK dikeluarkan dari antrean di sini:
+         * keputusan item adalah hak server, dan antrean yang disegarkan
+         * (`onRefresh`) akan menghapusnya bila memang sudah diputuskan, atau
+         * mempertahankannya bila masih PENDING. Mengeluarkannya sekarang akan
+         * menyembunyikan pengajuan yang masih menunggu hanya karena pesan
+         * konflik — persis cacat B4.
+         */
         const message =
           ERROR_MESSAGE(err) ?? "Pengajuan sudah diproses reviewer lain.";
         setConflictMessage(message);
         onConflict?.(message);
-        setProcessedIds((ids) => [...ids, item.id]);
-        focusNext(item.id);
       } else if (IS_NETWORK_FAILURE(err)) {
         setErrorMessage(
           "Tidak dapat memastikan hasilnya karena jaringan terputus. Antrean disegarkan; periksa status terbaru sebelum mengulang.",
@@ -289,12 +336,11 @@ export function ReviewWorkspace({
     } catch (err) {
       const status = HTTP_STATUS(err);
       if (status === 409) {
+        // Sama seperti approve: konflik TIDAK mengeluarkan item dari antrean.
         const message =
           ERROR_MESSAGE(err) ?? "Pengajuan sudah diproses reviewer lain.";
         setConflictMessage(message);
         onConflict?.(message);
-        setProcessedIds((ids) => [...ids, item.id]);
-        focusNext(item.id);
       } else if (IS_NETWORK_FAILURE(err)) {
         setErrorMessage(
           "Penolakan belum dapat dipastikan karena jaringan terputus. Antrean disegarkan; periksa status terbaru sebelum mengulang.",
@@ -322,11 +368,7 @@ export function ReviewWorkspace({
                 aria-hidden
               />
               <span>
-                Setujui &amp; terbitkan{" "}
-                <span className="font-semibold text-slate-900">
-                  &ldquo;{selected.title}&rdquo;
-                </span>
-                ? Tindakan ini menayangkannya ke publik.
+                {approveCopy.confirm(selected)}
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
@@ -339,7 +381,7 @@ export function ReviewWorkspace({
                 {busy === "approve" && (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                 )}
-                {busy === "approve" ? "Menerbitkan..." : "Ya, setujui & terbitkan"}
+                {busy === "approve" ? approveCopy.busyLabel : approveCopy.confirmLabel}
               </button>
               <button
                 type="button"
@@ -364,7 +406,7 @@ export function ReviewWorkspace({
               }}
               className={BTN_CLEAN_PRIMARY}
             >
-              Setujui &amp; terbitkan
+              {approveCopy.actionLabel}
             </button>
             <button
               type="button"
@@ -438,15 +480,6 @@ export function ReviewWorkspace({
           {notice}
         </p>
       ) : null}
-      {conflictMessage ? (
-        <p
-          className="mt-3 flex items-start gap-2 rounded-[6px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800"
-          role="alert"
-        >
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-          {conflictMessage}
-        </p>
-      ) : null}
       {errorMessage ? (
         <p
           className="mt-3 flex items-start gap-2 rounded-[6px] border border-red-200 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-700"
@@ -473,8 +506,12 @@ export function ReviewWorkspace({
                 setConfirming(false);
                 setRejecting(false);
                 setErrorMessage(null);
-                setConflictMessage(null);
                 setNotice(null);
+                /*
+                 * `conflictMessage` sengaja TIDAK dihapus di sini: pemberitahuan
+                 * konflik milik level halaman dan hanya boleh hilang ketika
+                 * pengguna menutupnya atau aksi baru benar-benar berhasil.
+                 */
               }}
               aria-current={isActive ? "true" : undefined}
               className={`w-full rounded-[8px] border px-3.5 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-genbi-blue/40 ${
@@ -561,6 +598,30 @@ export function ReviewWorkspace({
           lebih dulu
         </p>
       </section>
+
+      {/*
+       * Konflik keputusan (409) diumumkan di level HALAMAN, bukan hanya di
+       * dalam panel detail. Panel detail ikut ter-unmount begitu item terakhir
+       * keluar dari filter, dan pesan yang hanya hidup di sana akan hilang
+       * bersama itemnya — persis cacat B4. Banner ini tidak bergantung pada
+       * item mana pun yang terpilih.
+       */}
+      {conflictMessage ? (
+        <section
+          role="alert"
+          className="flex flex-wrap items-start gap-2 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span className="flex-1">{conflictMessage}</span>
+          <button
+            type="button"
+            onClick={() => setConflictMessage(null)}
+            className={BTN_CLEAN_SMALL}
+          >
+            Tutup pemberitahuan
+          </button>
+        </section>
+      ) : null}
 
       {loading ? (
         <section className={`${SURFACE} space-y-3 p-6`} aria-busy="true">

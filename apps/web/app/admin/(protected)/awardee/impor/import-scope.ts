@@ -74,12 +74,21 @@ export const commissariatOptionsFromPeriods = (
   return [...seen.entries()].map(([id, name]) => ({ id, name }));
 };
 
-/** Jumlah baris bermasalah pada pratinjau (peringatan UI). */
+/**
+ * Jumlah baris bermasalah pada pratinjau (peringatan UI).
+ *
+ * Menerima `string` — bukan union sempit — karena klasifikasi datang dari dua
+ * bentuk server yang berbeda: respons unggah (union sempit) dan detail terbaru
+ * (string). Keanggotaannya tetap diputuskan daftar klasifikasi penghalang yang
+ * sama, sejalan dengan `countBlockingClassificationRows` di API.
+ */
 export const countBlockingRows = (
-  rows: ReadonlyArray<{ classification: AwardeeImportRowClassification }>,
+  rows: ReadonlyArray<{ classification: string }>,
 ): number =>
   rows.filter((row) =>
-    BLOCKING_IMPORT_CLASSIFICATIONS.includes(row.classification),
+    (BLOCKING_IMPORT_CLASSIFICATIONS as readonly string[]).includes(
+      row.classification,
+    ),
   ).length;
 
 /** Pratinjau hanya sah untuk scope tempat ia dibuat. */

@@ -31,6 +31,7 @@ import {
   type CmsDivision,
   type CmsDivisionSetup,
 } from "@/lib/services/cms-master.service";
+import { subscribeDivisionReadiness } from "./division-readiness-signal";
 import {
   ADMIN_BADGE,
   BTN_CLEAN_DANGER,
@@ -223,6 +224,14 @@ export function DivisionManager({
     // Ringkasan galat difokuskan supaya pengguna keyboard langsung menemukannya.
     window.requestAnimationFrame(() => summaryRef.current?.focus());
   }, []);
+
+  /*
+   * Muat ulang saat panel pengajuan akun (saudara di halaman yang sama)
+   * mengubah jumlah pengajuan/akun: kartu kesiapan di bawah ini membaca angka
+   * dari server, jadi tanpa muat ulang ia menampilkan angka basi tepat setelah
+   * pengajuan dibuat.
+   */
+  useEffect(() => subscribeDivisionReadiness(() => void load()), [load]);
 
   useEffect(() => {
     if (renamingId) window.requestAnimationFrame(() => renameRef.current?.focus());

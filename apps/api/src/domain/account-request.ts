@@ -333,6 +333,43 @@ export const normalizeAccountRequestReason = (raw: unknown): string =>
   typeof raw === 'string' ? raw.trim().slice(0, ACCOUNT_REQUEST_MAX_REASON_LENGTH) : '';
 
 /**
+ * Kunci idempotensi `requestKey` unik lintas SELURUH tabel pengajuan, jadi
+ * satu kunci operasi yang sama dapat menabrak baris kind apa pun. Replay hanya
+ * sah bila barisnya memuat permintaan yang SAMA PERSIS; kalau payload-nya
+ * berbeda, itu konflik nyata (409), bukan replay.
+ *
+ * Fingerprint dihitung dari KOLOM TERPERSISTENSI + input, bukan kolom baru:
+ * skema tidak berubah dan nilai yang dibandingkan tetap dapat diaudit.
+ */
+export type AccountRequestPayload = {
+  kind: string;
+  commissariatId: string;
+  periodId: string;
+  divisionId: string;
+  requestedRole: string;
+  /** `null` untuk kind NEW_ACCOUNT; akun target untuk kind CREDENTIAL_RESET. */
+  targetAccountId: string | null;
+};
+
+/** Pemisah NUL: nilai domain tidak boleh memuatnya, jadi tidak ada tabrakan. */
+export const accountRequestPayloadFingerprint = (input: AccountRequestPayload): string =>
+  [
+    input.kind,
+    input.commissariatId,
+    input.periodId,
+    input.divisionId,
+    input.requestedRole,
+    input.targetAccountId ?? '',
+  ].join('\u0000');
+
+/** Apakah baris tersimpan memuat permintaan yang identik dengan input ini. */
+export const isSameAccountRequestPayload = (
+  input: AccountRequestPayload,
+  row: AccountRequestPayload,
+): boolean =>
+  accountRequestPayloadFingerprint(input) === accountRequestPayloadFingerprint(row);
+
+/**
  * Status delivery/first-login TIDAK PERNAH disimpulkan dari status pengajuan.
  * Helper ini hanya memberi label tampilan; fakta kredensial tetap dibaca dari
  * `CredentialDelivery`/`CmsAccount` (T04).

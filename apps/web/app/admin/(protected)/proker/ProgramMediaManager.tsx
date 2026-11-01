@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -36,6 +36,7 @@ import {
   LABEL_CLEAN,
   SURFACE_MUTED,
 } from "../../ui";
+import { programMediaSrc } from "@/lib/utils";
 
 /*
  * Pengelola galeri + cover Program Kerja (T10 / issue #124).
@@ -180,8 +181,34 @@ export function ProgramMediaManager({
   const derived = images.filter((image) => !image.id);
   const hasDerived = derived.length > 0;
 
-  /** Terapkan respons server sebagai keadaan baru yang sudah tersimpan. */
-  const adopt = useCallback((state: CmsProgramMediaState) => {
+  /*
+   * Adopsi keadaan server harus MONOTONIK.
+   *
+   * Unggahan berjalan paralel, sehingga respons yang lebih tua dapat mendarat
+   * belakangan. Tanpa penjaga ini, respons unggahan pertama — yang memuat lebih
+   * sedikit gambar — menimpa keadaan yang lebih baru, dan kartu yang sudah
+   * muncul menghilang kembali (D16).
+   */
+  const requestSeq = useRef(0);
+  const appliedSeq = useRef(0);
+
+  /** Nomor urut permintaan; dipakai `adopt` untuk menolak respons basi. */
+  const beginRequest = useCallback(() => {
+    requestSeq.current += 1;
+    return requestSeq.current;
+  }, []);
+
+  /**
+   * Terapkan respons server sebagai keadaan baru yang sudah tersimpan.
+   *
+   * `seq` adalah nomor urut saat permintaan DIMULAI. Respons dengan nomor lebih
+   * kecil daripada yang sudah diterapkan diabaikan.
+   */
+  const adopt = useCallback((state: CmsProgramMediaState, seq?: number) => {
+    if (typeof seq === "number") {
+      if (seq < appliedSeq.current) return;
+      appliedSeq.current = seq;
+    }
     setImages(state.images);
     setDraft(draftFromImages(state.images));
     setLimits(state.limits);
@@ -237,9 +264,10 @@ export function ProgramMediaManager({
   ]);
 
   const refresh = useCallback(async () => {
+    const seq = beginRequest();
     try {
       const state = await getCmsProgramMedia(program.id, revisionId);
-      adopt(state);
+      adopt(state, seq);
     } catch {
       /*
        * Kegagalan muat ulang tidak diklaim sebagai keadaan kosong: daftar lama
@@ -247,7 +275,41 @@ export function ProgramMediaManager({
        */
       setError("Gagal memuat ulang galeri. Muat ulang halaman untuk memastikan keadaan terbaru.");
     }
-  }, [adopt, program.id, revisionId]);
+  }, [adopt, beginRequest, program.id, revisionId]);
+
+  /*
+   * Cakupan REVISI tidak datang sebagai prop: `program.mediaImages` adalah galeri
+   * versi terbit. Tanpa pemuatan saat mount, panel revisi menampilkan galeri live
+   * sampai operator menekan "Muat ulang", sehingga gambar yang sudah diunggah ke
+   * revisi tidak terlihat dan slotnya tampak kosong (D17).
+   *
+   * Cakupan program tidak perlu dimuat: prop-nya sudah berasal dari server yang
+   * merender halaman ini.
+   */
+  useEffect(() => {
+    if (!revisionId) return;
+    /*
+     * `cancelled` mencegah respons cakupan LAMA diadopsi setelah operator
+     * berpindah revisi — tanpa itu, galeri revisi yang sudah ditinggalkan dapat
+     * menimpa galeri revisi yang sedang dibuka.
+     */
+    let cancelled = false;
+    const seq = beginRequest();
+    void (async () => {
+      try {
+        const state = await getCmsProgramMedia(program.id, revisionId);
+        if (!cancelled) adopt(state, seq);
+      } catch {
+        if (!cancelled)
+          setError(
+            "Gagal memuat galeri revisi ini. Muat ulang halaman untuk memastikan keadaan terbaru.",
+          );
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [adopt, beginRequest, program.id, revisionId]);
 
   /* ----------------------------- unggah ----------------------------- */
 
@@ -259,8 +321,9 @@ export function ProgramMediaManager({
         ),
       );
       try {
+        const seq = beginRequest();
         const state = await uploadCmsProgramMedia(program.id, entry.file, revisionId);
-        adopt(state);
+        adopt(state, seq);
         setUploads((current) =>
           current.map((item) =>
             item.key === entry.key ? { ...item, status: "done", error: null } : item,
@@ -277,14 +340,25 @@ export function ProgramMediaManager({
         );
       }
     },
-    [adopt, program.id, revisionId],
+    [adopt, beginRequest, program.id, revisionId],
   );
 
   const selectFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setMessage(null);
     setError(null);
-    const room = Math.max(0, limits.maxImages - images.length - uploads.filter((entry) => entry.status !== "failed").length);
+    /*
+     * Ruang dihitung dari keadaan TERSIMPAN (`images`) ditambah entri yang
+     * benar-benar belum selesai.
+     *
+     * Entri berstatus "done" sudah ikut teradopsi ke `images`, jadi ikut
+     * menghitungnya akan mengurangi ruang DUA KALI: operator memilih enam berkas
+     * pada galeri kosong, berkas keenam ditolak padahal galeri belum penuh (H1).
+     */
+    const inFlight = uploads.filter(
+      (entry) => entry.status === "pending" || entry.status === "uploading",
+    ).length;
+    const room = Math.max(0, limits.maxImages - images.length - inFlight);
     const accepted: UploadEntry[] = [];
     for (const file of Array.from(files)) {
       if (accepted.length >= room) break;
@@ -302,7 +376,15 @@ export function ProgramMediaManager({
         `Hanya ${accepted.length} berkas yang diantrekan: galeri maksimal ${limits.maxImages} gambar termasuk cover.`,
       );
     setUploads((current) => [...current, ...accepted]);
-    for (const entry of accepted) void uploadOne(entry);
+    /*
+     * Setelah SELURUH antrean selesai, keadaan disegarkan sekali lagi.
+     *
+     * Penjaga monotonik pada `adopt` mencegah respons basi menimpa yang baru,
+     * tetapi ia tidak dapat menjamin himpunan akhirnya lengkap. Pemuatan ulang
+     * ini yang membuat keadaan akhir selalu sama dengan keadaan tersimpan di
+     * server, berapa pun urutan responsnya (D16).
+     */
+    void Promise.allSettled(accepted.map((entry) => uploadOne(entry))).then(() => refresh());
   };
 
   const retryOne = (entry: UploadEntry) => void uploadOne(entry);
@@ -569,7 +651,7 @@ export function ProgramMediaManager({
                 <div className="relative aspect-[4/3] bg-genbi-soft">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={image.src}
+                    src={programMediaSrc(image.src)}
                     alt={image.alt || image.filename}
                     className="h-full w-full object-cover"
                   />
@@ -700,7 +782,7 @@ export function ProgramMediaManager({
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={image.src}
+                  src={programMediaSrc(image.src)}
                   alt={image.alt || image.filename}
                   className="h-8 w-8 rounded-[4px] object-cover"
                 />

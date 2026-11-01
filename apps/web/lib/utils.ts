@@ -26,8 +26,20 @@ const API_ORIGIN = (
  * `/uploads/proker/` sengaja TIDAK ada di sini: galeri hasil rekonsiliasi
  * dilayani web (`apps/web/public/uploads/proker`) dan tetap relatif. Galeri
  * Program Kerja yang dikelola CMS (T10 / #124) ditulis API, jadi ia absolut.
+ * Endpoint bersesi `/api/v1/programs/...` juga API, sehingga ikut absolut.
  */
-const API_MEDIA_PREFIXES = ["/uploads/profil/", "/uploads/home/", "/uploads/program/"];
+const API_MEDIA_PREFIXES = [
+  "/uploads/profil/",
+  "/uploads/home/",
+  "/uploads/program/",
+  /*
+   * Thumbnail aset galeri yang masih `STAGED` (T04 / #134) hanya dilayani
+   * endpoint bersesi API (`/api/v1/programs/:id/media/:assetId/file`), bukan
+   * static web. Tanpa prefix ini, `next/image` meminta path itu ke origin web
+   * dan pratinjau admin gagal 404 meski unggahan berhasil.
+   */
+  "/api/v1/programs/",
+];
 
 /**
  * Path media kelolaan API (`/uploads/profil/...`, `/uploads/program/...`)
@@ -54,6 +66,20 @@ export function profileMediaSrc(src: string | null | undefined): string {
  */
 export const programMediaSrc = (src: string | null | undefined): string =>
   profileMediaSrc(src);
+
+/**
+ * Apakah sumber gambar HANYA dapat disajikan dengan sesi CMS.
+ *
+ * Anggota galeri yang masih ditahan (`STAGED`) dilayani endpoint bersesi
+ * `/api/v1/programs/:id/media/:assetId/file`. Aset seperti itu TIDAK BOLEH lewat
+ * `next/image`: optimizer mengambil gambar dari server tanpa cookie sesi
+ * (permintaannya akan ditolak), dan host beserta path-nya memang tidak ada di
+ * `images.remotePatterns` — sehingga render-nya melempar galat dan menjatuhkan
+ * SELURUH halaman admin ke panel galat, bukan sekadar menampilkan satu gambar
+ * rusak. Aset seperti itu dirender `<img>` biasa, yang memakai cookie peramban.
+ */
+export const requiresSessionMedia = (src: string | null | undefined): boolean =>
+  /(^|\/)api\/v1\/programs\//.test(normalizeAssetUrl(src));
 
 if (process.env.NODE_ENV === "development" && typeof window === "undefined") {
   console.assert(

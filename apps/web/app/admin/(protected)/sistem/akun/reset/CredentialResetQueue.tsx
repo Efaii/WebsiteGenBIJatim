@@ -11,7 +11,11 @@ import {
   type CmsResetRequestQueue,
   type CmsResetRequestView,
 } from "@/lib/services/cms-account.service";
-import { ReviewWorkspace, type ReviewWorkspaceItem } from "../../../persetujuan/ReviewWorkspace";
+import {
+  ReviewWorkspace,
+  type ReviewWorkspaceApproveCopy,
+  type ReviewWorkspaceItem,
+} from "../../../persetujuan/ReviewWorkspace";
 import {
   ADMIN_BADGE,
   BTN_CLEAN_SMALL,
@@ -96,6 +100,28 @@ const ageLabel = (hours: number): string => {
   if (hours < 1) return "kurang dari 1 jam";
   if (hours < 48) return `${hours} jam`;
   return `${Math.floor(hours / 24)} hari`;
+};
+
+/**
+ * Salinan aksi KHUSUS antrean reset kredensial. Menyetujui di sini mengganti
+ * password akun operator yang SUDAH ada — tidak menerbitkan konten dan tidak
+ * membuat akun. Kata "terbitkan"/"tayang publik" sengaja tidak dipakai
+ * (defect B1).
+ */
+const RESET_APPROVE_COPY: ReviewWorkspaceApproveCopy = {
+  actionLabel: "Setujui reset kredensial",
+  busyLabel: "Menyetujui...",
+  confirm: (item) => (
+    <>
+      Setujui{" "}
+      <span className="font-semibold text-slate-900">&ldquo;{item.title}&rdquo;</span>?
+      Tindakan ini <strong>mengganti password akun yang sudah ada</strong>:
+      password lama langsung tidak berlaku dan sesi lama dicabut. Tidak ada akun
+      baru dan tidak ada konten yang diterbitkan.
+    </>
+  ),
+  confirmLabel: "Ya, setujui reset kredensial",
+  success: (item) => `Permintaan "${item.title}" disetujui; kredensial sementara baru sudah dibuat.`,
 };
 
 export function CredentialResetQueue({
@@ -278,6 +304,7 @@ export function CredentialResetQueue({
 
       <ReviewWorkspace
         items={items}
+        approveCopy={RESET_APPROVE_COPY}
         kindLabel="Status"
         searchPlaceholder="Cari akun, Divisi, Komisariat, atau pengaju..."
         emptyTitle="Belum ada permintaan reset"

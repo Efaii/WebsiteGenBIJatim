@@ -11,10 +11,13 @@ import {
   PROGRAM_MEDIA_STAGING_PREFIX,
   assertGalleryCapacity,
   isDeletableProgramMediaKey,
+  isProgramMediaStagingKey,
+  legacyPhotoPaths,
   orderProgramMediaRows,
   planGalleryCover,
   planGalleryOrder,
   planLegacyPhotoMirror,
+  programMediaCoverKey,
   projectProgramGallery,
   type ProgramGalleryProjection,
   type ProgramMediaRow,
@@ -454,6 +457,271 @@ export const assertGalleryHasRoom = async (
   const fields = assertGalleryCapacity(count, adding);
   if (fields)
     throw new ApiError('VALIDATION_ERROR', 'Galeri Program Kerja sudah penuh.', 400, fields);
+};
+
+/**
+ * Tandai galeri program sebagai KELOLAAN.
+ *
+ * Unggahan PERTAMA sudah membuat baris kelolaan otoritatif, dan proyeksi CMS
+ * memutuskan lewat `hasManagedGallery` apakah baris kelolaan dipakai atau galeri
+ * warisan. Tanpa penulisan ini, operator mengunggah enam gambar, setiap berkas
+ * dilaporkan "Berhasil", tetapi panel tetap memproyeksikan galeri warisan dan
+ * menampilkan `0 dari 6` (D10) — dan penerbitan tidak pernah mempromosikan
+ * dokumentasi itu ke permukaan publik (D13).
+ *
+ * Hanya untuk cakupan PROGRAM. Flag ini milik baris terbit, jadi pemanggil pada
+ * cakupan revisi yang belum disetujui tidak boleh memakainya.
+ */
+export const markGalleryAsManaged = async (
+  tx: Prisma.TransactionClient,
+  programKerjaId: string,
+): Promise<void> => {
+  await tx.programKerja.update({
+    where: { id: programKerjaId },
+    data: { hasManagedGallery: true },
+  });
+};
+
+/* -------------------------------------------------------------------------- */
+/* Promosi berkas staging → publik                                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Satu berkas staging yang sudah disalin ke storage publik.
+ *
+ * `publicKey` sengaja kunci BARU (nama berkas acak dari
+ * `writeProgramMediaFile`), sehingga berkas publik ini dijamin belum dirujuk
+ * baris mana pun sebelum permintaan ini — itulah yang membuat pembatalannya
+ * aman.
+ */
+export type ProgramMediaFilePromotion = {
+  assetId: string;
+  /** Kunci staging sebelum dipindahkan. */
+  stagedKey: string;
+  /** Kunci publik baru yang dibuat permintaan ini. */
+  publicKey: string;
+};
+
+/**
+ * Salin SATU berkas staging ke storage publik, lalu kembalikan kunci barunya.
+ *
+ * KETAT SEJAK #135. Sebelumnya berkas yang tidak terbaca mengembalikan `null`
+ * dan pemanggil melewatinya, sehingga penerbitan menjawab 200 dengan galeri
+ * PUBLIK yang KEHILANGAN satu gambar — tepat "keadaan separuh" yang dilarang
+ * acceptance criteria. Sekarang sumber yang tidak terbaca MELEMPAR, sehingga
+ * seluruh transaksi penerbitan dibatalkan (termasuk berkas publik yang sudah
+ * dibuat lebih dulu di permintaan yang sama) alih-alih menerbitkan galeri
+ * separuh.
+ *
+ * Alasan berkas hilang tidak dipulihkan diam-diam: baris galeri tetap menunjuk
+ * kunci staging yang tidak dapat disajikan, dan tidak ada jalan bagi server
+ * untuk mengarang isi berkas. Operator harus mengunggah ulang.
+ *
+ * Berkas lama TIDAK dihapus di sini. Setelah barisnya menunjuk kunci baru,
+ * pemanggil membersihkan kunci lama lewat `cleanupUnreferencedProgramMedia`.
+ */
+export const publishStagedProgramMediaFile = async (input: {
+  programKerjaId: string;
+  assetId: string;
+  storageKey: string;
+}): Promise<ProgramMediaFilePromotion> => {
+  const absolute = resolveProgramMediaFile(input.storageKey);
+  if (!absolute)
+    throw new ApiError(
+      'CONFLICT',
+      'Berkas gambar yang ditahan tidak dapat dipromosikan karena kuncinya tidak dikenal. ' +
+        'Unggah ulang gambar itu sebelum menerbitkan.',
+      409,
+    );
+  let buffer: Buffer;
+  try {
+    buffer = await fs.readFile(absolute);
+  } catch {
+    throw new ApiError(
+      'CONFLICT',
+      'Berkas gambar yang ditahan tidak ditemukan di storage, sehingga penerbitan dibatalkan ' +
+        'agar galeri publik tidak separuh. Unggah ulang gambar itu sebelum menerbitkan.',
+      409,
+    );
+  }
+  const publicKey = await writeProgramMediaFile({
+    buffer,
+    programKerjaId: input.programKerjaId,
+    staged: false,
+  });
+  return { assetId: input.assetId, stagedKey: input.storageKey, publicKey };
+};
+
+/**
+ * Kembalikan baris ke kunci staging, lalu hapus berkas publik yang dibuat
+ * promosi itu BILA tidak ada rujukan tersisa.
+ *
+ * Dipakai DUA keadaan, dan keduanya butuh urutan yang sama:
+ *
+ *   1. di dalam transaksi yang masih hidup (pemulihan internal); dan
+ *   2. SETELAH transaksi pemanggil gagal/rollback — transaksi database sudah
+ *      mengembalikan barisnya, jadi berkas publik yang ditulis sebelum
+ *      kegagalan itu YATIM. `db` yang dikirim pemanggil ketika itu adalah klien
+ *      BIASA, bukan `tx` yang sudah mati.
+ *
+ * Karena itu `updateMany` di bawah mungkin tidak mengenai baris mana pun pada
+ * keadaan (2); itu memang benar dan tidak berbahaya — yang penting berkas yatim
+ * benar-benar tidak dirujuk sebelum dihapus. Kunci publik selalu nama acak baru
+ * milik satu permintaan, sehingga tidak mungkin dipakai permintaan lain.
+ */
+export const revertProgramMediaFilePromotion = async (input: {
+  db: Prisma.TransactionClient;
+  files: ProgramMediaFilePromotion[];
+}): Promise<void> => {
+  for (const file of [...input.files].reverse()) {
+    try {
+      await input.db.programMediaAsset.updateMany({
+        where: { id: file.assetId, storageKey: file.publicKey },
+        data: { storageKey: file.stagedKey, status: 'STAGED' },
+      });
+      await cleanupUnreferencedProgramMedia({ tx: input.db, storageKey: file.publicKey });
+    } catch {
+      /*
+       * Pemulihan best-effort: kegagalannya tidak boleh menutupi galat asli
+       * yang menyebabkan pembatalan. Sisa berkas yatim pada kegagalan berantai
+       * adalah bahan audit storage, bukan alasan menelan galat.
+       */
+    }
+  }
+};
+
+export type ProgramScopeMediaPromotion = {
+  /** Baris galeri cakupan program setelah promosi. */
+  rows: ProgramMediaRow[];
+  /** Id anggota yang kini tersaji publik. */
+  promotedIds: string[];
+  /**
+   * Id anggota yang berkasnya hilang. SELALU kosong sejak promosi menjadi
+   * ketat (#135): sumber yang tidak terbaca membatalkan penerbitan, bukan
+   * dilewati. Dipertahankan supaya bentuk hasilnya tidak berubah bagi pemanggil.
+   */
+  skippedIds: string[];
+  /** Promosi berkas yang BENAR-BENAR terjadi; bahan pemulihan pasca-transaksi. */
+  files: ProgramMediaFilePromotion[];
+  /** Cermin `foto1..foto6` yang BENAR-BENAR ditulis (kunci publik saja). */
+  mirror: Record<string, string | null>;
+  /** Galeri publik yang ditulis, dalam urutan tampil. */
+  gallery: string[];
+  cover: string | null;
+};
+
+/**
+ * Primitif promosi media cakupan PROGRAM — dipakai jalur penerbitan Program
+ * Kerja langsung (T05 / #135) dan jalur penerbitan revisi.
+ *
+ * Semua langkah berjalan di `tx` MILIK PEMANGGIL, sehingga kegagalan di langkah
+ * mana pun membatalkan seluruh keputusan penerbitan. Berkas ditulis sebelum
+ * barisnya diubah, dan bila langkah berikutnya gagal, baris dikembalikan ke
+ * kunci staging lalu berkas publik baru dibersihkan lewat jalur sadar-rujukan.
+ *
+ * ATOMISITAS LINTAS-BATAS (#135). Pemulihan di `catch` hanya mencakup kegagalan
+ * DI DALAM fungsi ini. Kegagalan pemanggil SESUDAH fungsi ini kembali (mis.
+ * penulisan audit atau commit) tidak terlihat di sini — itulah sebabnya hasilnya
+ * membawa `files`: pemanggil WAJIB memanggil `revertProgramMediaFilePromotion`
+ * dengan klien DB biasa pada kegagalan pasca-transaksi, atau berkas publik
+ * yatim akan tertinggal permanen.
+ *
+ * Cermin `foto1..foto6` ditulis dari kunci PUBLIK saja. Inilah yang membuat
+ * dokumentasi yang sudah diunggah benar-benar tampil setelah diterbitkan: tanpa
+ * promosi ini, baris `STAGED` tetap menunjuk storage privat dan proyeksi publik
+ * — yang hanya memakai baris `PUBLIC` — selamanya jatuh ke galeri warisan kosong
+ * (D13).
+ */
+export const promoteProgramScopeMedia = async (input: {
+  tx: Prisma.TransactionClient;
+  /** Baris program yang sudah dikunci pemanggil. */
+  program: {
+    id: string;
+    foto1: string | null;
+    foto2: string | null;
+    foto3: string | null;
+    foto4: string | null;
+    foto5: string | null;
+    foto6: string | null;
+  };
+  rows: ProgramMediaRow[];
+}): Promise<ProgramScopeMediaPromotion> => {
+  const { tx } = input;
+  const promotedFiles: ProgramMediaFilePromotion[] = [];
+  const promotedIds: string[] = [];
+  const skippedIds: string[] = [];
+
+  /*
+   * Program TANPA galeri kelolaan tidak disentuh sama sekali. Menulis
+   * `hasManagedGallery: true` untuknya akan membuat galeri kelolaan kosong
+   * menjadi otoritatif di panel CMS dan MENYEMBUNYIKAN arsip foto warisan —
+   * regresi yang tidak diminta tiket ini, dan perilaku warisan tidak boleh
+   * berubah hanya karena penerbitan baru.
+   */
+  if (input.rows.length === 0)
+    return {
+      rows: [],
+      promotedIds: [],
+      skippedIds: [],
+      files: [],
+      mirror: {},
+      gallery: [],
+      cover: null,
+    };
+
+  try {
+    for (const row of input.rows) {
+      if (row.status === 'PUBLIC') {
+        promotedIds.push(row.id);
+        continue;
+      }
+      /*
+       * KETAT: `publishStagedProgramMediaFile` melempar bila berkasnya tidak
+       * dapat dibaca, sehingga `catch` di bawah mengembalikan berkas yang sudah
+       * dipromosikan di permintaan ini dan transaksi pemanggil dibatalkan.
+       * Tidak ada lagi galeri publik separuh yang mengeklaim berhasil.
+       */
+      const published = await publishStagedProgramMediaFile({
+        programKerjaId: input.program.id,
+        assetId: row.id,
+        storageKey: row.storageKey,
+      });
+      promotedFiles.push(published);
+      promotedIds.push(row.id);
+      await tx.programMediaAsset.update({
+        where: { id: row.id },
+        data: { status: 'PUBLIC', storageKey: published.publicKey },
+      });
+    }
+
+    const updated = await loadProgramMediaRows(tx, input.program.id, null);
+    const served = updated.filter((row) => row.status === 'PUBLIC');
+    const mirror = planLegacyPhotoMirror(served, legacyPhotoPaths(input.program));
+    await tx.programKerja.update({
+      where: { id: input.program.id },
+      data: { hasManagedGallery: true, ...mirror },
+    });
+
+    const coverKey = programMediaCoverKey(input.program.id, null);
+    const flagged = served.find((row) => row.coverKey === coverKey);
+    return {
+      rows: updated,
+      promotedIds,
+      skippedIds,
+      files: promotedFiles,
+      mirror,
+      gallery: served.map((row) => row.storageKey),
+      cover: (flagged ?? served[0])?.storageKey ?? null,
+    };
+  } catch (error) {
+    /*
+     * Urutan kebalikannya penting: baris dikembalikan ke kunci staging DULU,
+     * sehingga pemeriksaan rujukan melihat keadaan sebelum permintaan ini dan
+     * berkas publik yatim itu benar-benar tidak dirujuk siapa pun.
+     */
+    await revertProgramMediaFilePromotion({ db: tx, files: promotedFiles });
+    throw error;
+  }
 };
 
 /* -------------------------------------------------------------------------- */

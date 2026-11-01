@@ -22,7 +22,7 @@ const cms_account_provisioning_service_1 = require("../services/cms-account-prov
  * Tidak ada endpoint yang membaca password biasa; daftar akun dan log tidak
  * pernah memuat rahasia.
  */
-/** Delivery yang masih dapat ditampilkan admin pada halaman akun. */
+/** Delivery yang status EFEKTIF-nya masih dapat ditampilkan admin. */
 const DISCLOSABLE_STATUSES = new Set(["AVAILABLE", "DISCLOSING"]);
 /**
  * URL login tepercaya dari konfigurasi. Tidak pernah gagal keras di sini:
@@ -249,9 +249,15 @@ const getCmsCredentialDelivery = async (req, res) => {
     });
     if (!delivery)
         throw new api_error_1.ApiError("NOT_FOUND", "Kredensial tidak ditemukan.", 404);
+    /*
+     * Status efektif menurut waktu, bukan kolom tersimpan: baris yang sudah lewat
+     * batas tidak boleh dilaporkan `disclosable: true` hanya karena belum ada
+     * penulisan yang menandainya EXPIRED (B5).
+     */
+    const metadata = (0, credential_delivery_service_1.effectiveDeliveryMetadata)(delivery);
     return privateDisclosureResponse(res, {
-        delivery: (0, credential_delivery_service_1.toDeliveryMetadata)(delivery),
-        disclosable: DISCLOSABLE_STATUSES.has(delivery.status),
+        delivery: metadata,
+        disclosable: DISCLOSABLE_STATUSES.has(metadata.status),
     });
 };
 exports.getCmsCredentialDelivery = getCmsCredentialDelivery;

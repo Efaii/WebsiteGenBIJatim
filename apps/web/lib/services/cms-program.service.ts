@@ -847,6 +847,17 @@ export type CmsProgramRevisionState = {
   };
   /** Revisi yang masih berjalan (DRAFT/SUBMITTED/APPROVED). */
   active: CmsProgramRevisionRow[];
+  /**
+   * Revisi yang DITOLAK, terpisah dari `active` (T06 / #136).
+   *
+   * `active` sengaja tidak memuat `REJECTED`: status itu tidak menahan
+   * pembuatan revisi baru. Tetapi baris yang ditolak tetap milik pemilik
+   * sebagai pekerjaan yang harus diperbaiki lalu diajukan ulang pada BARIS YANG
+   * SAMA, jadi ia dikirim sebagai daftar tersendiri. Mencampurnya ke `active`
+   * akan mengunci tombol "Ajukan revisi" justru saat pemilik perlu membuat
+   * revisi perbaikan.
+   */
+  rejected: CmsProgramRevisionRow[];
   /** Versi yang pernah tayang (PUBLISHED) dan versi lama yang diarsipkan. */
   history: CmsProgramRevisionHistoryRow[];
 };

@@ -53,9 +53,17 @@ const TAG_ALIAS = { b: "strong", i: "em", h1: "h2" };
  */
 const SAFE_HREF = /^(?:https?:\/\/|mailto:)[^\s<>"']*$/i;
 
-/** Nama tag yang menandai sebuah string "berbentuk HTML". */
-const RICH_TAG_PATTERN =
-  /<(?:p|br|strong|b|em|i|u|s|ul|ol|li|h1|h2|h3|blockquote|a)[\s>/]/i;
+/**
+ * Uji BENTUK, bukan uji keamanan: setiap urutan mirip tag dianggap "berbentuk
+ * HTML", termasuk tag yang tidak diizinkan seperti `<script>`. Nilai berbahaya
+ * tetap "berbentuk HTML" dan ditolak di `isSafeRichHtml` oleh allowlist tag,
+ * allowlist atribut, dan pemeriksaan keseimbangan.
+ *
+ * Sengaja TIDAK memakai daftar tag yang diizinkan: daftar itu milik
+ * `isSafeRichHtml`, dan memakainya di sini membuat `isRichHtml` diam-diam
+ * sekaligus menjawab pertanyaan keamanan.
+ */
+const RICH_TAG_PATTERN = /<\/?[a-z][\s\S]*>/i;
 
 /* ------------------------------------------------------------------------- */
 /* Deteksi bentuk                                                            */

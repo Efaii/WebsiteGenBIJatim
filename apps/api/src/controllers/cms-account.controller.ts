@@ -11,6 +11,7 @@ import {
 } from "../lib/credential-delivery-config";
 import {
   MAX_SAME_SESSION_DISCLOSURES,
+  effectiveDeliveryMetadata,
   finishCredentialDisclosure,
   latestDeliveryStatusByTarget,
   openCredentialDisclosure,
@@ -40,7 +41,7 @@ import {
  * pernah memuat rahasia.
  */
 
-/** Delivery yang masih dapat ditampilkan admin pada halaman akun. */
+/** Delivery yang status EFEKTIF-nya masih dapat ditampilkan admin. */
 const DISCLOSABLE_STATUSES = new Set(["AVAILABLE", "DISCLOSING"]);
 
 /**
@@ -343,8 +344,14 @@ export const getCmsCredentialDelivery = async (req: CmsRequest, res: Response) =
     },
   });
   if (!delivery) throw new ApiError("NOT_FOUND", "Kredensial tidak ditemukan.", 404);
+  /*
+   * Status efektif menurut waktu, bukan kolom tersimpan: baris yang sudah lewat
+   * batas tidak boleh dilaporkan `disclosable: true` hanya karena belum ada
+   * penulisan yang menandainya EXPIRED (B5).
+   */
+  const metadata = effectiveDeliveryMetadata(delivery);
   return privateDisclosureResponse(res, {
-    delivery: toDeliveryMetadata(delivery),
-    disclosable: DISCLOSABLE_STATUSES.has(delivery.status),
+    delivery: metadata,
+    disclosable: DISCLOSABLE_STATUSES.has(metadata.status),
   });
 };

@@ -1045,6 +1045,93 @@ const updateMembershipImportMappings = async (session, previewId, input) => {
                     periodId: preview.periodId,
                 })),
             });
+        /*
+         * Nilai ulang baris DAN counter di dalam transaksi yang sama dengan
+         * penulisan pemetaan.
+         *
+         * Gerbang commit membaca `classification` baris yang TERSIMPAN plus counter
+         * ringkasan pratinjau, sedangkan halaman detail menghitung ulang dari
+         * pemetaan. Tanpa langkah ini keduanya berbeda: operator menyimpan pemetaan,
+         * layar menyatakan batch siap, lalu commit ditolak `BLOCKING_ROWS` karena
+         * barisnya masih menyimpan klasifikasi lama (F2).
+         *
+         * Keadaan turunan disegarkan DI SINI, bukan dihitung ulang di gerbang
+         * commit: menghitung ulang di gerbang akan mengubah makna gerbang dan
+         * membuat baris yang benar-benar memblokir ikut lolos.
+         */
+        const existingMemberships = await tx.membership.findMany({
+            where: {
+                commissariatId: preview.commissariatId,
+                periodId: preview.periodId,
+            },
+            select: {
+                id: true,
+                name: true,
+                position: true,
+                studyProgram: true,
+                divisionId: true,
+            },
+        });
+        const commissariatAliasValues = (await tx.membershipImportAlias.findMany({
+            where: {
+                kind: "COMMISSARIAT",
+                approved: true,
+                OR: [
+                    {
+                        commissariatId: preview.commissariatId,
+                        periodId: preview.periodId,
+                    },
+                    { commissariatId: null, periodId: null },
+                ],
+            },
+            select: { rawValue: true },
+        })).map((alias) => alias.rawValue);
+        const reassessed = assessImportRows({
+            rows: preview.rows.map(toParsedRow),
+            catalog,
+            aliases,
+            mappings: normalized,
+            commissariat,
+            commissariatAliasValues,
+            existing: existingMemberships,
+        });
+        const reassessedCounts = (0, membership_import_1.tallyImportRowCounts)(reassessed);
+        const storedByRowNumber = new Map(preview.rows.map((row) => [row.rowNumber, row]));
+        for (const assessment of reassessed) {
+            const stored = storedByRowNumber.get(assessment.row.rowNumber);
+            const next = {
+                classification: assessment.classification,
+                errorCode: assessment.problems[0] ?? null,
+                errorMessage: assessment.problems
+                    .map((problem) => (0, membership_import_1.importRowProblemMessage)(problem))
+                    .join(" "),
+                matchedMembershipId: assessment.matchedMembershipId ?? null,
+                mappedDivisionId: assessment.divisionId ?? null,
+            };
+            if (stored &&
+                stored.classification === next.classification &&
+                (stored.errorCode ?? null) === next.errorCode &&
+                (stored.errorMessage ?? "") === next.errorMessage &&
+                (stored.matchedMembershipId ?? null) === next.matchedMembershipId &&
+                (stored.mappedDivisionId ?? null) === next.mappedDivisionId)
+                continue;
+            await tx.membershipImportRow.update({
+                where: {
+                    previewId_rowNumber: {
+                        previewId: preview.id,
+                        rowNumber: assessment.row.rowNumber,
+                    },
+                },
+                data: next,
+            });
+        }
+        await tx.membershipImportPreview.update({
+            where: { id: preview.id },
+            data: {
+                totalRows: reassessedCounts.totalRows,
+                ...toCountColumns(reassessedCounts),
+            },
+        });
         await tx.auditEvent.create({
             data: {
                 cmsAccountId: session.cmsAccount.id,

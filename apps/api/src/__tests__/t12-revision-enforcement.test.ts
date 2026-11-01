@@ -339,15 +339,21 @@ assert.match(
   /import \{[\s\S]*?promoteProgramRevision[\s\S]*?\} from '\.\.\/services\/program-revision\.service'/,
   'controller memakai service promosi, bukan menulis pipeline kedua',
 );
+/*
+ * Sejak #135 jalur revisi TIDAK boleh menyimpan salinan langkah staging →
+ * publik sendiri: salinan itu menelan berkas sumber yang tidak terbaca dan
+ * tetap menulis baris `PUBLIC` yang menunjuk kunci staging. Karena itu yang
+ * diperiksa sekarang adalah PRIMITIF BERSAMA-nya, bukan penolong tingkat rendah.
+ */
 assert.match(
   service,
-  /writeProgramMediaFile\(/,
-  'berkas publikasi ditulis lewat penolong storage T10',
+  /publishStagedProgramMediaFile\(/,
+  'berkas publikasi revisi memakai primitif promosi bersama T10, bukan salinan kedua',
 );
-assert.match(
+assert.doesNotMatch(
   service,
-  /resolveProgramMediaFile\(/,
-  'berkas staging dibaca lewat penolong resolusi T10, bukan path yang disusun sendiri',
+  /writeProgramMediaFile\(|resolveProgramMediaFile\(/,
+  'jalur revisi tidak boleh menyalin langkah storage T10 sendiri lagi',
 );
 assert.match(
   service,

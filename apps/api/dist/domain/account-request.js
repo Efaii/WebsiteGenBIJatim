@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.blocksPeriodClosure = exports.accountRequestStatusLabel = exports.normalizeAccountRequestReason = exports.decideAccountRequestReview = exports.ACCOUNT_REQUEST_REVIEW_MESSAGES = exports.inspectAccountRequestSubmission = exports.ACCOUNT_REQUEST_SUBMISSION_MESSAGES = exports.resultingAccountScopeKey = exports.computeActiveRequestKey = exports.ACCOUNT_REQUEST_STATUS_LABELS = exports.ACCOUNT_REQUEST_MAX_REASON_LENGTH = exports.ACCOUNT_REQUEST_CANCELLABLE_STATUSES = exports.ACCOUNT_REQUEST_STATUS = exports.ACCOUNT_REQUEST_KIND = exports.ACCOUNT_REQUEST_REQUESTER_ROLES = exports.REQUESTABLE_ROLES = exports.ACCOUNT_REQUEST_PERIOD_CLOSED_MESSAGE = void 0;
+exports.blocksPeriodClosure = exports.accountRequestStatusLabel = exports.isSameAccountRequestPayload = exports.accountRequestPayloadFingerprint = exports.normalizeAccountRequestReason = exports.decideAccountRequestReview = exports.ACCOUNT_REQUEST_REVIEW_MESSAGES = exports.inspectAccountRequestSubmission = exports.ACCOUNT_REQUEST_SUBMISSION_MESSAGES = exports.resultingAccountScopeKey = exports.computeActiveRequestKey = exports.ACCOUNT_REQUEST_STATUS_LABELS = exports.ACCOUNT_REQUEST_MAX_REASON_LENGTH = exports.ACCOUNT_REQUEST_CANCELLABLE_STATUSES = exports.ACCOUNT_REQUEST_STATUS = exports.ACCOUNT_REQUEST_KIND = exports.ACCOUNT_REQUEST_REQUESTER_ROLES = exports.REQUESTABLE_ROLES = exports.ACCOUNT_REQUEST_PERIOD_CLOSED_MESSAGE = void 0;
 const account_scope_1 = require("./account-scope");
 /*
  * Kebijakan pengajuan akun Sekretaris divisi (T05 / issue #119) — murni, tanpa
@@ -199,6 +199,19 @@ exports.decideAccountRequestReview = decideAccountRequestReview;
 /** Alasan yang dinormalkan: dipangkas dan dibatasi panjangnya. */
 const normalizeAccountRequestReason = (raw) => typeof raw === 'string' ? raw.trim().slice(0, exports.ACCOUNT_REQUEST_MAX_REASON_LENGTH) : '';
 exports.normalizeAccountRequestReason = normalizeAccountRequestReason;
+/** Pemisah NUL: nilai domain tidak boleh memuatnya, jadi tidak ada tabrakan. */
+const accountRequestPayloadFingerprint = (input) => [
+    input.kind,
+    input.commissariatId,
+    input.periodId,
+    input.divisionId,
+    input.requestedRole,
+    input.targetAccountId ?? '',
+].join('\u0000');
+exports.accountRequestPayloadFingerprint = accountRequestPayloadFingerprint;
+/** Apakah baris tersimpan memuat permintaan yang identik dengan input ini. */
+const isSameAccountRequestPayload = (input, row) => (0, exports.accountRequestPayloadFingerprint)(input) === (0, exports.accountRequestPayloadFingerprint)(row);
+exports.isSameAccountRequestPayload = isSameAccountRequestPayload;
 /**
  * Status delivery/first-login TIDAK PERNAH disimpulkan dari status pengajuan.
  * Helper ini hanya memberi label tampilan; fakta kredensial tetap dibaca dari

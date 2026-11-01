@@ -201,10 +201,26 @@ export function ProgramArtifacts({
   program,
   canManage = true,
   role,
+  idPrefix = "proker",
 }: {
   program: CmsProgramItem;
   canManage?: boolean;
   role: CmsProgramRole;
+  /*
+   * Awalan id SLOT dokumen (T07 / #137, OBS-1).
+   *
+   * Halaman detail Program Kerja merender panel ini DUA KALI: sekali sebagai
+   * panel live (di `ProgramDetailContent`) dan sekali lagi di dalam panel revisi.
+   * Dengan id tetap `proker-proposal`, keduanya menghasilkan id yang sama, jadi
+   * setiap `<label for>` menunjuk DUA input sekaligus, `aria-describedby`
+   * menunjuk galat panel lain, dan `getElementById` mengembalikan elemen yang
+   * bukan milik panelnya.
+   *
+   * Karena itu awalan ini WAJIB berbeda per cakupan. Cakupan revisi memakai
+   * awalan yang memuat id revisinya sehingga tetap unik walau ada beberapa
+   * panel di satu halaman; cakupan live memakai bawaan `proker`.
+   */
+  idPrefix?: string;
 }) {
   const router = useRouter();
   const [busyKind, setBusyKind] = useState<"proposal" | "lpj" | null>(null);
@@ -348,10 +364,10 @@ export function ProgramArtifacts({
         : "Unduhan terbuka setelah Program Kerja disetujui.";
 
   return (
-    <section className={`${SURFACE} p-5 md:p-6`} aria-labelledby="panel-dokumen">
+    <section className={`${SURFACE} p-5 md:p-6`} aria-labelledby={`${idPrefix}-panel-dokumen`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="panel-dokumen" className="text-sm font-semibold text-slate-900">
+          <h2 id={`${idPrefix}-panel-dokumen`} className="text-sm font-semibold text-slate-900">
             Proposal &amp; LPJ
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500">
@@ -451,12 +467,12 @@ export function ProgramArtifacts({
 
               {uploadable ? (
                 <div className="mt-3 border-t border-genbi-line pt-3">
-                  <label className={LABEL_CLEAN} htmlFor={`proker-${kind}`}>
+                  <label className={LABEL_CLEAN} htmlFor={`${idPrefix}-${kind}`}>
                     {slot.live ? `Ganti ${label}` : `Unggah ${label}`}
                   </label>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     <input
-                      id={`proker-${kind}`}
+                      id={`${idPrefix}-${kind}`}
                       ref={(element) => {
                         inputs.current[kind] = element;
                       }}
@@ -464,7 +480,7 @@ export function ProgramArtifacts({
                       accept="application/pdf,.pdf"
                       disabled={busyKind !== null}
                       aria-invalid={slotFieldError !== null}
-                      aria-describedby={slotFieldError ? `proker-${kind}-error` : undefined}
+                      aria-describedby={slotFieldError ? `${idPrefix}-${kind}-error` : undefined}
                       onChange={(event) => {
                         setFiles((current) => ({
                           ...current,
@@ -496,7 +512,7 @@ export function ProgramArtifacts({
                   </div>
                   {slotFieldError ? (
                     <p
-                      id={`proker-${kind}-error`}
+                      id={`${idPrefix}-${kind}-error`}
                       role="alert"
                       className="mt-1.5 text-xs font-medium text-red-600"
                     >

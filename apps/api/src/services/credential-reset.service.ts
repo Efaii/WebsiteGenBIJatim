@@ -21,6 +21,7 @@ import {
   ACCOUNT_REQUEST_MAX_REASON_LENGTH,
   ACCOUNT_REQUEST_STATUS,
   accountRequestStatusLabel,
+  isSameAccountRequestPayload,
   normalizeAccountRequestReason,
   type AccountRequestStatusValue,
 } from '../domain/account-request';
@@ -657,6 +658,15 @@ export const submitCredentialResetRequest = async (
     targetAccountId: inspection.targetAccountId,
   });
   const note = normalizeResetRequestNote(body.note);
+  /** Payload yang diminta SEKARANG; dibandingkan dengan baris tersimpan. */
+  const payload = {
+    kind: ACCOUNT_REQUEST_KIND.credentialReset,
+    commissariatId: scope.commissariatId,
+    periodId: scope.periodId,
+    divisionId: inspection.scope.divisionId ?? '',
+    requestedRole: RESET_REQUESTED_ROLE,
+    targetAccountId: inspection.targetAccountId,
+  } as const;
 
   const pendingConflict = (username: string): ApiError =>
     new ApiError(
@@ -673,6 +683,63 @@ export const submitCredentialResetRequest = async (
       409,
       { operationKey: ['OPERATION_KEY_REUSED'] },
     );
+
+  /**
+   * Kolom identitas permintaan yang dibaca untuk memverifikasi replay.
+   *
+   * `requestKey` unik lintas SELURUH tabel pengajuan, jadi baris yang ditemukan
+   * bisa saja (a) milik kind lain, atau (b) milik permintaan reset dengan target
+   * atau periode BERBEDA. Dua-duanya bukan replay: (a) adalah pemakaian ulang
+   * kunci, dan (b) adalah payload berbeda yang harus tetap ditolak 409 — kalau
+   * tidak, percobaan ulang yang salah akan menyamar sebagai sukses dan
+   * mengembalikan permintaan yang tidak diminta.
+   */
+  const readStoredResetPayload = async (
+    db: Database | typeof prisma,
+  ): Promise<{
+    id: string;
+    kind: string;
+    commissariatId: string;
+    periodId: string;
+    divisionId: string;
+    requestedRole: string;
+    targetAccountId: string | null;
+  } | null> =>
+    (await requestDb(db).accountRequest.findUnique({
+      where: { requestKey },
+      select: {
+        id: true,
+        kind: true,
+        commissariatId: true,
+        periodId: true,
+        divisionId: true,
+        requestedRole: true,
+        targetAccountId: true,
+      },
+    })) as {
+      id: string;
+      kind: string;
+      commissariatId: string;
+      periodId: string;
+      divisionId: string;
+      requestedRole: string;
+      targetAccountId: string | null;
+    } | null;
+
+  /** Replay hanya sah bila baris tersimpan memuat permintaan yang identik. */
+  const replayStoredReset = async (
+    db: Database | typeof prisma,
+    stored: { id: string; kind: string } & Record<string, unknown>,
+  ): Promise<SubmittedCredentialReset> => {
+    if (stored.kind !== ACCOUNT_REQUEST_KIND.credentialReset) throw operationKeyReused();
+    if (!isSameAccountRequestPayload(payload, stored as never)) throw operationKeyReused();
+    const row = await readResetRequest(db, stored.id);
+    const facts = await deliveryFactsForTargets(db, [row]);
+    return {
+      request: await resetViewOf(db, row, facts.get(row.id) ?? null),
+      replayed: true,
+    };
+  };
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -708,22 +775,10 @@ export const submitCredentialResetRequest = async (
 
       /*
        * Pemutaran ulang kunci operasi: permintaan yang SAMA, bukan yang kedua.
-       * `requestKey` unik lintas SELURUH tabel pengajuan, jadi baris yang
-       * ditemukan bisa saja milik pengajuan akun BARU (T05) — kind diperiksa
-       * supaya bentuk keluaran yang salah tidak pernah disajikan, dan supaya
-       * permintaan T05 tidak "diputar ulang" sebagai permintaan reset.
+       * Kind DAN seluruh kolom identitas dibandingkan dengan payload sekarang.
        */
-      const replay = await requestDb(tx).accountRequest.findUnique({
-        where: { requestKey },
-        select: { id: true, kind: true },
-      });
-      if (replay) {
-        if (replay.kind !== ACCOUNT_REQUEST_KIND.credentialReset)
-          throw operationKeyReused();
-        const row = await readResetRequest(tx, replay.id);
-        const facts = await deliveryFactsForTargets(tx, [row]);
-        return { request: await resetViewOf(tx, row, facts.get(row.id) ?? null), replayed: true };
-      }
+      const replay = await readStoredResetPayload(tx);
+      if (replay) return replayStoredReset(tx, replay);
 
       const pending = await requestDb(tx).accountRequest.findUnique({
         where: { activeRequestKey },
@@ -782,28 +837,25 @@ export const submitCredentialResetRequest = async (
     if (isUniqueViolation(error, 'requestKey')) {
       /*
        * `requestKey` unik lintas SELURUH tabel pengajuan, jadi baris yang
-       * ditemukan bisa saja milik pengajuan akun BARU (T05). Jalur ini hanya
-       * boleh memutar permintaan reset; pengajuan kind lain dilaporkan sebagai
-       * konflik kunci operasi, bukan disajikan dengan bentuk yang salah.
+       * ditemukan bisa saja milik pengajuan akun BARU (T05) atau permintaan
+       * reset dengan payload berbeda. Jalur ini hanya boleh memutar permintaan
+       * reset yang identik; selain itu konflik kunci operasi.
        */
-      const existing = await requestDb(prisma).accountRequest.findUnique({
-        where: { requestKey },
-        select: { id: true, kind: true },
-      });
-      if (existing) {
-        if (existing.kind !== ACCOUNT_REQUEST_KIND.credentialReset) throw operationKeyReused();
-        const row = await readResetRequest(prisma, existing.id);
-        const facts = await deliveryFactsForTargets(prisma, [row]);
-        return { request: await resetViewOf(prisma, row, facts.get(row.id) ?? null), replayed: true };
-      }
+      const existing = await readStoredResetPayload(prisma);
+      if (existing) return replayStoredReset(prisma, existing);
     }
     if (isUniqueViolation(error, 'activeRequestKey')) {
       /*
-       * Balapan "dua permintaan menunggu untuk akun yang sama": pemenang
-       * ditentukan index unik. Yang kalah hanya membaca ulang keberadaannya
-       * untuk memberi pesan yang ramah — pemanggil tetap menerima 409 dan tidak
-       * pernah ada baris kedua.
+       * URUTAN PEMERIKSAAN PENTING (AC-4). Pada submit PERTAMA untuk sebuah
+       * akun target, dua permintaan identik dapat menabrak `activeRequestKey`
+       * lebih dulu daripada `requestKey`; constraint mana yang ditabrak
+       * bergantung pada urutan pemeriksaan MySQL, bukan pada jenis balapannya.
+       * Karena itu kunci operasi yang sama dengan payload identik diperiksa
+       * lebih dulu dan dikembalikan sebagai replay `200`; hanya permintaan
+       * menunggu yang benar-benar BERBEDA yang dilaporkan 409.
        */
+      const sameOperation = await readStoredResetPayload(prisma);
+      if (sameOperation) return replayStoredReset(prisma, sameOperation);
       const existing = await requestDb(prisma).accountRequest.findUnique({
         where: { activeRequestKey },
         select: { id: true },

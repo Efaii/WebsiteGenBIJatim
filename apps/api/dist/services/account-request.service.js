@@ -215,6 +215,18 @@ const rehydrate = async (db, requestId) => {
     return (0, exports.viewOf)(row, facts.get(row.id) ?? null);
 };
 exports.rehydrate = rehydrate;
+const readStoredPayload = async (db, requestKey) => (await (0, exports.requestDb)(db).accountRequest.findUnique({
+    where: { requestKey },
+    select: {
+        id: true,
+        kind: true,
+        commissariatId: true,
+        periodId: true,
+        divisionId: true,
+        requestedRole: true,
+        targetAccountId: true,
+    },
+}));
 /** Pemetaan masalah pengajuan ke kode HTTP, pesan, dan field yang dapat ditindak. */
 const SUBMISSION_OUTCOME = {
     REQUESTER_ROLE: { code: 'FORBIDDEN', status: 403, field: 'role' },
@@ -272,7 +284,27 @@ const submitDivisionAccountRequest = async (session, body) => {
         ...scope,
         requestedRole,
     });
+    /** Payload yang diminta SEKARANG; dibandingkan dengan baris tersimpan. */
+    const payload = {
+        kind: account_request_1.ACCOUNT_REQUEST_KIND.newAccount,
+        commissariatId: scope.commissariatId,
+        periodId: scope.periodId,
+        divisionId: scope.divisionId,
+        requestedRole,
+        targetAccountId: null,
+    };
     const pendingConflict = (divisionName) => new api_error_1.ApiError('CONFLICT', `Sudah ada pengajuan akun yang belum diputuskan untuk Divisi "${divisionName}" pada periode ini. Tunggu keputusan Admin atau gunakan pengajuan yang ada; pengajuan ganda tidak dibuat.`, 409, { divisionId: ['REQUEST_ALREADY_PENDING'] });
+    /**
+     * Kunci operasi yang sama untuk PAYLOAD BERBEDA adalah konflik nyata, bukan
+     * replay. Kunci operasi identik dengan payload identik tetap replay 200.
+     */
+    const payloadConflict = () => new api_error_1.ApiError('CONFLICT', 'Kunci operasi ini sudah dipakai untuk permintaan yang berbeda. Muat ulang halaman lalu ulangi dengan kunci operasi baru.', 409, { operationKey: ['OPERATION_KEY_REUSED'] });
+    /** Replay hanya sah bila baris tersimpan memuat permintaan yang identik. */
+    const replayOrConflict = async (db, stored) => {
+        if (!(0, account_request_1.isSameAccountRequestPayload)(payload, stored))
+            throw payloadConflict();
+        return { request: await (0, exports.rehydrate)(db, stored.id), replayed: true };
+    };
     try {
         return await prisma_1.prisma.$transaction(async (tx) => {
             /*
@@ -297,13 +329,10 @@ const submitDivisionAccountRequest = async (session, body) => {
                 throw validationError('Divisi tidak termasuk Komisariat–Periode penugasan akun ini.', {
                     divisionId: ['INVALID_DIVISION'],
                 });
-            // Pemutaran ulang kunci operasi: kembalikan pengajuan yang sama.
-            const replay = await (0, exports.requestDb)(tx).accountRequest.findUnique({
-                where: { requestKey },
-                select: { id: true },
-            });
+            // Pemutaran ulang kunci operasi: kembalikan pengajuan yang SAMA.
+            const replay = await readStoredPayload(tx, requestKey);
             if (replay)
-                return { request: await (0, exports.rehydrate)(tx, replay.id), replayed: true };
+                return replayOrConflict(tx, replay);
             const pending = await (0, exports.requestDb)(tx).accountRequest.findUnique({
                 where: { activeRequestKey },
                 select: { id: true },
@@ -351,16 +380,25 @@ const submitDivisionAccountRequest = async (session, body) => {
          * Balapan: dua permintaan paralel dengan kunci operasi yang sama, atau dua
          * pengajuan menunggu untuk scope yang sama. Pemenang ditentukan index unik;
          * yang kalah membaca ulang hasilnya dan tidak pernah membuat baris kedua.
+         *
+         * URUTAN PEMERIKSAAN PENTING. Constraint mana yang ditabrak pelari kedua
+         * bergantung pada urutan pemeriksaan di MySQL, bukan pada jenis balapannya:
+         * pada submit PERTAMA untuk sebuah scope, dua permintaan identik dapat
+         * menabrak `activeRequestKey` lebih dulu. Karena itu `requestKey` diperiksa
+         * di kedua cabang sebelum melaporkan konflik: kunci operasi yang sama dengan
+         * payload identik harus SELALU menjadi replay `200` — itulah arti
+         * idempotensi, dan percobaan ulang jaringan yang sah tidak boleh menerima
+         * 409.
          */
         if (isUniqueViolation(error, 'requestKey')) {
-            const existing = await (0, exports.requestDb)(prisma_1.prisma).accountRequest.findUnique({
-                where: { requestKey },
-                select: { id: true },
-            });
+            const existing = await readStoredPayload(prisma_1.prisma, requestKey);
             if (existing)
-                return { request: await (0, exports.rehydrate)(prisma_1.prisma, existing.id), replayed: true };
+                return replayOrConflict(prisma_1.prisma, existing);
         }
         if (isUniqueViolation(error, 'activeRequestKey')) {
+            const sameOperation = await readStoredPayload(prisma_1.prisma, requestKey);
+            if (sameOperation)
+                return replayOrConflict(prisma_1.prisma, sameOperation);
             const existing = await (0, exports.requestDb)(prisma_1.prisma).accountRequest.findUnique({
                 where: { activeRequestKey },
                 select: { id: true, division: { select: { name: true } } },

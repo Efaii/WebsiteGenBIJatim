@@ -11,7 +11,11 @@ import {
   type CmsAccountRequestView,
   type CmsAccountRequestQueue,
 } from "@/lib/services/cms-account.service";
-import { ReviewWorkspace, type ReviewWorkspaceItem } from "../../../persetujuan/ReviewWorkspace";
+import {
+  ReviewWorkspace,
+  type ReviewWorkspaceApproveCopy,
+  type ReviewWorkspaceItem,
+} from "../../../persetujuan/ReviewWorkspace";
 import {
   ADMIN_BADGE,
   BTN_CLEAN_PRIMARY,
@@ -86,6 +90,28 @@ const ageLabel = (hours: number): string => {
   if (hours < 1) return "kurang dari 1 jam";
   if (hours < 48) return `${hours} jam`;
   return `${Math.floor(hours / 24)} hari`;
+};
+
+/**
+ * Salinan aksi KHUSUS antrean akun. Menyetujui di sini membuat akun operator
+ * internal dan kredensial sementara — bukan menerbitkan konten publik. Kata
+ * "terbitkan"/"tayang publik" sengaja tidak dipakai supaya Admin tidak salah
+ * mengira sedang mempublikasikan sesuatu (defect B1).
+ */
+const ACCOUNT_APPROVE_COPY: ReviewWorkspaceApproveCopy = {
+  actionLabel: "Setujui pengajuan akun",
+  busyLabel: "Menyetujui...",
+  confirm: (item) => (
+    <>
+      Setujui{" "}
+      <span className="font-semibold text-slate-900">&ldquo;{item.title}&rdquo;</span>?
+      Tindakan ini membuat <strong>satu akun operator internal</strong> beserta
+      password sementara untuk scope yang diminta. Tidak ada konten yang
+      diterbitkan dan tidak ada hal yang tayang ke publik.
+    </>
+  ),
+  confirmLabel: "Ya, setujui pengajuan akun",
+  success: (item) => `Pengajuan "${item.title}" disetujui dan akun operatornya dibuat.`,
 };
 
 export function AccountRequestQueue({
@@ -279,6 +305,7 @@ export function AccountRequestQueue({
 
       <ReviewWorkspace
         items={items}
+        approveCopy={ACCOUNT_APPROVE_COPY}
         kindLabel="Status"
         searchPlaceholder="Cari Divisi, Komisariat, atau pengaju..."
         emptyTitle="Belum ada pengajuan akun"

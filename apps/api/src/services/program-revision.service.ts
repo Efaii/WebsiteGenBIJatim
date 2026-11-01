@@ -1,4 +1,3 @@
-import fs from 'fs/promises';
 import type { Prisma } from '@prisma/client';
 import { ApiError } from '../lib/api-error';
 import {
@@ -20,12 +19,13 @@ import {
   type ProgramVersionSnapshot,
   type RevisionContentColumns,
 } from '../domain/program-revision';
+import type { ScheduleWrite } from '../domain/program-write';
 import {
   cleanupUnreferencedProgramMedia,
   loadProgramMediaRows,
+  publishStagedProgramMediaFile,
   removeProgramMediaFileIfUnreferenced,
-  resolveProgramMediaFile,
-  writeProgramMediaFile,
+  type ProgramMediaFilePromotion,
 } from './program-media.service';
 
 /*
@@ -123,56 +123,138 @@ export type RevisionPromotionOutcome = {
 };
 
 /* -------------------------------------------------------------------------- */
-/* Berkas: pindah privat → publik, dan kebalikannya                           */
+/* Semai usulan + partisi baca untuk PEMILIK (T06 / issue #136)               */
 /* -------------------------------------------------------------------------- */
 
-type PublishedFile = {
-  assetId: string;
-  /** Kunci staging sebelum dipindahkan. */
-  stagedKey: string;
-  /** Kunci publik yang BARU dibuat permintaan ini. */
-  publicKey: string;
+/** Kolom jadwal apa adanya dari baris Program Kerja versi terbit. */
+export type ProgramScheduleSource = {
+  scheduleMode: string | null;
+  tanggalProker: Date | null;
+  dateLabel: string | null;
+  startDate: Date | null;
+  endDate: Date | null;
+};
+
+/** Salinan jadwal apa adanya: tidak ada normalisasi dan tidak ada mode tebakan. */
+const scheduleSnapshot = (program: ProgramScheduleSource): ScheduleWrite => ({
+  scheduleMode: program.scheduleMode,
+  tanggalProker: program.tanggalProker,
+  dateLabel: program.dateLabel,
+  startDate: program.startDate,
+  endDate: program.endDate,
+});
+
+/** Apakah sebuah baris benar-benar punya jadwal tersimpan (bukan NULL semua). */
+export const programScheduleIsEmpty = (program: ProgramScheduleSource): boolean =>
+  program.scheduleMode == null &&
+  program.tanggalProker == null &&
+  program.startDate == null &&
+  program.endDate == null &&
+  (program.dateLabel ?? '').trim().length === 0;
+
+/**
+ * Jadwal yang ditulis ke baris REVISI: perencanaan klien, atau salinan versi
+ * terbit ketika klien memang tidak menyentuh jadwal.
+ *
+ * Kenapa helper ini harus ada, dan kenapa di service:
+ *
+ * `planScheduleWrite` sengaja mengembalikan `{}` bila klien tidak mengirim satu
+ * pun field jadwal — aturan yang benar untuk PATCH, karena menyimpan draft yang
+ * tidak menyentuh jadwal tidak boleh menulis ulang kolomnya. Tetapi pembuatan
+ * REVISI bukan PATCH: barisnya BARU, jadi "tidak dikirim" harus berarti
+ * "disalin", bukan "dibiarkan kosong". Tanpa salinan ini revisi dari Program
+ * Kerja berjadwal teks menyimpan `scheduleMode`/`dateLabel` NULL lalu ditolak
+ * `assertSubmittable` dengan `400 "belum lengkap untuk diajukan"`, dan pengaju
+ * dipaksa mengetik ulang jadwal yang tidak pernah ingin ia ubah (D14).
+ *
+ * Kontraknya:
+ *   1. `planned` tidak kosong (klien BENAR-BENAR mengirim field jadwal, termasuk
+ *      yang sengaja mengosongkan) → `planned` menang apa adanya;
+ *   2. `current` sudah punya jadwal → `{}`, tidak ada yang ditulis ulang —
+ *      suntingan revisi tidak boleh menimpa usulan dengan versi terbit;
+ *   3. `current` belum punya jadwal dan `inheritFrom` punya → salin `inheritFrom`
+ *      apa adanya, sehingga revisi lama/kosong tetap dapat diajukan tanpa
+ *      mengetik ulang;
+ *   4. selain itu → `{}`.
+ *
+ * Yang disalin adalah kolom APA ADANYA: jadwal teks ("Setiap hari Senin") tetap
+ * hanya hidup di `dateLabel`, dan rentang tetap memakai `startDate`/`endDate`
+ * beserta `tanggalProker`-nya. Tidak ada tanggal yang dikarang.
+ */
+export const programRevisionScheduleMerge = (input: {
+  /** Baris revisi yang sedang disunting; `null` saat revisi baru dibuat. */
+  current: ProgramScheduleSource | null;
+  /** Perencanaan dari payload klien; `{}` = klien tidak menyentuh jadwal. */
+  planned: ScheduleWrite;
+  /** Sumber warisan saat `current` kosong; biasanya versi terbit. */
+  inheritFrom: ProgramScheduleSource;
+}): ScheduleWrite => {
+  if (Object.keys(input.planned).length > 0) return input.planned;
+  if (input.current && !programScheduleIsEmpty(input.current)) return {};
+  if (!programScheduleIsEmpty(input.inheritFrom)) return scheduleSnapshot(input.inheritFrom);
+  return {};
 };
 
 /**
- * Pindahkan SATU berkas staging ke storage publik.
+ * Status revisi yang tetap milik PEMILIK sebagai pekerjaan yang harus
+ * diselesaikan, meskipun ia bukan lagi "revisi aktif".
  *
- * `writeProgramMediaFile` menghasilkan nama berkas acak yang baru, sehingga
- * kunci publik ini dijamin belum pernah dirujuk baris mana pun sebelum
- * permintaan ini. Itulah yang membuat pembatalannya di bawah aman: berkas yang
- * baru dibuat tidak mungkin dipakai baris lain.
- *
- * Berkas lama TIDAK dihapus di sini. Setelah barisnya menunjuk kunci baru,
- * kunci lama menjadi tidak dirujuk dan dibersihkan pemanggil lewat
- * `cleanupUnreferencedProgramMedia` — satu-satunya jalur penghapusan berkas
- * galeri yang sadar-rujukan.
+ * `REJECTED` sengaja di sini: penolakan tidak menutup pekerjaan, ia mengembalikan
+ * barisnya kepada pengaju untuk diperbaiki lalu diajukan ulang pada BARIS YANG
+ * SAMA (`EDITABLE`/`SUBMITTABLE` sudah memuatnya). Tanpa memasukkan status ini
+ * ke permukaan baca pemilik, jalur perbaikan itu ada di server tetapi tidak
+ * pernah terlihat di UI (D15).
  */
-const publishStagedMediaFile = async (input: {
-  programKerjaId: string;
-  assetId: string;
-  storageKey: string;
-}): Promise<PublishedFile | null> => {
-  const absolute = resolveProgramMediaFile(input.storageKey);
-  if (!absolute) return null;
-  let buffer: Buffer;
-  try {
-    buffer = await fs.readFile(absolute);
-  } catch {
-    /*
-     * Berkas fisiknya sudah tidak ada. Barisnya tetap dipromosikan: rujukan
-     * database tidak boleh dibatalkan hanya karena berkasnya hilang, dan
-     * `resolveProgramMediaFile` pemanggil akan melaporkan berkas yang tidak
-     * tersedia. Kegagalan di sini adalah keadaan data, bukan kegagalan promosi.
-     */
-    return null;
-  }
-  const publicKey = await writeProgramMediaFile({
-    buffer,
-    programKerjaId: input.programKerjaId,
-    staged: false,
-  });
-  return { assetId: input.assetId, stagedKey: input.storageKey, publicKey };
-};
+export const REPAIRABLE_PROGRAM_REVISION_STATUSES = ['REJECTED'] as const;
+
+/**
+ * Partisi baris revisi untuk permukaan baca pemilik.
+ *
+ * `ACTIVE` menahan pembuatan revisi baru; `REPAIRABLE` (REJECTED) tidak menahan
+ * apa pun tetapi harus tetap terbaca beserta alasan penolakannya. Memisahkannya
+ * — bukan menaruh REJECTED ke dalam `active` — penting: klien memakai panjang
+ * `active` untuk memutuskan boleh-tidaknya "Ajukan revisi", dan memasukkan
+ * revisi yang sudah ditolak ke situ akan memblokir pembuatan revisi perbaikan.
+ */
+export const programRevisionOwnerReadPartition = <T extends { publicationStatus: string }>(
+  rows: readonly T[],
+): { active: T[]; rejected: T[] } => ({
+  active: rows.filter((row) =>
+    (ACTIVE_PROGRAM_REVISION_STATUSES as readonly string[]).includes(row.publicationStatus),
+  ),
+  rejected: rows.filter((row) =>
+    (REPAIRABLE_PROGRAM_REVISION_STATUSES as readonly string[]).includes(row.publicationStatus),
+  ),
+});
+
+/**
+ * Status yang harus DIKEMBALIKAN endpoint `revision-state` kepada pemilik.
+ *
+ * Selalu `aktif + REJECTED`, dikirim sebagai dua daftar terpisah supaya arti
+ * "aktif" tidak pernah berubah diam-diam.
+ */
+export const OWNER_VISIBLE_PROGRAM_REVISION_STATUSES: readonly string[] = [
+  ...ACTIVE_PROGRAM_REVISION_STATUSES,
+  ...REPAIRABLE_PROGRAM_REVISION_STATUSES,
+];
+
+/* -------------------------------------------------------------------------- */
+/* Berkas: pindah privat → publik, dan kebalikannya                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Pemindahan berkas staging → publik memakai SATU primitif bersama
+ * (`publishStagedProgramMediaFile` di `program-media.service.ts`), bukan salinan
+ * kedua di berkas ini.
+ *
+ * Salinan lama menelan berkas sumber yang tidak terbaca dan mengembalikan
+ * `null`; pemanggilnya lalu tetap menulis barisnya sebagai `PUBLIC` sambil
+ * mempertahankan KUNCI STAGING. Akibatnya baris publik menunjuk berkas privat —
+ * gambar rusak di permukaan publik sekaligus kunci privat bocor ke proyeksi
+ * publik — dan cacat itu tidak terlihat di jumlah mirror `foto1..foto6` karena
+ * `planLegacyPhotoMirror` memang menyaring kunci staging. Primitif bersama
+ * MELEMPAR 409, sehingga seluruh transaksi penerbitan dibatalkan.
+ */
 
 /**
  * Kembalikan baris ke kunci staging, lalu bersihkan berkas publik yang barusan
@@ -186,7 +268,7 @@ const publishStagedMediaFile = async (input: {
  */
 const revertPublishedMediaFile = async (
   tx: Prisma.TransactionClient,
-  file: PublishedFile,
+  file: ProgramMediaFilePromotion,
 ): Promise<void> => {
   try {
     await tx.programMediaAsset.updateMany({
@@ -429,7 +511,7 @@ export const promoteProgramRevision = async (
 
   /* --- 5. Galeri revisi naik menjadi galeri program. --------------------- */
 
-  const publishedFiles: PublishedFile[] = [];
+  const publishedFiles: ProgramMediaFilePromotion[] = [];
   const promotedMediaIds: string[] = [];
   const releaseAfterCommit: string[] = [];
   let nextGallery: string[] = previousSnapshot.gallery;
@@ -450,16 +532,16 @@ export const promoteProgramRevision = async (
         promotedMediaIds.push(row.id);
         let storageKey = row.storageKey;
         if (row.status !== 'PUBLIC') {
-          const published = await publishStagedMediaFile({
+          // Ketat: sumber tak terbaca melempar, sehingga tidak ada baris PUBLIK
+          // yang menunjuk kunci staging.
+          const published = await publishStagedProgramMediaFile({
             programKerjaId,
             assetId: row.id,
             storageKey: row.storageKey,
           });
-          if (published) {
-            publishedFiles.push(published);
-            storageKey = published.publicKey;
-            releaseAfterCommit.push(published.stagedKey);
-          }
+          publishedFiles.push(published);
+          storageKey = published.publicKey;
+          releaseAfterCommit.push(published.stagedKey);
         }
         await tx.programMediaAsset.update({
           where: { id: row.id },

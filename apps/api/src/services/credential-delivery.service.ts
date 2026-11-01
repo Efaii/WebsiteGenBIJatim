@@ -235,6 +235,27 @@ export const deliveryStatusOf = (
   );
 
 /**
+ * Metadata kredensial dengan status EFEKTIF menurut waktu, bukan kolom
+ * tersimpan.
+ *
+ * Kolom `status` hanya berubah ketika ada penulisan (reset, disable, penutupan
+ * sesi, pembersihan oportunistik). Sebuah delivery yang sudah lewat
+ * `expiresAt`/`disclosureExpiresAt` tetap terbaca `AVAILABLE`/`DISCLOSING`
+ * sampai ada penulisan berikutnya — dan pembacaan itu yang membuat UI
+ * menawarkan membuka kredensial yang sebenarnya sudah kedaluwarsa (defect B5).
+ * Semua permukaan BACA memakai fungsi ini supaya "ditawarkan untuk dibuka"
+ * selalu berarti "masih berlaku sekarang". Penulisan tetap memakai aturan
+ * terkunci di `openCredentialDisclosure`/`finishCredentialDisclosure`.
+ */
+export const effectiveDeliveryMetadata = (
+  delivery: CredentialDelivery,
+  now: Date = new Date(),
+): CredentialDeliveryMetadata => ({
+  ...toDeliveryMetadata(delivery),
+  status: deliveryStatusOf(delivery, now),
+});
+
+/**
  * Buat satu delivery terenkripsi. Wajib dipanggil di dalam transaksi kanonik
  * yang juga menulis akun/password, sehingga kegagalan enkripsi tidak pernah
  * meninggalkan akun tanpa kredensial yang bisa diserahkan.
@@ -646,12 +667,16 @@ export const findDeliveryForRecipient = async (
  * untuk membedakan "kredensial tersedia" dari "sudah selesai" dan "wajib ganti
  * password". Tidak pernah memuat ciphertext.
  *
+ * Status yang dikembalikan adalah status EFEKTIF menurut waktu, sehingga baris
+ * yang sudah lewat batas tidak pernah ditawarkan untuk dibuka (B5).
+ *
  * Pemanggil dapat mengirim klien biasa maupun `tx`; hanya delegate
  * `credentialDelivery` yang dibutuhkan.
  */
 export const latestDeliveryStatusByTarget = async (
   db: Pick<CredentialDatabase, "credentialDelivery">,
   targetAccountIds: string[],
+  now: Date = new Date(),
 ): Promise<Map<string, CredentialDeliveryMetadata>> => {
   if (targetAccountIds.length === 0) return new Map();
   const rows = await db.credentialDelivery.findMany({
@@ -660,7 +685,8 @@ export const latestDeliveryStatusByTarget = async (
   });
   const map = new Map<string, CredentialDeliveryMetadata>();
   for (const row of rows)
-    if (!map.has(row.targetAccountId)) map.set(row.targetAccountId, toDeliveryMetadata(row));
+    if (!map.has(row.targetAccountId))
+      map.set(row.targetAccountId, effectiveDeliveryMetadata(row, now));
   return map;
 };
 
