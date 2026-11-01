@@ -2,7 +2,7 @@
 
 Panduan ini untuk **operator** (Admin Global dan Sekretaris umum), bukan untuk pengembang. Isinya langkah yang harus dijalankan manusia saat mengganti periode kepengurusan, beserta hal yang harus diperiksa sebelum dan sesudahnya.
 
-> **Status dokumen.** Seluruh migrasi dan skrip di bawah sudah diuji pada **kloning** database operasional (`genbi_jatim_verify`) dan menambah kolom/tabel tanpa kehilangan satu baris pun. Migrasi **belum** diterapkan ke database produksi — itu keputusan operator, dan langkahnya ada di §2.
+> **Status dokumen (dikoreksi 1 November 2026).** Seluruh **22 migrasi sudah diterapkan** ke database produksi pada **cutover 17 Oktober 2026**; tidak ada migrasi yang tertunda. Versi lama dokumen ini menyatakan sebagian migrasi masih tertunda dan menyuruh menjalankan `npx prisma migrate deploy` — keduanya **tidak lagi berlaku** dan sudah dihapus dari §2. Yang tersisa sebagai pekerjaan operator adalah **prosedur kepengurusan** (§3–§7), bukan pekerjaan skema.
 
 ---
 
@@ -28,41 +28,35 @@ Panduan ini untuk **operator** (Admin Global dan Sekretaris umum), bukan untuk p
 
 ---
 
-## 2. Menerapkan migrasi ke database produksi
+## 2. Status migrasi: sudah selesai — tidak ada langkah untuk dijalankan
 
-Ada **22 migrasi**; 14 sudah ada di database produksi dan **8 di antaranya baru** dari pekerjaan ini. Kedelapannya aditif.
+**Tidak ada yang perlu dikerjakan di bagian ini.** Seluruh **22 migrasi** sudah diterapkan ke database produksi pada **cutover 17 Oktober 2026**; tidak ada migrasi yang tertunda, gagal, atau menunggu persetujuan. Delapan migrasi yang dulu masih tertunda sudah termasuk di dalamnya.
 
-**Sebelum:**
+> **Instruksi lama sudah dihapus.** Versi sebelumnya bagian ini memuat prosedur `npx prisma migrate deploy` beserta langkah cadangan/hentikan-API/pembanding jumlah baris. Prosedur itu ditulis untuk menerapkan migrasi yang saat itu masih tertunda. Karena penerapannya sudah terjadi, **jangan menjalankan `prisma migrate deploy` dari runbook ini**. Larangan umum repo tetap berlaku: tidak ada `migrate deploy`, `db push`, `migrate resolve`, atau importer tanpa approval terpisah.
 
-1. Cadangkan database: `mysqldump` ke berkas, dan simpan di luar repo.
-2. Pastikan tidak ada proses API/web yang sedang menulis. Hentikan API.
-3. Catat jumlah baris tabel utama sebagai pembanding (periode, divisi, membership, program kerja, akun).
+**Yang boleh dilakukan operator — pemeriksaan baca-saja, kapan pun:**
 
-**Terapkan:**
-
-```powershell
-cd apps/api
-$env:DATABASE_URL = "<url database produksi>"
-npx prisma migrate deploy
+```sql
+SELECT COUNT(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL;  -- harus 22
 ```
 
-**Sesudah — wajib diperiksa:**
+Bila hasilnya 22, tidak ada tindakan lanjutan. Bila hasilnya **kurang dari 22**, **jangan** memperbaiki sendiri dari runbook ini: hentikan dan serahkan ke prosedur DBA terpisah yang direview (lihat `docs/production-deployment.md` bagian C), karena keadaan itu berarti database tidak lagi cocok dengan image rilis.
 
-1. Semua 22 migrasi berstatus selesai:
-   ```sql
-   SELECT COUNT(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL;  -- harus 22
-   ```
-2. Jumlah baris tabel utama **tidak berubah** dibanding catatan langkah 3.
-3. `Period.lifecycleStatus` seluruh periode lama masih `OPEN` — penutupan periode **tidak** dilakukan otomatis.
-4. Aplikasi menyala dan `/ready` melaporkan siap.
+Tiga hal yang juga boleh dipastikan (semuanya baca-saja):
 
-> Jika satu migrasi gagal, **jangan** menjalankan `migrate resolve` tanpa membaca pesannya. Prisma menolak melanjutkan sampai keadaan itu diselesaikan, dan pesannya menyebut migrasi serta galat database yang sebenarnya.
+1. Jumlah baris tabel utama (periode, divisi, membership, program kerja, akun) tidak berubah dibanding catatan operator.
+2. `Period.lifecycleStatus` seluruh periode lama masih `OPEN` — penutupan periode **tidak** dilakukan otomatis oleh migrasi.
+3. Aplikasi menyala dan `/ready` melaporkan siap.
+
+> Jika suatu saat ada migrasi yang gagal, **jangan** menjalankan `migrate resolve` tanpa membaca pesannya. Prisma menolak melanjutkan sampai keadaan itu diselesaikan, dan pesannya menyebut migrasi serta galat database yang sebenarnya.
 
 ---
 
 ## 3. Mengisi kolom baru pada data lama (backfill)
 
 Tiga skrip mengisi kolom yang sengaja dibiarkan kosong oleh migrasi. **Semuanya laporan-dulu (dry-run) secara default** dan hanya menulis bila diberi `--apply`.
+
+> **Jangan mengasumsikan kolomnya masih kosong.** Migrasi sudah diterapkan sejak cutover 17 Oktober 2026; bila backfill juga sudah dijalankan saat itu, menjalankan ulang aman (lihat kolom "Aman diulang?"). Mulai dari langkah pemeriksaan di bawah: jalankan inventaris tabrakan dan skrip tanpa `--apply` lebih dulu untuk melihat berapa baris yang benar-benar masih perlu diisi. Bila laporannya "sudah lengkap / 0 akan diisi", tidak ada yang perlu di-`--apply`.
 
 | Skrip | Mengisi | Aman diulang? |
 |---|---|---|
