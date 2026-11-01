@@ -88,6 +88,7 @@ const tests = [
   't06-credential-reset-contract',
   't12-program-revision-domain',
   't12-revision-enforcement',
+  '07-revision-resume',
   't14-admin-correction-domain',
   't14-admin-correction-enforcement',
 ];
