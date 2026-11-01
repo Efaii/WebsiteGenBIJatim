@@ -104,6 +104,19 @@ docker run cloudflare/cloudflared:latest tunnel --no-autoupdate run --token <TUN
 - Pemetaan parameter: `--token` = env `TUNNEL_TOKEN`, `--no-autoupdate` = env `NO_AUTOUPDATE` [9].
 - Di repo ini connector dijalankan Compose (service `cloudflared`, `profiles: ["tunnel"]`), jadi **jangan** menjalankan perintah `docker run` dari dashboard.
 
+> **Jebakan yang sudah terbukti di mesin (1 Nov 2026):** selama `TUNNEL_TOKEN` masih kosong,
+> **seluruh** perintah `docker compose` gagal — termasuk `up -d db`, `config`, dan `run preflight` —
+> dengan galat `required variable TUNNEL_TOKEN is missing a value`. Compose menginterpolasi
+> variabel untuk seluruh proyek **sebelum** menyaring profil, jadi profil `tunnel` tidak menolong.
+> Selama token belum diisi, berikan placeholder eksplisit pada perintah yang tidak memakai tunnel:
+>
+> ```sh
+> TUNNEL_TOKEN=placeholder docker compose --env-file .env.production up -d db
+> ```
+>
+> Placeholder hanya untuk perintah tanpa profil `tunnel`; **jangan** pernah memakai placeholder saat
+> menjalankan `--profile tunnel`, karena connector akan gagal autentikasi.
+
 **Verifikasi §5:** tunnel muncul di **Networking → Tunnels** dengan status `Healthy` [3]; arti tiap status (`Healthy`/`Inactive`/`Down`/`Degraded`) dijelaskan di [17].
 
 ---
