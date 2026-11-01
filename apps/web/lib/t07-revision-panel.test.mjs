@@ -27,7 +27,11 @@ import { resolve } from "node:path";
  */
 
 const root = resolve(import.meta.dirname, "..");
-const read = (...segments) => readFileSync(resolve(root, ...segments), "utf8");
+// Sumber yang dibaca di sini memakai penanda multi-baris. Checkout Windows
+// (core.autocrlf=true) menulis CRLF sementara image/CI memakai LF, sehingga
+// penanda `"…\n…"` gagal cocok. Normalisasi membuat kontrak ini tidak bergantung
+// pada line ending mesin yang menjalankannya.
+const read = (...segments) => readFileSync(resolve(root, ...segments), "utf8").replace(/\r\n/g, "\n");
 
 const PANEL = "app/admin/(protected)/proker/ProgramRevisionPanel.tsx";
 const ARTIFACTS = "app/admin/(protected)/proker/ProgramArtifacts.tsx";
