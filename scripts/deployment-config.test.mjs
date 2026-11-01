@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import test from "node:test";
+import { approvedDomain, approvedSiteUrl } from "./release-domain.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+const exampleEnv = ".env.production.example";
 
 function composeConfig(overrides = {}) {
   const env = { ...process.env, ...overrides };
@@ -39,14 +42,54 @@ function portSummary(service) {
   }));
 }
 
+/**
+ * Menjalankan validator rilis dan mengembalikan STATUS PER PEMERIKSAAN.
+ *
+ * Kontrak yang diuji adalah `checks[].status`, bukan teks pesan: pesan boleh
+ * berubah tanpa mematahkan tes, sedangkan pemeriksaan yang hilang atau berubah
+ * status harus mematahkannya. Keluaran validator hanya memuat status/panjang/
+ * klasifikasi, jadi aman dicetak; nilainya sendiri tidak pernah di-echo.
+ */
+function runValidator(envFile) {
+  const result = spawnSync(
+    process.execPath,
+    ["scripts/validate-production-env.mjs", "--file", envFile],
+    { cwd: root, encoding: "utf8", windowsHide: true },
+  );
+  assert.ifError(result.error);
+  const parsed = JSON.parse(result.stdout);
+  return {
+    exitCode: result.status,
+    overall: parsed.status,
+    statusOf: (id) => parsed.checks.find((check) => check.id === id)?.status,
+  };
+}
+
+function withEditedExampleEnv(edits) {
+  const dir = mkdtempSync(path.join(tmpdir(), "genbi-release-domain-"));
+  const copy = path.join(dir, "production.env");
+  let text = readFileSync(path.join(root, exampleEnv), "utf8");
+  for (const [key, value] of Object.entries(edits)) {
+    const pattern = new RegExp(`^${key}=.*$`, "m");
+    assert.match(text, pattern, `${key} must exist in ${exampleEnv}`);
+    text = text.replace(pattern, `${key}=${value}`);
+  }
+  writeFileSync(copy, text);
+  try {
+    return runValidator(path.relative(root, copy));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 test("Compose passes public domains to Caddy and Web at build and runtime", () => {
   const config = composeConfig();
   const caddyfile = readFileSync(path.join(root, "Caddyfile"), "utf8");
 
   assert.match(caddyfile, /\{\$SITE_DOMAIN\}/);
-  assert.equal(config.services.caddy.environment.SITE_DOMAIN, "genbi.example.id");
-  assert.equal(config.services.web.build.args.SITE_URL, "https://genbi.example.id");
-  assert.equal(config.services.web.environment.SITE_URL, "https://genbi.example.id");
+  assert.equal(config.services.caddy.environment.SITE_DOMAIN, approvedDomain);
+  assert.equal(config.services.web.build.args.SITE_URL, approvedSiteUrl);
+  assert.equal(config.services.web.environment.SITE_URL, approvedSiteUrl);
   assert.equal(config.services.web.environment.API_URL, "http://api:5000/api");
   assert.equal(config.services.api.ports, undefined);
   assert.equal(config.services.db.ports, undefined);
@@ -131,4 +174,36 @@ test("only the production environment template is unignored", () => {
   assert.equal(isIgnored(".env.production"), true);
   assert.equal(isIgnored(".env.production.local"), true);
   assert.equal(isIgnored(".env.production.backup"), true);
+});
+
+test("release validator passes the approved release domain in the production template", () => {
+  const report = runValidator(exampleEnv);
+
+  assert.equal(report.statusOf("site.domainApproved"), "pass");
+  assert.equal(report.statusOf("site.urlApproved"), "pass");
+  assert.equal(report.statusOf("site.urlMatchesDomain"), "pass");
+  // Kegagalan sisa berasal dari placeholder template, bukan dari domain: gerbang
+  // domain harus lulus walau sisa berkas contoh belum diisi operator.
+  assert.notEqual(report.statusOf("site.domainFormat"), "fail");
+  assert.notEqual(report.statusOf("site.urlFormat"), "fail");
+});
+
+test("release validator rejects a different site domain", () => {
+  const report = withEditedExampleEnv({
+    SITE_DOMAIN: "genbijatim.example.com",
+    SITE_URL: "https://genbijatim.example.com",
+  });
+
+  assert.equal(report.statusOf("site.domainApproved"), "fail");
+  assert.equal(report.statusOf("site.urlApproved"), "fail");
+  assert.equal(report.overall, "failed");
+  assert.equal(report.exitCode, 1);
+});
+
+test("release validator rejects an approved hostname that is not the approved origin", () => {
+  const report = withEditedExampleEnv({ SITE_URL: `https://www.${approvedDomain}` });
+
+  assert.equal(report.statusOf("site.domainApproved"), "pass");
+  assert.equal(report.statusOf("site.urlApproved"), "fail");
+  assert.equal(report.overall, "failed");
 });

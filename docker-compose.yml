@@ -66,6 +66,13 @@ services:
       PUBLIC_STORAGE_ROOT: /data/public
       PRIVATE_STORAGE_ROOT: /data/private
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      # Pengiriman kredensial akun operator. API fail-closed di boot bila ini
+      # kosong/rusak, jadi nilainya wajib ada di .env.production produksi.
+      # Sengaja opsional di Compose supaya perintah tanpa rahasia itu tetap bisa
+      # dijalankan; penegakan tetap terjadi di dalam aplikasi.
+      CREDENTIAL_DELIVERY_KEY: ${CREDENTIAL_DELIVERY_KEY:-}
+      CREDENTIAL_DELIVERY_KEY_VERSION: ${CREDENTIAL_DELIVERY_KEY_VERSION:-}
+      CMS_LOGIN_URL: ${CMS_LOGIN_URL:-}
     volumes:
       - api_public:/data/public
       - api_private:/data/private

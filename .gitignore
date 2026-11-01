@@ -26,6 +26,9 @@ ts-debug.log*
 .env.development.local
 .env.test.local
 .env.production.local
+# Kredensial akun demo (berisi password). Jangan pernah masuk repo.
+.env.demo-accounts
+.env.demo-accounts.*
 
 # Turbo
 .turbo

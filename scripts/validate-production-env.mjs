@@ -16,6 +16,7 @@ import { existsSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { approvedDomain, approvedSiteUrl } from "./release-domain.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -26,9 +27,7 @@ const envFile = path.resolve(
 );
 const exampleFile = path.join(root, ".env.production.example");
 
-/** Nilai final yang sudah dikonfirmasi pemilik (docs/production-deployment.md §Belum dapat diuji). */
-const approvedDomain = "genbijatim.codebyreno.my.id";
-const approvedSiteUrl = `https://${approvedDomain}`;
+/** Domain/URL rilis yang disetujui dibaca dari satu sumber data: scripts/release-domain.mjs. */
 
 const checks = [];
 const record = (id, status, detail) => checks.push({ id, status, detail });
@@ -137,7 +136,8 @@ const validHostname =
   );
 if (!validHostname)
   fail("site.domainFormat", "SITE_DOMAIN harus hostname saja tanpa skema/path");
-else if (siteDomain !== approvedDomain)
+else pass("site.domainFormat", "hostname tanpa skema/path");
+if (siteDomain !== approvedDomain)
   fail(
     "site.domainApproved",
     `SITE_DOMAIN = "${siteDomain}" tetapi domain rilis yang disetujui adalah "${approvedDomain}"`,
@@ -151,6 +151,7 @@ try {
   fail("site.urlFormat", "SITE_URL bukan URL yang valid");
 }
 if (parsedSiteUrl) {
+  pass("site.urlFormat", "URL valid");
   if (parsedSiteUrl.protocol !== "https:")
     fail(
       "site.urlHttps",
@@ -173,7 +174,8 @@ if (parsedSiteUrl) {
       "site.urlApproved",
       `SITE_URL = "${siteUrl}" tetapi origin rilis yang disetujui adalah "${approvedSiteUrl}"`,
     );
-}
+  else pass("site.urlApproved", approvedSiteUrl);
+} else fail("site.urlApproved", "SITE_URL tidak dapat dibaca sebagai origin");
 
 const corsOrigin = values.get("CORS_ORIGIN") ?? "";
 if (corsOrigin && corsOrigin !== `https://${siteDomain}`) {

@@ -44,6 +44,29 @@ jobs:
         run: npm ls --depth=0
       - run: npx prisma generate --schema apps/api/prisma/schema.prisma
       - run: npm run check:migration-mode
+      - name: Release configuration gate (approved domain → Caddy, web build, validator)
+        env:
+          RELEASE_ENV: ${{ runner.temp }}/.env.production.ci
+        run: |
+          # The production template ships as a copy-me file, so its secrets are still
+          # placeholders and the validator would (correctly) refuse it. Fill a throwaway
+          # copy with CI-only dummy values to prove the real release gate passes for the
+          # approved domain, then run the regression test that reads the same template.
+          TOKEN="ci-tunnel-token-$(printf '0%.0s' {1..100})"
+          sed \
+            -e 's|^DATABASE_PASSWORD=.*|DATABASE_PASSWORD=ci-database-password-32-characters|' \
+            -e 's|^MYSQL_ROOT_PASSWORD=.*|MYSQL_ROOT_PASSWORD=ci-root-password-32-characters-x|' \
+            -e 's|^DATABASE_URL=.*|DATABASE_URL="mysql://genbi_user:ci-database-password-32-characters@db:3306/genbi_jatim_initial_production?connection_limit=6"|' \
+            -e 's|^SCHEMA_PLAN_HASH=.*|SCHEMA_PLAN_HASH=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef|' \
+            -e 's|^ADMIN_USERNAME=.*|ADMIN_USERNAME=ci-release-admin|' \
+            -e 's|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=ci-admin-password-32-characters|' \
+            -e 's|^JWT_SECRET=.*|JWT_SECRET=ci-jwt-secret-32-characters-long-x|' \
+            -e 's|^SESSION_COOKIE_SECRET=.*|SESSION_COOKIE_SECRET=ci-session-secret-32-characters-x|' \
+            -e 's|^# CADDY_AUTO_HTTPS=off|CADDY_AUTO_HTTPS=off|' \
+            -e "s|^TUNNEL_TOKEN=.*|TUNNEL_TOKEN=$TOKEN|" \
+            .env.production.example > "$RELEASE_ENV"
+          node scripts/validate-production-env.mjs --file "$RELEASE_ENV"
+          node --test scripts/deployment-config.test.mjs
       - run: npx prisma migrate deploy --schema apps/api/prisma/schema.prisma
       - run: npm run seed:e2e --workspace api
       - run: npm run build --workspace @repo/types

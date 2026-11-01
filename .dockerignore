@@ -49,3 +49,9 @@ e2e-public
 e2e-private
 test-results
 graphify-out
+
+# Ruang kerja agen: memuat profil peramban, cookie sesi CMS, dan kredensial
+# fixture (puluhan GB). Tidak boleh masuk konteks build maupun image.
+.scratch
+.checkpoints
+.archify
