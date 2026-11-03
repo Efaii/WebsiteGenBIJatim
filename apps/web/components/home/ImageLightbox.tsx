@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { requiresSessionMedia } from "@/lib/utils";
 import type { GalleryImage } from "@/types/news-gallery.types";
 
 // Deteksi klien-saja untuk portal tanpa `setState` di dalam effect
@@ -76,13 +77,29 @@ export function ImageLightbox({
         className="lightbox-panel relative z-10 h-[75vh] w-[min(900px,85vw)] max-h-[80vh]"
         onClick={(event) => event.stopPropagation()}
       >
-        <Image
-          src={image.src}
-          alt={image.alt}
-          fill
-          sizes="85vw"
-          className="rounded-media object-contain"
-        />
+        {requiresSessionMedia(image.src) ? (
+          /*
+           * Aset yang ditahan hanya dapat disajikan dengan sesi CMS. Lewat
+           * `next/image` pratinjau ini gagal: di produksi optimizer menolak URL
+           * (tidak ada di `remotePatterns`, balas 400 "url parameter is not
+           * allowed"), di mode dev bahkan melempar galat. Jadi berkas seperti
+           * itu dimuat langsung peramban.
+           */
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={image.src}
+            alt={image.alt}
+            className="absolute inset-0 h-full w-full rounded-media object-contain"
+          />
+        ) : (
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            sizes="85vw"
+            className="rounded-media object-contain"
+          />
+        )}
 
         <button
           ref={closeRef}

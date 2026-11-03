@@ -40,6 +40,7 @@ const tests = [
   'reconcile-proker',
   'status-transitions',
   'readiness',
+  'rate-limit-ip',
   'storage',
   'runtime-config',
   'rich-text',
