@@ -3,13 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { cmsApiGet } from "@/lib/cms-api";
 import { getCmsPageSession } from "@/lib/cms-guard";
 import type { CmsOverview } from "@/lib/services/cms-overview.service";
-import {
-  BarList,
-  ChartPanel,
-  DonutChart,
-  StatCard,
-  TrendArea,
-} from "./DashboardCharts";
+import { BarList, ChartPanel, DonutChart, StatCard } from "./DashboardCharts";
+import { PanduanAlur } from "./PanduanAlur";
 import { NEWS_STATUS_LABEL } from "./berita/status";
 import { PROGRAM_STATUS_LABEL } from "./proker/status";
 import { PANEL } from "../ui";
@@ -63,7 +58,6 @@ export default async function AdminHomePage() {
     awardeeChart,
     programByStatus,
     newsByStatus,
-    newsMonthly,
   } = overview;
   const isAdmin = overview.role === "ADMIN_GLOBAL";
 
@@ -178,12 +172,17 @@ export default async function AdminHomePage() {
         </ChartPanel>
       </section>
 
-      <ChartPanel
-        title="Berita terbit enam bulan terakhir"
-        description="Jumlah Berita yang resmi terbit setiap bulan."
-      >
-        <TrendArea items={newsMonthly} ariaLabel="Berita terbit per bulan" />
-      </ChartPanel>
+      {/*
+       * Panel Panduan menggantikan grafik tren berita bulanan sepenuhnya.
+       * Grafik itu hanya menyajikan angka yang tidak dapat ditindaklanjuti
+       * dari halaman ini; Sekretaris umum & Sekretaris divisi justru butuh
+       * urutan tombol yang harus ditekan untuk tiap tugasnya. Admin Global
+       * tidak memakai alur ini (ia meninjau, bukan mengerjakan), jadi tidak
+       * ada panel pengganti untuknya.
+       */}
+      {overview.role === "ADMIN_GLOBAL" ? null : (
+        <PanduanAlur role={overview.role} />
+      )}
 
       {approvals ? (
         <section className={`${PANEL} overflow-hidden`}>
