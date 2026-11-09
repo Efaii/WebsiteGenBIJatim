@@ -45,9 +45,8 @@ export default async function AdminKepengurusanPage() {
         <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-600">
           <Network className="mt-0.5 h-4 w-4 shrink-0 text-genbi-blue" aria-hidden />
           <span>
-            Divisi adalah milik satu Komisariat–Periode. Sistem tidak pernah
-            menyimpulkan kesinambungan antar-periode dari kemiripan nama, dan
-            tidak menggabungkan nama Divisi antar-Komisariat.
+            Divisi terikat pada satu Komisariat dan periode. Nama Divisi tidak
+            digabung antar-Komisariat maupun antar-periode.
           </span>
         </p>
       </section>

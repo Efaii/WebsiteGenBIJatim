@@ -453,9 +453,7 @@ export function DivisionManager({
               {context.commissariat.name} · Periode {context.period.label}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Nama Divisi adalah milik Komisariat–Periode ini dan tidak
-              dinormalisasi antar-Komisariat. Divisi tidak pernah berpindah
-              Komisariat/Periode dan tidak digabung otomatis.
+              Nama Divisi hanya berlaku untuk Komisariat dan periode ini.
             </p>
           </div>
           <span className={closed ? BADGE_WARN : BADGE_OK}>
@@ -470,7 +468,7 @@ export function DivisionManager({
             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>
               {closed
-                ? "Periode ditutup: master Divisi hanya dapat dibaca. Histori tetap utuh dan tidak diubah oleh penyiapan periode baru."
+                ? "Periode ditutup: master Divisi hanya dapat dibaca."
                 : "Akun ini tidak memiliki wewenang mengubah master Divisi."}
             </span>
           </p>
@@ -484,9 +482,8 @@ export function DivisionManager({
             Kesiapan kepengurusan
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            Empat fakta di bawah diukur terpisah: keterbukaan periode, Divisi
-            yang tersedia, akun yang benar-benar aktif, dan konten yang sudah
-            terbit. Satu tidak pernah disimpulkan dari yang lain.
+            Empat hal berikut diukur sendiri-sendiri dan tidak saling
+            menyimpulkan.
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <ReadinessFact
@@ -500,8 +497,8 @@ export function DivisionManager({
               value={`${readiness.divisions.count} Divisi`}
               detail={
                 readiness.divisions.nameKeyComplete
-                  ? "Seluruh nama Divisi sudah memiliki kunci normalisasi, sehingga duplikat nama dijaga index unik."
-                  : `${readiness.divisions.nameKeyMissing} Divisi warisan belum memiliki kunci normalisasi; jalankan backfill sebelum mengandalkan penjagaan duplikat sepenuhnya.`
+                  ? "Semua nama Divisi sudah terkunci rapi, jadi nama kembar tertolak."
+                  : `${readiness.divisions.nameKeyMissing} Divisi lama belum terkunci rapi, jadi nama kembar belum sepenuhnya tertolak.`
               }
               tone={readiness.divisions.count > 0 ? "ok" : "warn"}
               caution={!readiness.divisions.nameKeyComplete}
@@ -515,14 +512,13 @@ export function DivisionManager({
               }
               detail={
                 readiness.accounts.unavailable
-                  ? "Pembacaan akun gagal, jadi jumlahnya tidak ditampilkan sebagai nol. Muat ulang sebelum menyimpulkan kesiapan."
-                  : `${readiness.accounts.activeAccounts ?? 0} akun aktif pada scope ini. ` +
+                  ? "Data akun gagal dibaca. Muat ulang halaman ini."
+                  : `${readiness.accounts.activeAccounts ?? 0} akun aktif.` +
                     (readiness.accounts.divisionsWithoutAccount.length > 0
-                      ? `Belum ada akun aktif untuk: ${readiness.accounts.divisionsWithoutAccount.join(", ")}. `
+                      ? ` Belum ada akun untuk: ${readiness.accounts.divisionsWithoutAccount.join(", ")}.`
                       : "") +
-                    readiness.accounts.note +
                     (readiness.accounts.pendingRequests === null
-                      ? " Modul pengajuan akun belum tersedia, jadi jumlah pengajuan belum dapat ditampilkan."
+                      ? ""
                       : ` ${readiness.accounts.pendingRequests} pengajuan menunggu keputusan.`)
               }
               tone={
@@ -538,10 +534,10 @@ export function DivisionManager({
               label="Konten terbit"
               value={`${readiness.content.publishedAwardee} Awardee · ${readiness.content.publishedPrograms} Program`}
               detail={
-                `Hanya baris terbit yang dihitung; draft tidak membuat periode terlihat siap. Profil dikelola per label periode (${readiness.content.profil.periodSlug}) dan ` +
+                `Dihitung dari konten yang sudah terbit saja. Profil periode ${readiness.content.profil.periodSlug} ` +
                 (readiness.content.profil.available
-                  ? "sudah memiliki konten."
-                  : "belum memiliki konten — kelengkapan Profil berdiri sendiri dan tidak diisi oleh Awardee atau Program kerja.")
+                  ? "sudah terisi."
+                  : "belum terisi.")
               }
               tone={
                 readiness.content.publishedAwardee > 0 ||
