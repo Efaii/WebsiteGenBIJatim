@@ -742,8 +742,8 @@ const getDivisionSetup = async (session, requested) => {
                 status: period.lifecycleStatus,
                 closedAt: period.closedAt ? period.closedAt.toISOString() : null,
                 note: closed
-                    ? 'Periode ditutup. Histori tetap dapat dibaca; tidak ada penulisan master dari sekretaris.'
-                    : 'Periode terbuka. Penulisan tetap dibatasi scope penugasan akun.',
+                    ? 'Periode ditutup. Histori tetap dapat dibaca.'
+                    : 'Periode masih menerima perubahan.',
             },
             divisions: {
                 count: divisions.length,

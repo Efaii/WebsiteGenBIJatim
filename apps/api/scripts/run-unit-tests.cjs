@@ -41,6 +41,7 @@ const tests = [
   'status-transitions',
   'readiness',
   'rate-limit-ip',
+  'open-period',
   'storage',
   'runtime-config',
   'rich-text',
