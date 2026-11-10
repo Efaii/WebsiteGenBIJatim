@@ -8,7 +8,6 @@ import {
   KeyRound,
   Loader2,
   Plus,
-  Power,
   RefreshCw,
 } from "lucide-react";
 import {
@@ -18,25 +17,20 @@ import {
   resetCmsAccountCredential,
   setCmsAccountStatus,
   type CmsAccountListMeta,
-  type CmsCredentialDeliveryMetadata,
   type CmsOperatorAccount,
   type CmsProvisionableRole,
 } from "@/lib/services/cms-account.service";
 import { getCmsMasters, type CmsMasterCommissariat } from "@/lib/services/cms-master.service";
-import { ADMIN_ROLE_LABELS } from "../../../nav";
 import {
-  ADMIN_BADGE,
-  BTN_CLEAN_DANGER,
   BTN_CLEAN_PRIMARY,
   BTN_CLEAN_SECONDARY,
   BTN_CLEAN_SMALL,
   FIELD_CLEAN,
   LABEL_CLEAN,
   SURFACE,
-  TABLE_HEAD,
-  TABLE_ROW,
 } from "../../../ui";
 import { CredentialDisclosureDialog } from "./CredentialDisclosureDialog";
+import { AkunTabel } from "./AkunTabel";
 
 /*
  * Pengelolaan akun operator (admin global).
@@ -75,21 +69,6 @@ const EMPTY_FORM = {
 type CreateForm = typeof EMPTY_FORM;
 
 type FieldErrors = Record<string, string[]>;
-
-const DELIVERY_LABELS: Record<CmsCredentialDeliveryMetadata["status"], string> = {
-  AVAILABLE: "Kredensial siap ditampilkan",
-  DISCLOSING: "Sedang ditampilkan",
-  COMPLETED: "Kredensial sudah ditutup",
-  EXPIRED: "Kredensial kedaluwarsa",
-  REVOKED: "Kredensial dibatalkan",
-};
-
-const deliveryBadgeClass = (status: CmsCredentialDeliveryMetadata["status"]): string => {
-  if (status === "AVAILABLE") return "border-amber-200 bg-amber-50 text-amber-800";
-  if (status === "DISCLOSING") return "border-genbi-haze bg-genbi-light text-genbi-blue";
-  if (status === "COMPLETED") return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  return "border-slate-200 bg-slate-100 text-slate-600";
-};
 
 export function AccountManager({
   accounts: initialAccounts,
@@ -378,7 +357,9 @@ export function AccountManager({
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">{accounts.length} akun operator terdaftar.</p>
+        <h2 className="font-heading text-base font-bold tracking-tight text-slate-900">
+          Daftar akun
+        </h2>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -681,129 +662,22 @@ export function AccountManager({
         </section>
       ) : null}
 
-      {accounts.length === 0 ? (
-        <div className={`${SURFACE} flex flex-col items-center px-6 py-14 text-center`}>
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-genbi-light text-genbi-blue">
-            <KeyRound className="h-6 w-6" aria-hidden />
-          </span>
-          <p className="mt-4 text-sm font-semibold text-slate-900">Belum ada akun operator</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Mulai dengan membuat akun Sekretaris umum untuk periode yang sedang disiapkan.
-          </p>
-        </div>
-      ) : (
-        <>
-          {/* Desktop: tabel. Mobile: kartu satu kolom di bawah. */}
-          <div className={`${SURFACE} hidden overflow-hidden lg:block`}>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[880px] text-left text-sm">
-                <thead className={TABLE_HEAD}>
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Akun</th>
-                    <th className="px-4 py-3 font-semibold">Peran</th>
-                    <th className="px-4 py-3 font-semibold">Scope</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 font-semibold">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-genbi-line">
-                  {accounts.map((account) => {
-                    const resetState = resetButtonFor(account);
-                    return (
-                      <tr key={account.id} className={TABLE_ROW}>
-                        <td className="max-w-[240px] px-4 py-3">
-                          <span className="block font-medium text-slate-900">{account.name}</span>
-                          <span className="block text-xs text-slate-500">{account.username}</span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {ADMIN_ROLE_LABELS[account.role]}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {account.assignment
-                            ? `${account.assignment.commissariat ?? "-"} - ${
-                                account.assignment.period ?? "-"
-                              }${account.assignment.division ? ` - ${account.assignment.division}` : ""}`
-                            : "Lintas komisariat"}
-                        </td>
-                        <td className="px-4 py-3">
-                          <AccountStatusBadges account={account} />
-                        </td>
-                        <td className="px-4 py-3">
-                          <AccountActions
-                            account={account}
-                            resetState={resetState}
-                            busy={busy}
-                            onReset={() => {
-                              setResetTarget(account);
-                              setCreateOpen(false);
-                              setError(null);
-                              setMessage(null);
-                            }}
-                            onToggle={() => void toggleStatus(account)}
-                            onOpenCredential={() =>
-                              account.credential
-                                ? setDisclosure({
-                                    deliveryId: account.credential.id,
-                                    username: account.username,
-                                  })
-                                : undefined
-                            }
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="space-y-3 lg:hidden">
-            {accounts.map((account) => {
-              const resetState = resetButtonFor(account);
-              return (
-                <article key={account.id} className={`${SURFACE} p-4`}>
-                  <p className="font-semibold text-slate-900">{account.name}</p>
-                  <p className="text-xs text-slate-500">{account.username}</p>
-                  <p className="mt-2 text-sm text-slate-600">
-                    {ADMIN_ROLE_LABELS[account.role]}
-                    {account.assignment
-                      ? ` - ${account.assignment.commissariat ?? "-"} - ${
-                          account.assignment.period ?? "-"
-                        }${account.assignment.division ? ` - ${account.assignment.division}` : ""}`
-                      : " - Lintas komisariat"}
-                  </p>
-                  <div className="mt-2">
-                    <AccountStatusBadges account={account} />
-                  </div>
-                  <div className="mt-3">
-                    <AccountActions
-                      account={account}
-                      resetState={resetState}
-                      busy={busy}
-                      onReset={() => {
-                        setResetTarget(account);
-                        setCreateOpen(false);
-                        setError(null);
-                        setMessage(null);
-                      }}
-                      onToggle={() => void toggleStatus(account)}
-                      onOpenCredential={() =>
-                        account.credential
-                          ? setDisclosure({
-                              deliveryId: account.credential.id,
-                              username: account.username,
-                            })
-                          : undefined
-                      }
-                    />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </>
-      )}
+      <AkunTabel
+        accounts={accounts}
+        busy={busy}
+        resetStateFor={resetButtonFor}
+        onReset={(account) => {
+          setResetTarget(account);
+          setCreateOpen(false);
+          setError(null);
+          setMessage(null);
+        }}
+        onToggle={(account) => void toggleStatus(account)}
+        onOpenCredential={(account) => {
+          if (!account.credential) return;
+          setDisclosure({ deliveryId: account.credential.id, username: account.username });
+        }}
+      />
 
       {disclosure ? (
         <CredentialDisclosureDialog
@@ -818,99 +692,5 @@ export function AccountManager({
         />
       ) : null}
     </div>
-  );
-}
-
-/** Status delivery dan status ganti password adalah dua fakta terpisah. */
-function AccountStatusBadges({ account }: { account: CmsOperatorAccount }) {
-  return (
-    <span className="flex flex-wrap gap-1.5">
-      <span
-        className={`${ADMIN_BADGE} ${
-          account.status === "ACTIVE"
-            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-            : "border-slate-200 bg-slate-100 text-slate-600"
-        }`}
-      >
-        {account.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
-      </span>
-      {account.assignment?.periodLifecycleStatus === "CLOSED" ? (
-        <span className={`${ADMIN_BADGE} border-slate-200 bg-slate-100 text-slate-600`}>
-          Periode ditutup
-        </span>
-      ) : null}
-      {account.credential ? (
-        <span className={`${ADMIN_BADGE} ${deliveryBadgeClass(account.credential.status)}`}>
-          {DELIVERY_LABELS[account.credential.status]}
-        </span>
-      ) : null}
-      {account.mustChangePassword ? (
-        <span className={`${ADMIN_BADGE} border-amber-200 bg-amber-50 text-amber-800`}>
-          Wajib ganti password
-        </span>
-      ) : (
-        <span className={`${ADMIN_BADGE} border-emerald-200 bg-emerald-50 text-emerald-700`}>
-          Password permanen aktif
-        </span>
-      )}
-    </span>
-  );
-}
-
-function AccountActions({
-  account,
-  resetState,
-  busy,
-  onReset,
-  onToggle,
-  onOpenCredential,
-}: {
-  account: CmsOperatorAccount;
-  resetState: { disabled: boolean; reason: string };
-  busy: string | null;
-  onReset: () => void;
-  onToggle: () => void;
-  onOpenCredential: () => void;
-}) {
-  const disclosable =
-    account.credential &&
-    (account.credential.status === "AVAILABLE" || account.credential.status === "DISCLOSING");
-  return (
-    <span className="flex flex-wrap gap-2">
-      {disclosable ? (
-        <button type="button" disabled={busy !== null} onClick={onOpenCredential} className={BTN_CLEAN_SMALL}>
-          <KeyRound className="h-3.5 w-3.5" aria-hidden />
-          Tampilkan kredensial
-        </button>
-      ) : null}
-      <button
-        type="button"
-        disabled={busy !== null || resetState.disabled}
-        onClick={onReset}
-        className={resetState.disabled ? BTN_CLEAN_SMALL : BTN_CLEAN_DANGER}
-        title={resetState.reason}
-      >
-        <KeyRound className="h-3.5 w-3.5" aria-hidden />
-        Reset kredensial
-      </button>
-      <button
-        type="button"
-        disabled={busy !== null}
-        onClick={onToggle}
-        className={BTN_CLEAN_SMALL}
-        title={
-          account.status === "ACTIVE"
-            ? "Nonaktifkan akun: sesi dicabut dan klaim scope dilepas."
-            : "Aktifkan kembali akun; periode tidak dibuka dan kredensial tidak dibuat ulang."
-        }
-      >
-        {busy === `status:${account.id}` ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-        ) : (
-          <Power className="h-3.5 w-3.5" aria-hidden />
-        )}
-        {account.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
-      </button>
-    </span>
   );
 }

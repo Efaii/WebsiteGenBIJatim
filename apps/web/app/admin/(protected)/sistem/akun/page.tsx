@@ -60,9 +60,7 @@ export default async function AdminAccountsPage() {
             Akun Operator
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Kelola akun bersama per peran dan scope: buat akun Sekretaris umum atau Sekretaris
-            divisi, serahkan kredensial sementara sekali tampil, reset kredensial tanpa membuat ulang
-            akun, serta nonaktifkan atau aktifkan kembali. Akun baru wajib mengganti password saat
+            Satu akun untuk satu peran dan satu scope. Akun baru wajib mengganti password saat
             login pertama.
           </p>
         </div>
