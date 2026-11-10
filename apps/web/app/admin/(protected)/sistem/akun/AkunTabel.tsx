@@ -317,8 +317,9 @@ export function AkunTabel({
             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>
               {contoh.length} akun contoh dari data pengembangan terpisah dari daftar di bawah dan
-              bawaannya disembunyikan. Akun ini tidak boleh dipakai di produksi — nonaktifkan, bukan
-              dihapus, agar jejak auditnya tetap utuh.
+              bawaannya disembunyikan. Akun ini tidak boleh dipakai di produksi. Di database
+              produksi akun contoh sudah dihapus; penanda ini muncul lagi hanya bila data
+              pengembangan terimpor ulang.
             </span>
           </p>
           <button
