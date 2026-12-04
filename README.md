@@ -37,6 +37,8 @@
 - [Kontribusi](#-kontribusi)
 - [Lisensi](#-lisensi)
 
+> **Dokumentasi teknis lengkap ada di [`docs/`](docs/README.md)** — arsitektur, model data, kontrak API, panduan, dan prosedur operasi. README ini hanya ringkasan dan quick start.
+
 ---
 
 ## 🏛 Tentang Proyek
@@ -53,72 +55,20 @@ GenBI Jatim Digital Platform adalah website resmi yang berfungsi sebagai:
 
 ## 🏗 Arsitektur & Struktur Proyek
 
-Proyek ini menggunakan arsitektur **Turborepo Monorepo** dengan pembagian concern yang jelas:
+Dokumentasi arsitektur dipelihara di [`docs/architecture/`](docs/architecture/README.md), bukan di sini — agar hanya ada satu tempat yang perlu diperbarui saat struktur berubah.
 
-```
-genbi-jatim-monorepo/
-├── apps/
-│   ├── web/                     # Frontend — Next.js 16 (App Router)
-│   │   ├── app/                 # Route pages (Server Components)
-│   │   │   ├── about/           # Halaman Tentang Kami
-│   │   │   ├── admin/           # Halaman Admin
-│   │   │   ├── awardee/         # Database Penerima Beasiswa
-│   │   │   ├── calendar/        # Kalender Kegiatan
-│   │   │   ├── commissariat/    # Profil Komisariat
-│   │   │   ├── contact/         # Hubungi Kami
-│   │   │   ├── docs/            # Pusat Dokumen
-│   │   │   ├── news/            # Berita & Kegiatan
-│   │   │   ├── program/         # Detail Program Kerja
-│   │   │   ├── layout.tsx       # Root Layout
-│   │   │   ├── loading.tsx      # Global Loading Skeleton
-│   │   │   ├── error.tsx        # Global Error Boundary
-│   │   │   └── not-found.tsx    # Custom 404
-│   │   ├── components/          # Reusable UI Components
-│   │   │   ├── layout/navbar/   # Navbar (Logo, NavLinks, MobileMenu)
-│   │   │   ├── features/        # Feature-specific components
-│   │   │   └── *.tsx            # Shared components (Button, Card, dll.)
-│   │   ├── content/             # Static content & mock data
-│   │   ├── config/              # Site configuration (navigation, dll.)
-│   │   ├── lib/                 # Utilities & Service Layer
-│   │   │   ├── services/        # Data fetching services
-│   │   │   ├── api.ts           # Axios API client
-│   │   │   └── utils.ts         # Helper functions (cn, dll.)
-│   │   └── actions/             # Server Actions (contact form)
-│   │
-│   └── api/                     # Backend — Express.js
-│       └── src/
-│           ├── server.ts        # Entry point
-│           └── routes/          # API route handlers
-│               ├── news.ts
-│               ├── docs.ts
-│               ├── profile.ts
-│               └── events.ts
-│
-├── packages/
-│   └── types/                   # Shared TypeScript types
-│       └── src/index.ts         # Interface definitions (NewsItem, EventItem, dll.)
-│
-├── turbo.json                   # Turborepo pipeline config
-├── tsconfig.json                # Root TypeScript config
-└── package.json                 # Root workspace config
-```
+| Ingin tahu | Baca |
+|---|---|
+| Aktor, sistem luar, dan batas platform | [Konteks sistem](docs/architecture/01-konteks-sistem.md) |
+| Container, topologi deployment, penyimpanan media | [Container](docs/architecture/02-container.md) |
+| Tanggung jawab tiap direktori dan aturan antar lapisan | [Peta modul](docs/architecture/03-peta-modul.md) |
+| Urutan pemanggilan pada alur yang menentukan | [Alur runtime](docs/architecture/04-alur-runtime.md) |
+| Mengapa keputusan tertentu diambil | [ADR](docs/adr/) |
+| Istilah domain resmi | [`CONTEXT.md`](CONTEXT.md) |
 
-### Alur Data (Data Flow)
+Ringkasnya: monorepo npm workspaces + turbo, berisi `apps/web` (Next.js 16 App Router), `apps/api` (Express + Prisma + MySQL), dan `packages/types` (tipe bersama + skema zod). Web tidak pernah menjadi sumber kebenaran sesi; semua otorisasi terjadi di API.
 
-```
-┌─────────────────┐     ┌─────────────────┐     ┌──────────────────┐
-│   Next.js Page   │────▶│  Service Layer   │────▶│   Axios Client   │
-│ (Server Comp.)   │     │ (lib/services/)  │     │   (lib/api.ts)   │
-└─────────────────┘     └─────────────────┘     └────────┬─────────┘
-                                                         │
-                                                         ▼
-┌─────────────────┐     ┌─────────────────┐     ┌──────────────────┐
-│  Client Comp.    │◀────│  Props / Data    │◀────│  Express API     │
-│ (interaktif)     │     │                  │     │  (apps/api)      │
-└─────────────────┘     └─────────────────┘     └──────────────────┘
-```
-
-> **Catatan:** Saat ini beberapa service masih menggunakan data dari `content/` (mock data). Ketika backend API sudah fully production-ready, semua service akan fetch dari API.
+> **Catatan:** beberapa service di web masih memakai data mock dari `content/` dan memiliki fallback ke data mock ketika API gagal. Saat memeriksa perilaku dengan data nyata, pastikan API benar-benar hidup — fallback dapat menyamarkan API yang mati sebagai masalah tampilan.
 
 ---
 
@@ -241,31 +191,31 @@ cd apps/api && npm run start
 
 ## 🗺 Struktur Halaman (Routes)
 
-| Route                  | Tipe    | Deskripsi                           |
-| ---------------------- | ------- | ----------------------------------- |
-| `/`                    | Static  | Landing page utama                  |
-| `/about`               | Redirect | Dialihkan permanen ke `/profil` |
-| `/commissariat`        | Static  | Daftar semua komisariat             |
-| `/commissariat/[slug]` | SSG     | Detail komisariat (9 kampus)        |
-| `/calendar`            | Static  | Kalender kegiatan                   |
-| `/calendar/[id]`       | SSG     | Detail event                        |
-| `/news`                | Static  | Daftar berita                       |
-| `/news/[slug]`         | Dynamic | Detail berita                       |
-| `/docs`                | Static  | Pusat dokumen (SOP, template, dll.) |
-| `/awardee`             | Static  | Database penerima beasiswa          |
-| `/contact`             | Static  | Form kontak (Server Action)         |
-| `/program/[id]`        | SSG     | Detail program kerja                |
-| `/program`             | Redirect | Dialihkan permanen ke `/commissariat` (daftar proker ada di halaman komisariat) |
-| `/profil`              | Dynamic | Profil periode terbaru yang memiliki konten CMS |
-| `/profil/[periode]`    | Dynamic | Profil per periode; periode kosong menampilkan halaman belum tersedia |
-| `/admin`               | Dynamic | Admin konten (beranda, profil, berita, FAQ) |
-| `/admin/profil`        | Dynamic | Editor teks/foto Profil per periode, khusus Admin Global |
+Daftar rute publik. Halaman CMS berada di bawah `/admin` dan dijelaskan di [peta modul](docs/architecture/03-peta-modul.md).
 
-**Keterangan Tipe:**
+| Route | Deskripsi |
+|---|---|
+| `/` | Landing page utama |
+| `/profil` | Profil periode terbaru yang memiliki konten CMS |
+| `/profil/[periode]` | Profil per periode; periode kosong menampilkan halaman belum tersedia |
+| `/commissariat` | Daftar semua komisariat (termasuk daftar program kerja) |
+| `/commissariat/[slug]` | Detail komisariat (9 kampus) |
+| `/news` | Daftar berita |
+| `/news/[slug]` | Detail berita |
+| `/program/[id]` | Detail program kerja |
+| `/awardee` | Database penerima beasiswa |
+| `/contact` | Form kontak |
 
-- **Static**: Pre-rendered saat build, tidak berubah.
-- **SSG**: Static Generation dengan `generateStaticParams`, halaman di-generate per-item.
-- **Dynamic**: Server-rendered on-demand per request.
+**Rute yang dialihkan permanen** (didefinisikan di `apps/web/next.config.ts`):
+
+| Dari | Ke |
+|---|---|
+| `/about` | `/profil` |
+| `/program` | `/commissariat` — daftar proker ada di halaman komisariat |
+| `/cms` | `/admin` |
+| `/cms/:path*` | `/admin/:path*` |
+
+Tidak ada rute `/calendar` maupun `/docs`; keduanya sudah dihapus.
 
 ---
 

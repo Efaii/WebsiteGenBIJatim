@@ -1,0 +1,22 @@
+{
+  "label": "cold1",
+  "boundary": "cloudflared veth RX on host == cloudflared eth0 TX (toward Cloudflare edge)",
+  "cloudflared_veth": "vethc2bcbf2",
+  "caddy_veth": "veth9b9f3fc",
+  "started_at": "2026-10-28T12:52:47.288Z",
+  "finished_at": "2026-10-28T12:52:51.145Z",
+  "window_seconds": 3.729,
+  "origin_egress_bytes": 2720,
+  "origin_egress_mb": 0.003,
+  "origin_egress_mbps": 0.006,
+  "rx_before": 3832911795,
+  "rx_after": 3832914515,
+  "caddy_tx_bytes": 132,
+  "idle_noise_floor": {
+    "seconds": 5,
+    "egress_bytes": 1994,
+    "egress_mbps": 0.0032
+  },
+  "noise_corrected_egress_bytes": 726,
+  "notes": "Read-only measurement. origin_egress_bytes is the traffic competing for the ~20 Mbps VPS uplink. Client-side internet speed does not affect this number."
+}

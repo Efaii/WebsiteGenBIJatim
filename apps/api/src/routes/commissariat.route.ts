@@ -1,3 +1,14 @@
+/*
+ * Rute komisariat legacy: `/api/commissariats` (bukan `/api/v1/...`).
+ *
+ * URUTAN PENDAFTARAN WAJIB: `/stats` dan `/proker` harus mendahului `/:slug`.
+ * Express mencocokkan pola secara berurutan, sehingga `/:slug` yang didaftarkan
+ * lebih dulu akan menelan keduanya dan mengembalikan 404 "komisariat tidak
+ * ditemukan" untuk path yang sebenarnya ada.
+ *
+ * Rute ini tidak memasang sesi CMS: seluruh isinya publik. Kontrak v1 yang
+ * setara ada di `public-structure.route.ts`.
+ */
 import { Router } from 'express';
 import {
   getAllCommissariats,

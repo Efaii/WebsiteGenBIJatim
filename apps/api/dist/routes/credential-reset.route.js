@@ -1,7 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.credentialResetRouteRoles = void 0;
-const express_1 = require("express");
+/*
+ * Rute permintaan reset kredensial akun Divisi (T06 / #120).
+ *
+ * Prefix terpisah dari pengajuan akun baru (T05) supaya permukaan reset dapat
+ * dicabut sendiri, walau keduanya memakai tabel yang SAMA (`AccountRequest`,
+ * kind `CREDENTIAL_RESET`). Router memasang guard Origin/JSON dan
+ * `private, no-store` sendiri karena prefix-nya tidak tercakup pencocokan
+ * literal `cmsSensitiveMutationGuard`.
+ */ const express_1 = require("express");
 const client_1 = require("@prisma/client");
 const asyncHandler_1 = require("../middlewares/asyncHandler");
 const cms_session_middleware_1 = require("../middlewares/cms-session.middleware");

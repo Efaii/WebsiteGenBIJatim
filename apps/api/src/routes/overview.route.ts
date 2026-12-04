@@ -1,4 +1,10 @@
-import { Router } from "express";
+/*
+ * Rute ringkasan dasbor CMS: `GET /api/v1/overview`.
+ *
+ * Ketiga peran boleh memanggilnya, tetapi isi yang dikembalikan dipersempit
+ * per peran di `services/overview.service.ts`. Peran yang diizinkan di sini
+ * hanya pintu masuk — pembatasan datanya bukan di router.
+ */import { Router } from "express";
 import { CmsRole } from "@prisma/client";
 import { asyncHandler } from "../middlewares/asyncHandler";
 import {

@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useScrollPosition } from "@/hooks/useScrollPosition";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
@@ -99,16 +100,15 @@ export function Navbar() {
   {
     /* --- INTERACTION LOGIC: SCROLL LOCK --- */
   }
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
+  /*
+   * Kunci scroll selama drawer seluler terbuka. Memakai hook bersama supaya
+   * scrollbar yang hilang dikompensasi (padding `body`), bukan hanya
+   * `overflow: hidden` — versi lama juga menulis `"unset"` saat dibersihkan,
+   * yang menghapus nilai asli dan tidak mengembalikan scrollbar dengan benar.
+   * Drawer sendiri `right-0` selebar 85vw, jadi cukup padding `body` yang
+   * menjaga konten di belakangnya tidak melebar.
+   */
+  useScrollLock(isOpen);
 
   const PERIOD_LINKS = periods.map((period) => ({
     name: period,

@@ -1,6 +1,9 @@
+"use client";
+
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Container } from "@/components/Container";
+import { useCrossSectionFallback } from "@/hooks/useCrossSectionFallback";
 
 /**
  * Skeleton rute `/commissariat` (tampil saat navigasi klien menunggu server).
@@ -10,8 +13,17 @@ import { Container } from "@/components/Container";
  * supaya tidak ada lompatan tata letak saat data selesai dimuat. Denyutnya
  * hanya aktif untuk pengguna yang tidak meminta gerakan minimum
  * (`motion-safe`).
+ *
+ * Skeleton ini hanya dipakai saat masuk ke `/commissariat` dari bagian lain.
+ * Untuk perpindahan seperti itu layar diserahkan ke
+ * `components/NavigationSplash.tsx`, jadi skeleton tidak dirender agar tidak
+ * sempat berkedip sebelum splash muncul.
  */
 export default function Loading() {
+  const hidden = useCrossSectionFallback();
+
+  if (hidden) return null;
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
       <Navbar />

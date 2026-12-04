@@ -1,0 +1,59 @@
+=== BEFORE vs AFTER (boundary: cloudflared veth RX on VPS host) ===
+
+BEFORE before-300-warm   users=300 warm
+  pageviews 300 (0 failed)  wall 153.38s  requests 16,500 (16,341 ok, 0 non-200, 159 errored, local_socket 0)
+  CLIENT    1031.44 MB  3,438,117 B/pageview
+  ORIGIN    263.328 MB  877,759 B/pageview  13.462 Mbps over 156.484s
+  /_next/image n=9,300 HIT=0 MISS=0 DYNAMIC=9,216 hit_rate=n/a (warm-colo n/a)
+  /_next/image origin-reaching 163,439,092 B = 544,797 B/pageview
+  colos n/a
+  poisoning 0/9,815 VERDICT=PASS   HTML cf={"DYNAMIC":300}
+
+BEFORE before-300-cold   users=300 cold
+  pageviews 300 (0 failed)  wall 103.23s  requests 16,500 (16,221 ok, 0 non-200, 279 errored, local_socket 0)
+  CLIENT    1034.57 MB  3,448,556 B/pageview
+  ORIGIN    252.505 MB  841,684 B/pageview  19.467 Mbps over 103.765s
+  /_next/image n=9,300 HIT=0 MISS=0 DYNAMIC=9,237 hit_rate=n/a (warm-colo n/a)
+  /_next/image origin-reaching 163,775,418 B = 545,918 B/pageview
+  colos n/a
+  poisoning 0/9,837 VERDICT=PASS   HTML cf={"DYNAMIC":300}
+
+AFTER  after-300-warm    users=300 warm
+  pageviews 297 (6 failed)  wall 201.66s  requests 16,341 (16,217 ok, 0 non-200, 124 errored, local_socket 0)
+  CLIENT    1028.08 MB  3,461,533 B/pageview
+  ORIGIN    19.011 MB  64,012 B/pageview  0.747 Mbps over 203.532s
+  /_next/image n=9,207 HIT=9,106 MISS=8 DYNAMIC=0 hit_rate=99.9% (warm-colo 99.9%)
+  /_next/image origin-reaching 327,521 B = 1,103 B/pageview
+  colos CDG/HKG/MRS/SIN/UNKNOWN
+  poisoning 0/9,708 VERDICT=PASS   HTML cf={"DYNAMIC":297}
+
+AFTER  after-300-cold    users=300 cold
+  pageviews 300 (1 failed)  wall 91.29s  requests 16,501 (16,382 ok, 0 non-200, 119 errored, local_socket 0)
+  CLIENT    1038.92 MB  3,463,067 B/pageview
+  ORIGIN    17.368 MB  57,895 B/pageview  1.519 Mbps over 91.478s
+  /_next/image n=9,300 HIT=9,216 MISS=0 DYNAMIC=0 hit_rate=100.0% (warm-colo 100.0%)
+  /_next/image origin-reaching 0 B = 0 B/pageview
+  colos CDG/HKG/MRS/SIN/UNKNOWN
+  poisoning 0/9,816 VERDICT=PASS   HTML cf={"DYNAMIC":300}
+
+AFTER  after-500-warm    users=500 warm
+  pageviews 489 (13 failed)  wall 114.76s  requests 26,908 (26,260 ok, 0 non-200, 648 errored, local_socket 0)
+  CLIENT    1636.16 MB  3,345,937 B/pageview
+  ORIGIN    29.892 MB  61,128 B/pageview  2.047 Mbps over 116.843s
+  /_next/image n=15,159 HIT=14,708 MISS=1 DYNAMIC=0 hit_rate=100.0% (warm-colo 100.0%)
+  /_next/image origin-reaching 9,199 B = 19 B/pageview
+  colos CDG/HKG/MRS/SIN/UNKNOWN
+  poisoning 0/15,687 VERDICT=PASS   HTML cf={"DYNAMIC":489}
+
+=== HEADLINE REDUCTION (origin uplink per pageview, same boundary) ===
+  300 users warm: 877,759 -> 64,012 B/pageview  (92.7% reduction)
+    total origin egress 263,327,775 -> 19,011,443 B  (92.8% reduction)
+  300 users cold: 841,684 -> 57,895 B/pageview  (93.1% reduction)
+    total origin egress 252,505,153 -> 17,368,359 B  (93.1% reduction)
+
+=== /_next/image edge hit rate ===
+  BEFORE warm 300: 0.0%  (0 HIT / 9,216 DYNAMIC — rule absent, every byte proxied)
+  BEFORE cold 300: 0.0%  (0 HIT / 9,237 DYNAMIC)
+  AFTER  after-300-warm: whole-run 99.9%, warm-colo-restricted 99.9%
+  AFTER  after-300-cold: whole-run 100.0%, warm-colo-restricted 100.0%
+  AFTER  after-500-warm: whole-run 100.0%, warm-colo-restricted 100.0%

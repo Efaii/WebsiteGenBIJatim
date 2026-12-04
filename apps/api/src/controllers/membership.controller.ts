@@ -1,4 +1,11 @@
-import { Request, Response } from 'express';
+/*
+ * Proyeksi membership/Awardee untuk permukaan publik.
+ *
+ * Pasangan dari `membership-cms.controller.ts`, yang menangani sisi CMS dan
+ * alur usulan perubahan. Berkas ini hanya membaca baris yang sudah terbit;
+ * `projectPublicMembership` di `domain/public-membership.ts` yang menentukan
+ * bentuk keluarannya dan diuji terpisah untuk stabilitas proyeksi.
+ */import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { sendSuccess } from '../middlewares/request-context.middleware';
 import { projectPublicMembership } from '../domain/public-membership';

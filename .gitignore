@@ -113,5 +113,15 @@ backups/
 .scratch/
 .checkpoints/
 
+# Workspace perkakas agen: hasil build deck/dokumentasi (.archify) dan build
+# motion/video (.motion-build, memuat .mp3/.jpg hasil render). Keduanya keluaran
+# generator, bukan sumber — sama seperti .kilo/ dan .playwright-mcp/ di atas.
+.archify/
+.motion-build/
+
+# Checksum transfer image Docker. Berkas .tar-nya sudah diabaikan lewat *.tar
+# di atas; checksum tanpa image-nya tidak berguna di repo.
+artifacts/deployment/
+
 # `browser-qa` di root adalah junction ke .scratch/kepengurusan-lintas-periode/browser-qa.
 /browser-qa

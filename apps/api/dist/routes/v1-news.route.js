@@ -1,6 +1,18 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const express_1 = require("express");
+/*
+ * Rute Berita: publik dan CMS dalam satu router.
+ *
+ * URUTAN PENDAFTARAN PENTING. `GET /:slug` didaftarkan lebih dulu daripada
+ * rute tulis pada bentuk path yang sama; Express mencocokkan pola secara
+ * berurutan, jadi menambahkan rute statis baru (mis. `/cms`) setelah `/:slug`
+ * akan membuatnya tertelan sebagai slug.
+ *
+ * Berita TIDAK dibatasi lifecycle Periode (ADR 0016): akun ACTIVE yang
+ * periodenya sudah ditutup tetap boleh menulis. Karena itu router ini tidak
+ * memanggil `assertPeriodMutationAccess`, dan pengecualian itu disengaja —
+ * lihat `domain/news-lifecycle.ts`.
+ */ const express_1 = require("express");
 const asyncHandler_1 = require("../middlewares/asyncHandler");
 const cms_session_middleware_1 = require("../middlewares/cms-session.middleware");
 const client_1 = require("@prisma/client");

@@ -1,4 +1,15 @@
-import { Response } from "express";
+/*
+ * Pengelolaan akun operator CMS dan pengiriman kredensialnya. Hanya Admin Global.
+ *
+ * Aturan yang mengikat di berkas ini:
+ *  - Kredensial TIDAK PERNAH dikembalikan sebagai nilai; yang keluar hanya
+ *    tautan sekali pakai dan metadata (`setPrivateNoStore` dipanggil eksplisit).
+ *  - Pembuatan akun gagal-tertutup bila konfigurasi pengiriman kredensial tidak
+ *    sah (`credentialDeliveryConfigStatus`), alih-alih membuat akun yang
+ *    kredensialnya tidak dapat diserahkan.
+ *  - Penonaktifan assignment dan reset password menaikkan `passwordVersion`,
+ *    sehingga sesi dan pengiriman kredensial generasi lama tidak dapat dipakai.
+ */import { Response } from "express";
 import { CmsRole } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { ApiError } from "../lib/api-error";

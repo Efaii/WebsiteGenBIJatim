@@ -1,0 +1,132 @@
+{
+  "url": "https://genbijatim.codebyreno.my.id/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2F0eb3c158-6555-4af6-acc9-422bfe52a9f0.webp&w=640&q=75",
+  "host": "https://genbijatim.codebyreno.my.id",
+  "probes": [
+    {
+      "round": 1,
+      "profile": "webp",
+      "status": 200,
+      "wire_bytes": 23306,
+      "headers": {
+        "content-type": "image/webp",
+        "content-length": "23306",
+        "cf-cache-status": "HIT",
+        "cf-ray": "a51a0ce8c8ce094a-HKG",
+        "vary": "Accept",
+        "age": "1645",
+        "cache-control": "public, max-age=86400, must-revalidate",
+        "etag": "nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY",
+        "last-modified": null
+      },
+      "error": null
+    },
+    {
+      "round": 2,
+      "profile": "jpeg",
+      "status": 200,
+      "wire_bytes": 32068,
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-length": "32068",
+        "cf-cache-status": "HIT",
+        "cf-ray": "a51a0ce98b04094a-HKG",
+        "vary": "Accept",
+        "age": "1644",
+        "cache-control": "public, max-age=86400, must-revalidate",
+        "etag": "duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ",
+        "last-modified": null
+      },
+      "error": null
+    },
+    {
+      "round": 3,
+      "profile": "webp",
+      "status": 200,
+      "wire_bytes": 23306,
+      "headers": {
+        "content-type": "image/webp",
+        "content-length": "23306",
+        "cf-cache-status": "HIT",
+        "cf-ray": "a51a0cea6d8f094a-HKG",
+        "vary": "Accept",
+        "age": "1645",
+        "cache-control": "public, max-age=86400, must-revalidate",
+        "etag": "nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY",
+        "last-modified": null
+      },
+      "error": null
+    },
+    {
+      "round": 4,
+      "profile": "jpeg",
+      "status": 200,
+      "wire_bytes": 32068,
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-length": "32068",
+        "cf-cache-status": "HIT",
+        "cf-ray": "a51a0ceb0f9b094a-HKG",
+        "vary": "Accept",
+        "age": "1644",
+        "cache-control": "public, max-age=86400, must-revalidate",
+        "etag": "duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ",
+        "last-modified": null
+      },
+      "error": null
+    },
+    {
+      "round": 5,
+      "profile": "webp",
+      "status": 200,
+      "wire_bytes": 23306,
+      "headers": {
+        "content-type": "image/webp",
+        "content-length": "23306",
+        "cf-cache-status": "HIT",
+        "cf-ray": "a51a0ceba953094a-HKG",
+        "vary": "Accept",
+        "age": "1645",
+        "cache-control": "public, max-age=86400, must-revalidate",
+        "etag": "nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY",
+        "last-modified": null
+      },
+      "error": null
+    },
+    {
+      "round": 6,
+      "profile": "jpeg",
+      "status": 200,
+      "wire_bytes": 32068,
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-length": "32068",
+        "cf-cache-status": "HIT",
+        "cf-ray": "a51a0cec5be7094a-HKG",
+        "vary": "Accept",
+        "age": "1644",
+        "cache-control": "public, max-age=86400, must-revalidate",
+        "etag": "duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ",
+        "last-modified": null
+      },
+      "error": null
+    }
+  ],
+  "verdict": {
+    "poisoning_events": 0,
+    "downgrade_events": 0,
+    "network_errors": 0,
+    "webp_hits": 3,
+    "jpeg_hits": 3,
+    "jpeg_etags": [
+      "duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ"
+    ],
+    "webp_etags": [
+      "nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY"
+    ],
+    "colos": [
+      "HKG"
+    ],
+    "failures": [],
+    "pass": true
+  }
+}

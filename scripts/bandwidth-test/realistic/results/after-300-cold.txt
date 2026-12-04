@@ -1,0 +1,119 @@
+cloudflared veth = vethc2bcbf2   caddy veth = veth9b9f3fc
+idle baseline (5s): 1813 B  ->  0.0029 Mbps
+wrote results/after-300-cold.json
+
+=== REALISTIC LOAD [after-300-cold] https://genbijatim.codebyreno.my.id ===
+page https://genbijatim.codebyreno.my.id/
+users=300 (webp=270 jpeg=30) duration=25s think=300ms concurrency/user=6 assets/page=54 warm=false
+
+wall clock        91.29s
+pageviews         300 completed, 1 failed (3.286/s), avg 61439.8 ms
+requests          16501 (180.75/s), 16382 ok, 0 non-200, 119 errored
+errors            timeouts=42 connection=77 dns=0 LOCAL_SOCKET=0 other=0
+bytes             1038.92 MB ON THE WIRE (compressed) (3463067 B/pageview)
+throughput        91.043 Mbps
+
+latency ms        min=186.6 p50=1046.91 p90=6092.67 p95=12964.05 p99=57104.28 max=88627.58 mean=3323.14 (n=16501)
+
+--- HTTP status ---
+    16382   99.3% 200
+--- cf-cache-status (requests / bytes) ---
+    14883   90.2%   263.595 MB HIT
+      900    5.5%   760.004 MB REVALIDATED
+      300    1.8%     6.199 MB DYNAMIC
+      299    1.8%     9.123 MB EXPIRED
+      119    0.7%     0.000 MB -
+--- bytes by kind ---
+  754.573 MB       300 video-source
+  162.849 MB      9300 image-srcset
+   77.970 MB      4500 js
+   15.719 MB       600 font
+    9.123 MB       300 favicon
+    7.056 MB       600 css
+    6.199 MB       301 document
+    3.560 MB       300 image
+    1.871 MB       300 image-preload
+--- content-type (all requests) ---
+     8294 image/webp
+     4467 application/javascript
+      922 image/jpeg
+      600 font/woff2
+      600 text/css
+      600 image/svg+xml
+      300 text/html
+      300 video/mp4
+      299 image/x-icon
+--- content-type by Accept profile ---
+  profile=webp
+         8294 image/webp
+         4019 application/javascript
+          540 font/woff2
+          540 text/css
+          540 image/svg+xml
+          270 text/html
+          270 video/mp4
+          269 image/x-icon
+  profile=jpeg
+          922 image/jpeg
+          448 application/javascript
+           60 font/woff2
+           60 text/css
+           60 image/svg+xml
+           30 text/html
+           30 image/x-icon
+           30 video/mp4
+--- /_next/image (the cache rule target) ---
+  requests=9300 HIT=9216 MISS=0 DYNAMIC=0 REVALIDATED=0 EXPIRED=0 other=84
+  edge hit rate = 100.0%  (origin-reaching requests = 0)
+  origin-reaching bytes = 0.000 MB  (client bytes for this kind = 162.849 MB)
+--- Cloudflare colos seen (EACH COLO HAS ITS OWN CACHE) ---
+  colos: CDG, HKG, MRS, SIN, UNKNOWN (5)
+  SIN      /_next/image n=  4988  HIT=  4988 MISS=    0 DYNAMIC=    0  hit_rate=100.0%
+  HKG      /_next/image n=  2104  HIT=  2104 MISS=    0 DYNAMIC=    0  hit_rate=100.0%
+  MRS      /_next/image n=  1456  HIT=  1456 MISS=    0 DYNAMIC=    0  hit_rate=100.0%
+  CDG      /_next/image n=   668  HIT=   668 MISS=    0 DYNAMIC=    0  hit_rate=100.0%
+  UNKNOWN  /_next/image n=    84  HIT=     0 MISS=    0 DYNAMIC=    0  hit_rate=n/a
+  hit rate restricted to ALREADY-SEEN colos = 100.0% (n=9299, HIT=9216, MISS=0, DYNAMIC=0)
+--- HTML ---
+  cf-cache-status: {"DYNAMIC":300}
+
+================ CACHE-POISONING COUNTER ================
+  image responses checked : 9816 of 9816 (HTTP 200)
+  by profile              : {"webp":8834,"jpeg":982}
+  POISONING EVENTS        : 0   <-- must be 0
+  downgrade events        : 0 (webp client got jpeg/png; not a failure)
+  unexpected formats      : 0
+  VERDICT                 : PASS
+========================================================
+
+--- errors ---
+       77 connection
+       42 timeout
+       42 timeout: timeout after 20000ms
+       39 connection: socket hang up
+       38 connection: read ECONNRESET
+
+wrapped command exit code: 0
+wrote results/after-300-cold-origin.json
+{
+  "label": "after-300-cold",
+  "boundary": "cloudflared veth RX on host == cloudflared eth0 TX (toward Cloudflare edge)",
+  "cloudflared_veth": "vethc2bcbf2",
+  "caddy_veth": "veth9b9f3fc",
+  "started_at": "2026-10-28T12:39:25.228Z",
+  "finished_at": "2026-10-28T12:40:56.814Z",
+  "window_seconds": 91.478,
+  "origin_egress_bytes": 17368359,
+  "origin_egress_mb": 17.368,
+  "origin_egress_mbps": 1.519,
+  "rx_before": 3783580999,
+  "rx_after": 3800949358,
+  "caddy_tx_bytes": 15702770,
+  "idle_noise_floor": {
+    "seconds": 5,
+    "egress_bytes": 1813,
+    "egress_mbps": 0.0029
+  },
+  "noise_corrected_egress_bytes": 17366546,
+  "notes": "Read-only measurement. origin_egress_bytes is the traffic competing for the ~20 Mbps VPS uplink. Client-side internet speed does not affect this number."
+}

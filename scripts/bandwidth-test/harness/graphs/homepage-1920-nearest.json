@@ -1,0 +1,1343 @@
+{
+  "page_url": "https://genbijatim.codebyreno.my.id/",
+  "page_origin": "https://genbijatim.codebyreno.my.id",
+  "viewport": 1920,
+  "srcset_mode": "nearest",
+  "include_lazy": true,
+  "css_scan": true,
+  "wire_mode": false,
+  "font_mode": "preload",
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "generated_at": "2026-10-27T10:27:57.810Z",
+  "html_status": 200,
+  "html_bytes": 175907,
+  "html_transfer_bytes": 175907,
+  "html_content_encoding": "br",
+  "html_cf_cache_status": "DYNAMIC",
+  "malformed_paths": [],
+  "assertions": {
+    "all_paths_relative": true,
+    "all_paths_start_with_slash": true,
+    "no_hostname_in_paths": true,
+    "subresource_count": 54
+  },
+  "assets": [
+    {
+      "path": "/assets/videos/hero.mp4",
+      "kind": "video-source",
+      "kinds": [
+        "video-source"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 2515242,
+      "transfer_bytes": 2515242,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "REVALIDATED",
+      "age": "-",
+      "cache_control": "public, max-age=14400",
+      "content_type": "video/mp4",
+      "content_encoding": "identity",
+      "latency_ms": 213.5,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2F2c86e48e-33d4-4adf-bbfb-f8011404677d.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 1024px) 50vw, 25vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 585272,
+      "transfer_bytes": 585272,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 647.4,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2F3d886460-6a90-4a9d-abf4-9b21931b4b13.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 1024px) 50vw, 25vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 431429,
+      "transfer_bytes": 431429,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 166.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2Fba05f9d8-f566-4b6e-ab5d-76d387baef52.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 300682,
+      "transfer_bytes": 300682,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 92.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2F6f8dbd23-e6f8-44a5-a29b-9369e3401802.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 251580,
+      "transfer_bytes": 251580,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 191.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/2hd1w4ffak3yq.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 229597,
+      "transfer_bytes": 229597,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "2215",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 159.3,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2Fc8d6e966-1586-401a-99e5-4c42a1b6df65.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 222488,
+      "transfer_bytes": 222488,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 572,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2Fbcae7cd0-e120-4025-8b35-f99c4354a121.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 217502,
+      "transfer_bytes": 217502,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 424.9,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2F37e1159f-669f-4223-b113-06add531173f.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 197010,
+      "transfer_bytes": 197010,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 625.6,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2Fc8fc42b7-de01-4467-a890-d231b58c7d43.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 194871,
+      "transfer_bytes": 194871,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 294.6,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F1f4bb6a6-8219-410b-a37e-45d3259e43b0.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 179747,
+      "transfer_bytes": 179747,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 524.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F140d8201-eb04-473a-9f56-3298d6ee17d8.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 178971,
+      "transfer_bytes": 178971,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 123.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F56c5306e-dc76-45e0-a5da-e381470f93ea.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 170629,
+      "transfer_bytes": 170629,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 511.4,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2Fd73aa6b4-b995-4eba-843b-855344a739a7.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 167534,
+      "transfer_bytes": 167534,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 463.4,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/1827drypjalns.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 162864,
+      "transfer_bytes": 162864,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 143.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2Fa40cb241-9321-48f5-8853-1b9cc28dd198.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 156707,
+      "transfer_bytes": 156707,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 83,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2Fe1fe7149-c8b2-4ca1-b588-941ba025f338.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 1024px) 50vw, 25vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 151806,
+      "transfer_bytes": 151806,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 122.4,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F8a029d6c-854f-4dda-8e5d-c0daadb09edb.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 150902,
+      "transfer_bytes": 150902,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 435.3,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2F0eb3c158-6555-4af6-acc9-422bfe52a9f0.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 1024px) 50vw, 25vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 148772,
+      "transfer_bytes": 148772,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 253.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F29c752d2-76f4-4b6c-a3cf-f69838f23bfc.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 148498,
+      "transfer_bytes": 148498,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 311.3,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/1ly_qdwib1fs9.css",
+      "kind": "css",
+      "kinds": [
+        "css"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 145212,
+      "transfer_bytes": 145212,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "2209",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "text/css",
+      "content_encoding": "gzip",
+      "latency_ms": 223,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F0c316b0a-3e10-4c66-9a72-5d5ea4bcb76a.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 139036,
+      "transfer_bytes": 139036,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 269,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/2eetj7ndsvvud.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 117720,
+      "transfer_bytes": 117720,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 61.7,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F6632455d-3c27-4d61-b85c-ce0755d5ed43.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 117571,
+      "transfer_bytes": 117571,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 290.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2Ff2f1239b-b2d3-4b03-99d8-ea0b69799472.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 116506,
+      "transfer_bytes": 116506,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 84.5,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F5501dd90-b0f7-4cb3-abcb-08d852826ccc.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 115955,
+      "transfer_bytes": 115955,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 326.3,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 112594,
+      "transfer_bytes": 112594,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 74,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fnews%2F44218a1d-5728-4de0-aec7-eaa587ea449d.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 25vw, 12vw",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 111382,
+      "transfer_bytes": 111382,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=86400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 209.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/28qt-zu_ht2cw.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 44753,
+      "transfer_bytes": 44753,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 67.6,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/1pbq01hupywd4.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 39618,
+      "transfer_bytes": 39618,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 91,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/0th2x-nf9nxgz.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 34043,
+      "transfer_bytes": 34043,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1997",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 58.8,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/assets/logos/bankIndonesiaBlue.svg",
+      "kind": "image",
+      "kinds": [
+        "image"
+      ],
+      "lazy": true,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 33932,
+      "transfer_bytes": 33932,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "REVALIDATED",
+      "age": "-",
+      "cache_control": "public, max-age=14400",
+      "content_type": "image/svg+xml",
+      "content_encoding": "gzip",
+      "latency_ms": 84,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/favicon.ico?favicon.008be72t76edd.ico",
+      "kind": "favicon",
+      "kinds": [
+        "favicon"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 30481,
+      "transfer_bytes": 30481,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "EXPIRED",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/x-icon",
+      "content_encoding": "gzip",
+      "latency_ms": 58.7,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/media/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2",
+      "kind": "font",
+      "kinds": [
+        "font"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 29288,
+      "transfer_bytes": 29288,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "HIT",
+      "age": "1371",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "font/woff2",
+      "content_encoding": "identity",
+      "latency_ms": 106,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/0qbvod6zpnm4z.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 25687,
+      "transfer_bytes": 25687,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 51.6,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Funair.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 23117,
+      "transfer_bytes": 23117,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 66.9,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/media/797e433ab948586e-s.p.0r6juujl39pe6.woff2",
+      "kind": "font",
+      "kinds": [
+        "font"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 23108,
+      "transfer_bytes": 23108,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "HIT",
+      "age": "1995",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "font/woff2",
+      "content_encoding": "identity",
+      "latency_ms": 61.6,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Fupnvjt.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 18712,
+      "transfer_bytes": 18712,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 69,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Futm.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 17277,
+      "transfer_bytes": 17277,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 86.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/05sql7xgr6z64.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 16125,
+      "transfer_bytes": 16125,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "2810",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 156.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/assets/logos/genbi.svg",
+      "kind": "image-preload",
+      "kinds": [
+        "image-preload",
+        "image"
+      ],
+      "lazy": true,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 14909,
+      "transfer_bytes": 14909,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "REVALIDATED",
+      "age": "-",
+      "cache_control": "public, max-age=14400",
+      "content_type": "image/svg+xml",
+      "content_encoding": "gzip",
+      "latency_ms": 88.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Funesa.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 14867,
+      "transfer_bytes": 14867,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 103.8,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/3nd5na_r-5pts.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 13822,
+      "transfer_bytes": 13822,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "2214",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 246.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Funugiri.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 13221,
+      "transfer_bytes": 13221,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 63.4,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/turbopack-2c3mg3r-05n1w.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 11255,
+      "transfer_bytes": 11255,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 121.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Fits.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 10921,
+      "transfer_bytes": 10921,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 229.6,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2FuinMadura.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 9629,
+      "transfer_bytes": 9629,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 56.2,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/2-dk14hmo7ukt.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 9054,
+      "transfer_bytes": 9054,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 71.5,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/0a6rm0bs82nof.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 7597,
+      "transfer_bytes": 7597,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "2212",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 103.6,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Fpens.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 7454,
+      "transfer_bytes": 7454,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 56.4,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/3oe__g6ncoxxh.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 5584,
+      "transfer_bytes": 5584,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1996",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 54.4,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/image?url=%2Fassets%2Flogos%2Fuinsa.webp&w=1920&q=75",
+      "kind": "image-srcset",
+      "kinds": [
+        "image-srcset"
+      ],
+      "lazy": true,
+      "sizes": "(max-width: 768px) 56px, 96px",
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 5009,
+      "transfer_bytes": 5009,
+      "transfer_bytes_estimated": false,
+      "cf_cache_status": "DYNAMIC",
+      "age": "-",
+      "cache_control": "public, max-age=14400, must-revalidate",
+      "content_type": "image/jpeg",
+      "content_encoding": "identity",
+      "latency_ms": 60.1,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/2gjs3r6zq3sog.js",
+      "kind": "js",
+      "kinds": [
+        "js"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 3981,
+      "transfer_bytes": 3981,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "2738",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/javascript",
+      "content_encoding": "gzip",
+      "latency_ms": 59,
+      "error": null,
+      "error_message": null
+    },
+    {
+      "path": "/_next/static/chunks/1g0rvdhv9drzh.css",
+      "kind": "css",
+      "kinds": [
+        "css"
+      ],
+      "lazy": false,
+      "sizes": null,
+      "discovered_in": "html",
+      "status": 200,
+      "bytes": 3607,
+      "transfer_bytes": 3607,
+      "transfer_bytes_estimated": true,
+      "cf_cache_status": "HIT",
+      "age": "1995",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "text/css",
+      "content_encoding": "gzip",
+      "latency_ms": 50.5,
+      "error": null,
+      "error_message": null
+    }
+  ],
+  "totals": {
+    "html_bytes": 175907,
+    "html_transfer_bytes": 175907,
+    "subresource_count": 54,
+    "subresource_bytes": 8205130,
+    "subresource_transfer_bytes": 8205130,
+    "page_total_bytes": 8381037,
+    "page_total_transfer_bytes": 8381037,
+    "page_total_mb": 8.381,
+    "page_total_transfer_mb": 8.381,
+    "fonts_excluded_by_policy": 9,
+    "distinct_photo_assets": 31,
+    "by_kind": {
+      "video-source": {
+        "count": 1,
+        "bytes": 2515242,
+        "transfer_bytes": 2515242
+      },
+      "image-srcset": {
+        "count": 31,
+        "bytes": 4575057,
+        "transfer_bytes": 4575057
+      },
+      "js": {
+        "count": 15,
+        "bytes": 834294,
+        "transfer_bytes": 834294
+      },
+      "css": {
+        "count": 2,
+        "bytes": 148819,
+        "transfer_bytes": 148819
+      },
+      "image": {
+        "count": 1,
+        "bytes": 33932,
+        "transfer_bytes": 33932
+      },
+      "favicon": {
+        "count": 1,
+        "bytes": 30481,
+        "transfer_bytes": 30481
+      },
+      "font": {
+        "count": 2,
+        "bytes": 52396,
+        "transfer_bytes": 52396
+      },
+      "image-preload": {
+        "count": 1,
+        "bytes": 14909,
+        "transfer_bytes": 14909
+      }
+    },
+    "by_cf_cache_status": {
+      "REVALIDATED": {
+        "count": 3,
+        "bytes": 2564083,
+        "transfer_bytes": 2564083
+      },
+      "DYNAMIC": {
+        "count": 31,
+        "bytes": 4575057,
+        "transfer_bytes": 4575057
+      },
+      "HIT": {
+        "count": 19,
+        "bytes": 1035509,
+        "transfer_bytes": 1035509
+      },
+      "EXPIRED": {
+        "count": 1,
+        "bytes": 30481,
+        "transfer_bytes": 30481
+      }
+    },
+    "by_extension": {
+      "mp4": {
+        "count": 1,
+        "bytes": 2515242,
+        "transfer_bytes": 2515242
+      },
+      "noext": {
+        "count": 31,
+        "bytes": 4575057,
+        "transfer_bytes": 4575057
+      },
+      "js": {
+        "count": 15,
+        "bytes": 834294,
+        "transfer_bytes": 834294
+      },
+      "css": {
+        "count": 2,
+        "bytes": 148819,
+        "transfer_bytes": 148819
+      },
+      "svg": {
+        "count": 2,
+        "bytes": 48841,
+        "transfer_bytes": 48841
+      },
+      "ico": {
+        "count": 1,
+        "bytes": 30481,
+        "transfer_bytes": 30481
+      },
+      "woff2": {
+        "count": 2,
+        "bytes": 52396,
+        "transfer_bytes": 52396
+      }
+    },
+    "by_lazy": {
+      "eager": {
+        "count": 21,
+        "bytes": 3581232,
+        "transfer_bytes": 3581232
+      },
+      "lazy": {
+        "count": 33,
+        "bytes": 4623898,
+        "transfer_bytes": 4623898
+      }
+    },
+    "errors": 0,
+    "non_200": 0
+  }
+}

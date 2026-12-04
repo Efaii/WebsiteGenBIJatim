@@ -1,0 +1,319 @@
+{
+  "label": "smoke",
+  "base": "https://genbijatim.codebyreno.my.id",
+  "graph_source": "C:\\Users\\renoa\\dev\\Projects\\Genbi Jatim\\WebsiteGenBIJatim\\scripts\\bandwidth-test\\harness\\graphs\\homepage-1920-wire.json",
+  "page_url_target": "https://genbijatim.codebyreno.my.id/",
+  "page_url_graph": "https://genbijatim.codebyreno.my.id/",
+  "viewport": 1920,
+  "started_at": "2026-10-28T11:37:56.751Z",
+  "finished_at": "2026-10-28T11:38:08.637Z",
+  "wall_clock_ms": 11883.6,
+  "wall_clock_s": 11.88,
+  "config": {
+    "users": 2,
+    "duration_s": 10,
+    "think_ms": 0,
+    "accept_profile": "mixed",
+    "warm": false,
+    "cold": true,
+    "repeat": true,
+    "concurrency_per_user": 6,
+    "timeout_ms": 20000,
+    "asset_count": 54,
+    "wire_bytes": true,
+    "include_video": true,
+    "profiles": {
+      "webp": 1,
+      "jpeg": 1
+    },
+    "agent_max_sockets": 64
+  },
+  "requests": {
+    "total": 660,
+    "ok": 660,
+    "errors": 0,
+    "timeouts": 0,
+    "connection_errors": 0,
+    "dns_errors": 0,
+    "local_socket_errors": 0,
+    "other_errors": 0,
+    "non_200": 0,
+    "per_second": 55.54,
+    "status_distribution": {
+      "200": 660
+    },
+    "cf_cache_status_distribution": {
+      "DYNAMIC": 384,
+      "HIT": 228,
+      "EXPIRED": 12,
+      "REVALIDATED": 36
+    },
+    "cf_cache_status_bytes": {
+      "DYNAMIC": 6963127,
+      "HIT": 4116552,
+      "EXPIRED": 366132,
+      "REVALIDATED": 30400152
+    },
+    "cf_by_kind": {
+      "document": {
+        "DYNAMIC": 12
+      },
+      "js": {
+        "HIT": 180
+      },
+      "image-srcset": {
+        "DYNAMIC": 372
+      },
+      "favicon": {
+        "EXPIRED": 12
+      },
+      "font": {
+        "HIT": 24
+      },
+      "video-source": {
+        "REVALIDATED": 12
+      },
+      "css": {
+        "HIT": 24
+      },
+      "image": {
+        "REVALIDATED": 12
+      },
+      "image-preload": {
+        "REVALIDATED": 12
+      }
+    },
+    "kind_distribution": {
+      "document": 12,
+      "js": 180,
+      "image-srcset": 372,
+      "favicon": 12,
+      "font": 24,
+      "video-source": 12,
+      "css": 24,
+      "image": 12,
+      "image-preload": 12
+    },
+    "kind_bytes": {
+      "document": 245472,
+      "js": 3205560,
+      "image-srcset": 6717655,
+      "favicon": 366132,
+      "font": 628752,
+      "video-source": 30182904,
+      "css": 282240,
+      "image": 142416,
+      "image-preload": 74832
+    },
+    "content_type_distribution": {
+      "text/html": 12,
+      "application/javascript": 180,
+      "image/webp": 217,
+      "image/jpeg": 155,
+      "image/x-icon": 12,
+      "font/woff2": 24,
+      "video/mp4": 12,
+      "text/css": 24,
+      "image/svg+xml": 24
+    },
+    "content_type_by_profile": {
+      "webp": {
+        "text/html": 7,
+        "application/javascript": 105,
+        "image/webp": 217,
+        "image/x-icon": 7,
+        "font/woff2": 14,
+        "video/mp4": 7,
+        "text/css": 14,
+        "image/svg+xml": 14
+      },
+      "jpeg": {
+        "text/html": 5,
+        "image/jpeg": 155,
+        "application/javascript": 75,
+        "font/woff2": 10,
+        "image/x-icon": 5,
+        "text/css": 10,
+        "image/svg+xml": 10,
+        "video/mp4": 5
+      }
+    },
+    "error_distribution": {},
+    "error_messages": {}
+  },
+  "bytes": {
+    "total": 41845963,
+    "html_total": 245472,
+    "per_pageview_avg": 3487164,
+    "mbps": 28.171,
+    "by_kind": {
+      "document": 245472,
+      "js": 3205560,
+      "image-srcset": 6717655,
+      "favicon": 366132,
+      "font": 628752,
+      "video-source": 30182904,
+      "css": 282240,
+      "image": 142416,
+      "image-preload": 74832
+    },
+    "next_image_total": 6717655
+  },
+  "throughput_mbps": 28.171,
+  "latency_ms": {
+    "min": 40.23,
+    "p50": 85.93,
+    "p90": 199.74,
+    "p95": 348.08,
+    "p99": 755.21,
+    "max": 3894.94,
+    "mean": 131.46,
+    "samples": 660,
+    "sampled": false
+  },
+  "pageviews": {
+    "completed": 12,
+    "failed": 0,
+    "per_second": 1.01,
+    "avg_ms": 1835.9
+  },
+  "html_cf_cache_status": {
+    "DYNAMIC": 12
+  },
+  "cache": {
+    "next_image": {
+      "total": 372,
+      "hit": 0,
+      "miss": 0,
+      "dynamic": 372,
+      "revalidated": 0,
+      "expired": 0,
+      "other": 0,
+      "cacheable_requests": 0,
+      "hit_rate": null,
+      "origin_reaching_requests": 372,
+      "origin_reaching_bytes": 6717655
+    }
+  },
+  "poisoning": {
+    "verdict": "PASS",
+    "poisoning_events": 0,
+    "downgrade_events": 0,
+    "unexpected_format_events": 0,
+    "image_requests_200": 396,
+    "format_checked": 396,
+    "image_requests_by_profile": {
+      "webp": 231,
+      "jpeg": 165
+    },
+    "by_path": [],
+    "examples": [],
+    "downgrade_examples": [],
+    "definition": "A poisoning event is an image response (HTTP 200) whose Content-Type does not match the Accept profile the client sent: profile=jpeg (Accept: image/jpeg,image/png,image/*,*/*;q=0.8) receiving image/webp or image/avif. It means a cached response was served to a client that did not ask for that format."
+  },
+  "warmup_requests": 0,
+  "per_user": [
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "pageviews": 7,
+      "failed_pageviews": 0,
+      "requests": 385,
+      "bytes": 24400033
+    },
+    {
+      "user": 2,
+      "accept_profile": "jpeg",
+      "pageviews": 5,
+      "failed_pageviews": 0,
+      "requests": 275,
+      "bytes": 17445930
+    }
+  ],
+  "per_pageview_sample": [
+    {
+      "user": 2,
+      "accept_profile": "jpeg",
+      "ms": 1697.6,
+      "requests": 108,
+      "bytes": 6971934
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 1972.7,
+      "requests": 118,
+      "bytes": 7378758
+    },
+    {
+      "user": 2,
+      "accept_profile": "jpeg",
+      "ms": 1019,
+      "requests": 81,
+      "bytes": 4287810
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 2241.2,
+      "requests": 151,
+      "bytes": 10047752
+    },
+    {
+      "user": 2,
+      "accept_profile": "jpeg",
+      "ms": 1563.1,
+      "requests": 86,
+      "bytes": 6179252
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 1260.8,
+      "requests": 115,
+      "bytes": 6911479
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 1096.8,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 2,
+      "accept_profile": "jpeg",
+      "ms": 3081.5,
+      "requests": 180,
+      "bytes": 13588710
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 1525.7,
+      "requests": 60,
+      "bytes": 3751054
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 1001.2,
+      "requests": 105,
+      "bytes": 4270240
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 1066.3,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 2,
+      "accept_profile": "jpeg",
+      "ms": 4504.7,
+      "requests": 205,
+      "bytes": 10818257
+    }
+  ]
+}

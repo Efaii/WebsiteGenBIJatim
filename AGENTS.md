@@ -36,7 +36,7 @@ Never commit `.env` / `.env.local`.
 ```powershell
 # from apps/api
 npx prisma generate
-npx prisma db push
+npx prisma migrate deploy
 
 # import proker (normalized excel already in repo)
 $env:TS_NODE_TRANSPILE_ONLY='1'
@@ -45,6 +45,19 @@ npx ts-node src/scripts/import.ts ./data/excel
 # optional photos (writes web public + updates foto1-6)
 npx ts-node src/scripts/process_images.ts
 ```
+
+### Migration mode: `migrate deploy`, bukan `db push`
+
+`apps/api/prisma/migrations/` berisi migrasi yang menjadi sumber kebenaran skema
+di staging dan produksi. CI (`.github/workflows/ci.yml`) menjalankan
+`prisma migrate deploy`, dan `docker-compose.yml` memakai `prisma migrate status`
+di preflight. `scripts/check-migration-mode.mjs` **menolak** `USE_DB_PUSH=true`
+di luar `development`/`test`.
+
+Pakai `db push` hanya untuk database lokal sekali-pakai yang memang tidak peduli
+riwayat migrasi. Untuk database yang akan dipromosikan, pakai `migrate deploy`.
+Skemanya sendiri tetap diubah di `prisma/schema.prisma`; setelah itu
+`npx prisma migrate dev --name <deskripsi>` untuk membuat migrasi baru.
 
 Import **wipes** all `ProgramKerja` (foto/LPJ ikut ter-cascade) then reloads from sheet `ALL`.
 
@@ -128,7 +141,7 @@ Frontend services often default `http://localhost:5000/api`. Keep API up when te
 4. Prefer **stdlib / existing deps**. No new packages unless required.
 5. **Do not commit** unless user asks. No secrets in git.
 6. Shortest working diff. No drive-by refactors.
-7. After Prisma schema change: `npx prisma generate` then `db push` (or migrate if project switches to migrations).
+7. After Prisma schema change: `npx prisma generate`, lalu `npx prisma migrate dev --name <deskripsi>` untuk membuat migrasi. `db push` hanya untuk DB lokal sekali-pakai (lihat "Migration mode").
 8. If `@prisma/client did not initialize`: run `prisma generate`, then restart nodemon (`rs` or restart `npm run dev`).
 9. `ts-node` scripts may need `$env:TS_NODE_TRANSPILE_ONLY='1'` when client types lag.
 
@@ -138,7 +151,7 @@ Frontend services often default `http://localhost:5000/api`. Keep API up when te
 |---|--------|
 | 1 | Laragon MySQL up |
 | 2 | `apps/api/.env` has `DATABASE_URL` |
-| 3 | `prisma generate` + `db push` OK |
+| 3 | `prisma generate` + `prisma migrate deploy` OK (bukan `db push`) |
 | 4 | `programKerja` count > 0 (or re-import) |
 | 5 | API `/health` 200 |
 | 6 | `/api/commissariats/proker` returns data |
@@ -158,7 +171,8 @@ Frontend services often default `http://localhost:5000/api`. Keep API up when te
 - Photo match is fuzzy (folder name vs `namaProker`); not 100% coverage.
 - Some gallery paths are web-public only; Next `images.remotePatterns` allows `localhost:5000` for API-hosted uploads.
 - Windows path length can break deep upload folders.
-- Dual entry: prefer `apps/api/src/index.ts` (nodemon).
+- Single entry: `apps/api/src/index.ts` (nodemon). `src/server.ts` dan `routes/news.ts` sudah dihapus — jangan dihidupkan kembali.
+- `JWT_SECRET` diwajibkan dan divalidasi panjangnya, tetapi **tidak dipakai** menandatangani apa pun. Sesi CMS adalah token acak di tabel `CmsSession`, bukan JWT.
 
 ## Human docs
 

@@ -1,0 +1,84 @@
+
+=== REALISTIC LOAD [before-300-warm] https://genbijatim.codebyreno.my.id ===
+page https://genbijatim.codebyreno.my.id/
+users=300 (webp=270 jpeg=30) duration=25s think=300ms concurrency/user=6 assets/page=54 warm=true
+
+wall clock        153.38s
+pageviews         300 completed, 0 failed (1.956/s), avg 126563.4 ms
+requests          16500 (107.57/s), 16341 ok, 0 non-200, 159 errored
+errors            timeouts=115 connection=44 dns=0 LOCAL_SOCKET=0 other=0
+bytes             1031.44 MB ON THE WIRE (compressed) (3438117 B/pageview)
+throughput        53.796 Mbps
+
+latency ms        min=263.97 p50=3832.44 p90=24526.24 p95=34729.88 p99=134112.92 max=152005.53 mean=9456.77 (n=16500)
+
+--- HTTP status ---
+    16341   99.0% 200
+--- cf-cache-status (requests / bytes) ---
+     9516   57.7%   169.642 MB DYNAMIC
+     5672   34.4%   101.505 MB HIT
+      896    5.4%   752.446 MB REVALIDATED
+      159    1.0%     0.000 MB -
+      134    0.8%     4.089 MB MISS
+      123    0.7%     3.753 MB EXPIRED
+--- bytes by kind ---
+  747.027 MB       300 video-source
+  163.439 MB      9300 image-srcset
+   78.929 MB      4500 js
+   15.543 MB       600 font
+    7.841 MB       300 favicon
+    7.033 MB       600 css
+    6.203 MB       300 document
+    3.549 MB       300 image
+    1.871 MB       300 image-preload
+--- content-type (all requests) ---
+     8290 image/webp
+     4479 application/javascript
+      926 image/jpeg
+      599 text/css
+      599 image/svg+xml
+      594 font/woff2
+      300 text/html
+      297 video/mp4
+      257 image/x-icon
+--- content-type by Accept profile ---
+  profile=webp
+         8290 image/webp
+         4030 application/javascript
+          539 text/css
+          539 image/svg+xml
+          534 font/woff2
+          270 text/html
+          267 video/mp4
+          231 image/x-icon
+  profile=jpeg
+          926 image/jpeg
+          449 application/javascript
+           60 font/woff2
+           60 text/css
+           60 image/svg+xml
+           30 text/html
+           30 video/mp4
+           26 image/x-icon
+--- /_next/image (the cache rule target) ---
+  requests=9300 HIT=0 MISS=0 DYNAMIC=9216 REVALIDATED=0 EXPIRED=0 other=84
+  edge hit rate = n/a  (origin-reaching requests = 9216)
+--- HTML ---
+  cf-cache-status: {"DYNAMIC":300}
+
+================ CACHE-POISONING COUNTER ================
+  image responses checked : 9815 of 9815 (HTTP 200)
+  by profile              : {"jpeg":986,"webp":8829}
+  POISONING EVENTS        : 0   <-- must be 0
+  downgrade events        : 0 (webp client got jpeg/png; not a failure)
+  unexpected formats      : 0
+  VERDICT                 : PASS
+========================================================
+
+--- errors ---
+      115 timeout
+       44 connection
+      115 timeout: timeout after 20000ms
+       24 connection: read ECONNRESET
+       20 connection: socket hang up
+

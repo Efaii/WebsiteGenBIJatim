@@ -1,4 +1,13 @@
-import { Prisma } from "@prisma/client";
+/*
+ * Master data organisasi: periode dan divisi.
+ *
+ * Seluruh mutasi periode melewati gerbang lifecycle (`assertPeriodOpen`,
+ * `periodClosureInventory`, `resolvePeriodWorkItem`): periode tertutup menolak
+ * perubahan dengan 409, bukan 403. Inventaris penutupan mengumpulkan pekerjaan
+ * yang belum selesai lintas modul lewat provider yang didaftarkan masing-masing
+ * modul saat startup — menambah jenis pekerjaan baru berarti mendaftarkan
+ * provider, bukan menyunting berkas ini.
+ */import { Prisma } from "@prisma/client";
 import { Response } from "express";
 import { canonicalResourceIdSchema, divisionWriteSchema, periodWriteSchema } from "@repo/types";
 import { prisma } from "../lib/prisma";

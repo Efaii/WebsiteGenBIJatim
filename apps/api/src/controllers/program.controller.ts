@@ -1,4 +1,23 @@
-import { CmsRole, ExecutionStatus, PublicationStatus } from '@prisma/client';
+/*
+ * Program Kerja: berkas terbesar di API, memuat hampir seluruh alur tulis.
+ *
+ * Tiga hal yang tidak boleh disederhanakan saat menyunting berkas ini:
+ *
+ *  1. KLAIM BERSYARAT. Perubahan status memakai `updateMany` dengan syarat
+ *     status asal lalu memeriksa `count === 1`. Ini yang membuat dua admin
+ *     yang menekan terbit bersamaan tidak menghasilkan penerbitan ganda.
+ *
+ *  2. PROMOSI MEDIA DI DALAM TRANSAKSI, ROLLBACK DI LUARNYA. Rollback database
+ *     tidak mengembalikan berkas. Daftar berkas yang sudah dipromosikan
+ *     disimpan di luar transaksi supaya dapat dibersihkan ketika transaksi
+ *     gagal setelah promosi berhasil; melewatkannya menghasilkan berkas yatim.
+ *
+ *  3. KEPEMILIKAN TIDAK DITEBAK. Program warisan hasil rekonsiliasi dengan
+ *     `authorAccountId` null tidak otomatis menjadi milik siapa pun.
+ *
+ * Urutan rute untuk berkas ini ada di `routes/program.route.ts` dan wajib
+ * dipertahankan (`/preview` dan `/revision-queue` mendahului `/:id`).
+ */import { CmsRole, ExecutionStatus, PublicationStatus } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 import { Response } from 'express';
 import fs from 'fs/promises';

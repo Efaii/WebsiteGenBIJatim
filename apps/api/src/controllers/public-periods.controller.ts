@@ -1,4 +1,11 @@
-import { Request, Response } from 'express';
+/*
+ * Daftar periode yang boleh tampil di permukaan publik.
+ *
+ * Menerima penyaring opsional `content` (`awardee` | `program`) dan
+ * `commissariatSlug`. Nilai di luar itu ditolak 400 alih-alih diabaikan,
+ * supaya salah ketik parameter tidak diam-diam mengembalikan periode yang
+ * salah lingkup.
+ */import { Request, Response } from 'express';
 import { ApiError } from '../lib/api-error';
 import { sendSuccess } from '../middlewares/request-context.middleware';
 import { getPublicPeriodSelection } from '../services/public-periods.service';

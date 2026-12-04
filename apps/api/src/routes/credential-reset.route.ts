@@ -1,4 +1,12 @@
-import { Router, type NextFunction, type Response } from "express";
+/*
+ * Rute permintaan reset kredensial akun Divisi (T06 / #120).
+ *
+ * Prefix terpisah dari pengajuan akun baru (T05) supaya permukaan reset dapat
+ * dicabut sendiri, walau keduanya memakai tabel yang SAMA (`AccountRequest`,
+ * kind `CREDENTIAL_RESET`). Router memasang guard Origin/JSON dan
+ * `private, no-store` sendiri karena prefix-nya tidak tercakup pencocokan
+ * literal `cmsSensitiveMutationGuard`.
+ */import { Router, type NextFunction, type Response } from "express";
 import { CmsRole } from "@prisma/client";
 import { asyncHandler } from "../middlewares/asyncHandler";
 import {

@@ -1,0 +1,83 @@
+
+=== REALISTIC LOAD [before-300-cold] https://genbijatim.codebyreno.my.id ===
+page https://genbijatim.codebyreno.my.id/
+users=300 (webp=270 jpeg=30) duration=25s think=300ms concurrency/user=6 assets/page=54 warm=false
+
+wall clock        103.23s
+pageviews         300 completed, 0 failed (2.906/s), avg 83929.6 ms
+requests          16500 (159.84/s), 16221 ok, 0 non-200, 279 errored
+errors            timeouts=205 connection=74 dns=0 LOCAL_SOCKET=0 other=0
+bytes             1034.57 MB ON THE WIRE (compressed) (3448556 B/pageview)
+throughput        80.177 Mbps
+
+latency ms        min=48.88 p50=4091.4 p90=22737 p95=36286.73 p99=60561.42 max=97763.2 mean=8424 (n=16500)
+
+--- HTTP status ---
+    16221   98.3% 200
+--- cf-cache-status (requests / bytes) ---
+     9537   57.8%   169.913 MB DYNAMIC
+     5679   34.4%   101.447 MB HIT
+      900    5.5%   760.004 MB REVALIDATED
+      279    1.7%     0.000 MB -
+      105    0.6%     3.204 MB EXPIRED
+--- bytes by kind ---
+  754.573 MB       300 video-source
+  163.775 MB      9300 image-srcset
+   78.701 MB      4500 js
+   15.690 MB       600 font
+    7.056 MB       600 css
+    6.137 MB       300 document
+    3.560 MB       300 image
+    3.204 MB       300 favicon
+    1.871 MB       300 image-preload
+--- content-type (all requests) ---
+     8312 image/webp
+     4480 application/javascript
+      925 image/jpeg
+      600 text/css
+      600 image/svg+xml
+      599 font/woff2
+      300 text/html
+      300 video/mp4
+      105 image/x-icon
+--- content-type by Accept profile ---
+  profile=webp
+         8312 image/webp
+         4035 application/javascript
+          540 text/css
+          540 image/svg+xml
+          539 font/woff2
+          270 text/html
+          270 video/mp4
+           97 image/x-icon
+  profile=jpeg
+          925 image/jpeg
+          445 application/javascript
+           60 font/woff2
+           60 text/css
+           60 image/svg+xml
+           30 text/html
+           30 video/mp4
+            8 image/x-icon
+--- /_next/image (the cache rule target) ---
+  requests=9300 HIT=0 MISS=0 DYNAMIC=9237 REVALIDATED=0 EXPIRED=0 other=63
+  edge hit rate = n/a  (origin-reaching requests = 9237)
+--- HTML ---
+  cf-cache-status: {"DYNAMIC":300}
+
+================ CACHE-POISONING COUNTER ================
+  image responses checked : 9837 of 9837 (HTTP 200)
+  by profile              : {"webp":8852,"jpeg":985}
+  POISONING EVENTS        : 0   <-- must be 0
+  downgrade events        : 0 (webp client got jpeg/png; not a failure)
+  unexpected formats      : 0
+  VERDICT                 : PASS
+========================================================
+
+--- errors ---
+      205 timeout
+       74 connection
+      205 timeout: timeout after 20000ms
+       38 connection: read ECONNRESET
+       36 connection: socket hang up
+

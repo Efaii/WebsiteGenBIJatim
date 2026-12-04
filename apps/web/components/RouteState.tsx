@@ -6,6 +6,7 @@ import { RefreshCw, TriangleAlert } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/Button";
+import { useCrossSectionFallback } from "@/hooks/useCrossSectionFallback";
 
 /**
  * Boundary error untuk route publik.
@@ -50,8 +51,20 @@ export function RouteError({
   );
 }
 
-/** Skeleton loading untuk route publik. */
+/**
+ * Skeleton loading untuk route publik.
+ *
+ * Saat pengguna berpindah ANTAR-BAGIAN situs, fallback ini sengaja tidak
+ * merender apa pun: `components/NavigationSplash.tsx` yang mengambil alih
+ * layar. Tanpa penjagaan ini spinner sempat berkedip ±100 ms sebelum splash
+ * muncul dan langsung tertutup. Perpindahan di dalam bagian yang sama (daftar
+ * berita -> detail berita, ganti periode profil) tetap memakai spinner ini.
+ */
 export function RouteLoading({ label = "Memuat halaman..." }: { label?: string }) {
+  const hidden = useCrossSectionFallback();
+
+  if (hidden) return null;
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <Navbar />

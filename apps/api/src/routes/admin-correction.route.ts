@@ -1,4 +1,12 @@
-import { Router, type NextFunction, type Response } from "express";
+/*
+ * Rute koreksi Admin Global pada Periode TERTUTUP (T14 / #128).
+ *
+ * Prefix sengaja terpisah dari alur review biasa: koreksi hanya terbuka untuk
+ * Admin Global, hanya berlaku pada Periode yang sudah ditutup, dan wajib
+ * menyertakan alasan tercatat. Router ini memasang guard Origin/JSON dan
+ * `private, no-store` sendiri karena prefix-nya tidak tercakup pencocokan
+ * literal `cmsSensitiveMutationGuard`.
+ */import { Router, type NextFunction, type Response } from "express";
 import { CmsRole } from "@prisma/client";
 import { asyncHandler } from "../middlewares/asyncHandler";
 import {

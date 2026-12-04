@@ -1,16 +1,33 @@
+"use client";
+
+import { BrandSplash } from "@/components/BrandSplash";
+import { useCrossSectionFallback } from "@/hooks/useCrossSectionFallback";
+
+/**
+ * Fallback akar. Tampil sebelum hidrasi pada muatan awal yang lambat, dan pada
+ * navigasi ke rute yang tidak punya `loading.tsx` sendiri (mis. beranda dan
+ * halaman kontak).
+ *
+ * Sebelumnya berkas ini berisi tiga titik biru di atas latar navy gelap dari
+ * generasi desain yang sudah tidak dipakai, sehingga sempat berkedip gelap di
+ * tengah situs yang serba terang.
+ *
+ * Dua wajah, satu komponen:
+ *
+ * - Muatan awal / navigasi di dalam bagian yang sama: splash statis. Belum ada
+ *   JavaScript, jadi waktunya sepenuhnya diatur CSS (`app/globals.css`): ia
+ *   menahan diri 120 ms, lalu bilah mengisi 0 -> 85% dan berhenti di sana.
+ * - Navigasi antar-bagian: komponen ini mengembalikan `null` dan menyerahkan
+ *   layar kepada `components/NavigationSplash.tsx`, yang mengurus seluruh
+ *   waktunya (termasuk 15% sisa bilah dan pemudaran).
+ *
+ * Merender fallback ini juga yang mengonfirmasi bahwa navigasi benar-benar
+ * berjalan; lihat `hooks/useCrossSectionFallback.ts`.
+ */
 export default function Loading() {
-  return (
-    <div className="flex items-center justify-center min-h-screen bg-[#020617]">
-      <div className="space-y-4">
-        <div className="flex items-center justify-center gap-2">
-          <div className="w-4 h-4 rounded-full bg-cyan-500 animate-bounce [animation-delay:-0.3s]"></div>
-          <div className="w-4 h-4 rounded-full bg-blue-500 animate-bounce [animation-delay:-0.15s]"></div>
-          <div className="w-4 h-4 rounded-full bg-indigo-500 animate-bounce"></div>
-        </div>
-        <p className="text-blue-200/60 text-sm font-medium animate-pulse">
-          Memuat halaman...
-        </p>
-      </div>
-    </div>
-  );
+  const hidden = useCrossSectionFallback();
+
+  if (hidden) return null;
+
+  return <BrandSplash />;
 }

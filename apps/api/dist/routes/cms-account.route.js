@@ -1,6 +1,14 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const express_1 = require("express");
+/*
+ * Rute pengelolaan akun operator CMS dan pengiriman kredensialnya.
+ *
+ * Hanya Admin Global. Prefix ini TIDAK tercakup pencocokan literal
+ * `cmsSensitiveMutationGuard`, sehingga router memasang guard Origin/JSON dan
+ * `private, no-store` sendiri. Bila menambah prefix sensitif baru, daftarkan
+ * juga di `SENSITIVE_MUTATION_PREFIXES` — kelalaian di sana membuat penulisan
+ * tidak terlindungi tanpa error apa pun.
+ */ const express_1 = require("express");
 const client_1 = require("@prisma/client");
 const asyncHandler_1 = require("../middlewares/asyncHandler");
 const cms_session_middleware_1 = require("../middlewares/cms-session.middleware");

@@ -1,0 +1,88 @@
+URL: https://genbijatim.codebyreno.my.id/_next/image?url=https%3A%2F%2Fgenbijatim.codebyreno.my.id%2Fuploads%2Fhome%2F0eb3c158-6555-4af6-acc9-422bfe52a9f0.webp&w=640&q=75
+
+round 1  client=webp status=200 bytes=  23306  content-type=image/webp  cf-cache-status=HIT          cf-ray=a519f01d19d37aa1-HKG
+round 2  client=jpeg status=200 bytes=  32068  content-type=image/jpeg  cf-cache-status=HIT          cf-ray=a519f01e3d817aa1-HKG
+round 3  client=webp status=200 bytes=  23306  content-type=image/webp  cf-cache-status=HIT          cf-ray=a519f01f7a477aa1-HKG
+round 4  client=jpeg status=200 bytes=  32068  content-type=image/jpeg  cf-cache-status=HIT          cf-ray=a519f0205dd97aa1-HKG
+round 5  client=webp status=200 bytes=  23306  content-type=image/webp  cf-cache-status=HIT          cf-ray=a519f0215a5a7aa1-HKG
+round 6  client=jpeg status=200 bytes=  32068  content-type=image/jpeg  cf-cache-status=HIT          cf-ray=a519f0220cc67aa1-HKG
+
+--- RAW HEADERS (every probe) ---
+
+[round 1] client=webp
+  content-type: image/webp
+  content-length: 23306
+  cf-cache-status: HIT
+  cf-ray: a519f01d19d37aa1-HKG
+  vary: Accept
+  age: 465
+  cache-control: public, max-age=86400, must-revalidate
+  etag: nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY
+  last-modified: null
+
+[round 2] client=jpeg
+  content-type: image/jpeg
+  content-length: 32068
+  cf-cache-status: HIT
+  cf-ray: a519f01e3d817aa1-HKG
+  vary: Accept
+  age: 465
+  cache-control: public, max-age=86400, must-revalidate
+  etag: duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ
+  last-modified: null
+
+[round 3] client=webp
+  content-type: image/webp
+  content-length: 23306
+  cf-cache-status: HIT
+  cf-ray: a519f01f7a477aa1-HKG
+  vary: Accept
+  age: 465
+  cache-control: public, max-age=86400, must-revalidate
+  etag: nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY
+  last-modified: null
+
+[round 4] client=jpeg
+  content-type: image/jpeg
+  content-length: 32068
+  cf-cache-status: HIT
+  cf-ray: a519f0205dd97aa1-HKG
+  vary: Accept
+  age: 465
+  cache-control: public, max-age=86400, must-revalidate
+  etag: duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ
+  last-modified: null
+
+[round 5] client=webp
+  content-type: image/webp
+  content-length: 23306
+  cf-cache-status: HIT
+  cf-ray: a519f0215a5a7aa1-HKG
+  vary: Accept
+  age: 466
+  cache-control: public, max-age=86400, must-revalidate
+  etag: nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY
+  last-modified: null
+
+[round 6] client=jpeg
+  content-type: image/jpeg
+  content-length: 32068
+  cf-cache-status: HIT
+  cf-ray: a519f0220cc67aa1-HKG
+  vary: Accept
+  age: 465
+  cache-control: public, max-age=86400, must-revalidate
+  etag: duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ
+  last-modified: null
+
+================ POISONING CONTROL ================
+  webp-client HITs : 3/3 answered
+  jpeg-client HITs : 3/3 answered
+  network errors   : 0 (excluded from format assertions)
+  jpeg ETag        : duyvZzYh8WjiujfdQlvpv4gTrUW-C4wRGPTB1Lfq2tQ
+  webp ETag        : nk8d1tRZJef3TRJKnIuuF-EVbow05zq1Vk2364rR8vY
+  colos observed   : HKG
+  VERDICT          : PASS — formats are correctly separated per Accept
+===================================================
+
+wrote C:\Users\renoa\dev\Projects\Genbi Jatim\WebsiteGenBIJatim\scripts\bandwidth-test\realistic\results\poisoning-control.json

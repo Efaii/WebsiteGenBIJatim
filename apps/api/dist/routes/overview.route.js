@@ -1,6 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const express_1 = require("express");
+/*
+ * Rute ringkasan dasbor CMS: `GET /api/v1/overview`.
+ *
+ * Ketiga peran boleh memanggilnya, tetapi isi yang dikembalikan dipersempit
+ * per peran di `services/overview.service.ts`. Peran yang diizinkan di sini
+ * hanya pintu masuk — pembatasan datanya bukan di router.
+ */ const express_1 = require("express");
 const client_1 = require("@prisma/client");
 const asyncHandler_1 = require("../middlewares/asyncHandler");
 const cms_session_middleware_1 = require("../middlewares/cms-session.middleware");

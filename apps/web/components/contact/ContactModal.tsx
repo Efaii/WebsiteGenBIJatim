@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import {
   contactChannels,
   contactCopy,
@@ -76,6 +77,28 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
 
+  /*
+   * Kunci scroll harus bertahan sampai animasi keluar SELESAI, bukan berhenti
+   * saat `isOpen` menjadi false. AnimatePresence masih menampilkan panel
+   * selama animasi keluar; bila kunci dilepas lebih awal, scrollbar 12 px
+   * kembali dan panel yang masih terlihat menyentak 6 px — itulah "kedipan"
+   * yang terlihat saat popup ditutup.
+   *
+   * `exitLocked` dinyalakan saat popup dibuka dan baru dimatikan oleh
+   * `onExitComplete`, sehingga kunci tetap terpasang sepanjang animasi keluar.
+   * Penyesuaian state saat render ini aman: React mengulang render sebelum
+   * commit, dan kondisinya konvergen (tidak bisa berputar).
+   */
+  const [exitLocked, setExitLocked] = useState(false);
+  if (isOpen && !exitLocked) setExitLocked(true);
+
+  /*
+   * Kunci scroll sekaligus mengembalikan lebar scrollbar yang hilang, supaya
+   * wadah popup bisa menyisakan ruang yang sama dan kartu tidak bergeser
+   * 6 px saat dibuka. Lihat `hooks/useScrollLock.ts` untuk penjelasannya.
+   */
+  const scrollbarOffset = useScrollLock(isOpen || exitLocked);
+
   useEffect(() => {
     if (!isOpen) return;
     const panel = panelRef.current;
@@ -110,12 +133,8 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
     document.addEventListener("keydown", handleKeyDown);
     panel?.focus();
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
       restoreFocusRef.current?.focus?.();
     };
   }, [isOpen, onClose]);
@@ -137,7 +156,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   }, []);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setExitLocked(false)}>
       {isOpen && (
         <>
           <motion.div
@@ -150,8 +169,17 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             className="fixed inset-0 z-[200] bg-slate-900/45 backdrop-blur-[3px]"
           />
 
+          {/*
+            `right: scrollbarOffset` menutup celah 6 px: saat scrollbar hilang,
+            lebar pandang bertambah selebar scrollbar (12 px), sehingga isi yang
+            terpusat bergeser 6 px ke kanan. Dengan menyisakan ruang selebar
+            scrollbar di sisi kanan, titik tengah wadah kembali ke posisi semula
+            dan panel tidak lagi melompat. Backdrop tetap `inset-0` agar gelap
+            membentang penuh.
+          */}
           <div
             key="contact-viewport"
+            style={scrollbarOffset > 0 ? { right: scrollbarOffset } : undefined}
             className="pointer-events-none fixed inset-0 z-[201] flex items-center justify-center p-4 sm:p-6"
           >
             <motion.div

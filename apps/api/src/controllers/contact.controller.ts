@@ -1,4 +1,11 @@
-import { Request, Response } from 'express';
+/*
+ * Penerima pesan kontak. Satu-satunya penulisan publik tanpa sesi.
+ *
+ * Validasi bentuk dilakukan manual per field dan seluruh kegagalan digabung
+ * menjadi satu respons, supaya pengirim formulir melihat semua masalah
+ * sekaligus alih-alih satu per percobaan. Pembatasan laju ada di
+ * `middlewares/rate-limit.middleware.ts` (dipasang di `index.ts`, bukan di sini).
+ */import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
 
 export const createContactMessage = async (req: Request, res: Response) => {

@@ -1,4 +1,12 @@
-import { Router } from "express";
+/*
+ * Rute pengelolaan akun operator CMS dan pengiriman kredensialnya.
+ *
+ * Hanya Admin Global. Prefix ini TIDAK tercakup pencocokan literal
+ * `cmsSensitiveMutationGuard`, sehingga router memasang guard Origin/JSON dan
+ * `private, no-store` sendiri. Bila menambah prefix sensitif baru, daftarkan
+ * juga di `SENSITIVE_MUTATION_PREFIXES` — kelalaian di sana membuat penulisan
+ * tidak terlindungi tanpa error apa pun.
+ */import { Router } from "express";
 import { CmsRole } from "@prisma/client";
 import { asyncHandler } from "../middlewares/asyncHandler";
 import {

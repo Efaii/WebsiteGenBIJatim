@@ -1,4 +1,15 @@
-import { Request, Response } from "express";
+/*
+ * Berita: penulisan, revisi, transisi status, dan aset sampul/galeri.
+ *
+ * Aturan yang dijaga di sini:
+ *  - Identitas penerbit dihitung `resolveNewsAuthor`, bukan diterima mentah
+ *    dari klien; teks ditolak bila mengandung HTML.
+ *  - Hak tulis mengikuti `assertNewsWriteOwnership`: sekretaris hanya boleh
+ *    mengubah berita yang DIA tulis, dan baris lama tanpa pemilik tercatat
+ *    dikembalikan ke Admin Global (`LEGACY_UNOWNED`) — tidak pernah ditebak.
+ *  - Berita TIDAK dibatasi lifecycle Periode (ADR 0016); menambahkan gerbang
+ *    penutupan periode di sini akan mematikan akun secara diam-diam.
+ */import { Request, Response } from "express";
 import { NewsCategory, PublicationStatus } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { ApiError } from "../lib/api-error";

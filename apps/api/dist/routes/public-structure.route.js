@@ -1,6 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const express_1 = require("express");
+/*
+ * Rute struktur komisariat publik: `GET /api/v1/commissariats/:slug/structure`.
+ *
+ * Mengembalikan susunan pengurus satu komisariat untuk periode yang diminta.
+ * Penyaringan status publikasi dilakukan di domain (`public-structure.ts`),
+ * bukan di router; jangan menambah filter di sini.
+ */ const express_1 = require("express");
 const public_structure_controller_1 = require("../controllers/public-structure.controller");
 const asyncHandler_1 = require("../middlewares/asyncHandler");
 const router = (0, express_1.Router)();

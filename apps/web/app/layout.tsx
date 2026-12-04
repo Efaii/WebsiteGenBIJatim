@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ContactModalProvider } from "@/components/contact/ContactModalProvider";
+import { NavigationSplash } from "@/components/NavigationSplash";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -40,6 +41,12 @@ export default function RootLayout({
           mana pun tanpa berpindah rute.
         */}
         <ContactModalProvider>{children}</ContactModalProvider>
+        {/*
+          Splash pemuatan antar-bagian dipasang di root karena ia harus hidup
+          melewati pergantian halaman. Halaman publik merender Navbar/Footer
+          sendiri-sendiri, jadi lapisan di sini menutupi keduanya sekaligus.
+        */}
+        <NavigationSplash />
       </body>
     </html>
   );

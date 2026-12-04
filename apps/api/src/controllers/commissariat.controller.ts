@@ -1,4 +1,14 @@
-import { Request, Response } from 'express';
+/*
+ * Komisariat dan program kerja pada kontrak legacy (`/api/commissariats`).
+ *
+ * Berkas ini melayani bentuk response lama yang masih dipakai sebagian halaman.
+ * Kontrak v1 yang setara ada di `public-structure.controller.ts`; jangan
+ * menambahkan perilaku v1 ke sini, karena perbedaan bentuknya disengaja.
+ *
+ * Pembacaan program kerja mengambil kolom dan foto secara batch, bukan per
+ * baris — perubahan ke `include` yang memecah batching akan mengembalikan N+1
+ * pada katalog berisi ratusan program.
+ */import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { isPublicProgram, orderProgramsDocumentationFirst, projectPublicProgram, publicProgramInclude, publicProgramWhere } from '../domain/public-program';
 import { projectPublicAwardee } from '../domain/public-membership';

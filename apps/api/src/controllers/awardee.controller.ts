@@ -1,4 +1,11 @@
-import { Request, Response } from 'express';
+/*
+ * Proyeksi Awardee publik.
+ *
+ * Pembacaan memakai `getPublicPeriodSelection` supaya periode yang diminta
+ * operator tervalidasi terhadap label yang benar-benar terdaftar; label tak
+ * dikenal ditolak 400, bukan dikembalikan sebagai daftar kosong. Penyaringan
+ * status publikasi ada di `projectPublicAwardee` (`domain/public-membership.ts`).
+ */import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { projectPublicAwardee } from '../domain/public-membership';
 import { ApiError } from '../lib/api-error';

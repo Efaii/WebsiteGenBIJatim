@@ -4,7 +4,26 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.serveProgramMediaFile = exports.deleteProgramMedia = exports.updateProgramGallery = exports.uploadProgramMedia = exports.getProgramMedia = exports.listProgramRevisionQueue = exports.rollbackProgramArtifactsForRevision = exports.promoteProgramArtifactsForRevision = exports.deleteProgramArtifact = exports.downloadProgramArtifact = exports.getProgramArtifacts = exports.uploadProgramArtifact = exports.projectProgramArtifactSlot = exports.projectProgramArtifact = exports.PROGRAM_ARTIFACT_ROW_SELECT = exports.safeArtifactFilename = exports.transitionProgramExecution = exports.transitionProgram = exports.assertSubmittable = exports.visibleRichText = exports.publishProgram = exports.buildProgramPublishClaim = exports.PROGRAM_PUBLISHABLE_STATUSES = exports.buildProgramStatusClaim = exports.listCmsPrograms = exports.PROGRAM_DOCUMENT_INTEGRATION_SEAM = exports.PROGRAM_MEDIA_INTEGRATION_SEAM = exports.getProgramRevisionState = exports.transitionProgramRevision = exports.publishProgramRevision = exports.previewProgramRevision = exports.updateProgramRevision = exports.submitProgramRevisionForCorrectionTx = exports.saveProgramRevisionForCorrectionTx = exports.createProgramRevision = exports.loadActiveProgramRevisions = exports.previewProgram = exports.updateProgram = exports.createProgram = void 0;
-const client_1 = require("@prisma/client");
+/*
+ * Program Kerja: berkas terbesar di API, memuat hampir seluruh alur tulis.
+ *
+ * Tiga hal yang tidak boleh disederhanakan saat menyunting berkas ini:
+ *
+ *  1. KLAIM BERSYARAT. Perubahan status memakai `updateMany` dengan syarat
+ *     status asal lalu memeriksa `count === 1`. Ini yang membuat dua admin
+ *     yang menekan terbit bersamaan tidak menghasilkan penerbitan ganda.
+ *
+ *  2. PROMOSI MEDIA DI DALAM TRANSAKSI, ROLLBACK DI LUARNYA. Rollback database
+ *     tidak mengembalikan berkas. Daftar berkas yang sudah dipromosikan
+ *     disimpan di luar transaksi supaya dapat dibersihkan ketika transaksi
+ *     gagal setelah promosi berhasil; melewatkannya menghasilkan berkas yatim.
+ *
+ *  3. KEPEMILIKAN TIDAK DITEBAK. Program warisan hasil rekonsiliasi dengan
+ *     `authorAccountId` null tidak otomatis menjadi milik siapa pun.
+ *
+ * Urutan rute untuk berkas ini ada di `routes/program.route.ts` dan wajib
+ * dipertahankan (`/preview` dan `/revision-queue` mendahului `/:id`).
+ */ const client_1 = require("@prisma/client");
 const promises_1 = __importDefault(require("fs/promises"));
 const path_1 = __importDefault(require("path"));
 const crypto_1 = __importDefault(require("crypto"));

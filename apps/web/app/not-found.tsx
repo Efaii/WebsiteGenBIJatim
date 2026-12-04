@@ -1,25 +1,47 @@
-import Link from "next/link";
-import { Button } from "@/components/Button";
+import type { Metadata } from "next";
+
+import { Footer } from "@/components/footer";
+import { Navbar } from "@/components/navbar";
+import { StatusPageBand, StatusPageLink, StatusPageMain } from "@/components/StatusPage";
+
+/**
+ * Halaman 404 publik untuk seluruh situs.
+ *
+ * File ini adalah boundary not-found akar: setiap `notFound()` dan setiap URL
+ * yang tidak cocok dengan route mana pun berakhir di sini (status HTTP 404,
+ * `noindex` disuntik Next otomatis, jadi jangan ditulis manual).
+ *
+ * Kenapa dirender dengan Navbar dan Footer: sebelumnya halaman ini hanya kotak
+ * gelap tanpa navigasi, jadi pengunjung yang salah alamat tidak punya jalan
+ * selain tombol kembali. Halaman publik lain di repo ini memasang chrome situs
+ * sendiri (bukan dari root layout) — lihat `ProfilPeriodeKosong`, `RouteState`,
+ * dan `ProfilView` — dan 404 ikut konvensi itu. `ContactModalProvider` tersedia
+ * karena root layout tetap dirender untuk halaman 404, jadi Navbar aman dipakai.
+ *
+ * Catatan tema: tema terang, mengikuti ADR 0007 (tidak ada mode gelap). Halaman
+ * ini menggantikan versi gelap `bg-[#020617]` yang sudah tidak sesuai palet.
+ */
+export const metadata: Metadata = {
+  title: "Halaman Tidak Ditemukan · GenBI Jatim",
+  description: "Halaman yang Anda cari tidak tersedia atau sudah dipindahkan.",
+};
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#020617] text-white p-6 text-center">
-      <div className="relative">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-cyan-500/20 rounded-full blur-[80px]"></div>
-        <h1 className="relative text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-white/10 select-none">
-          404
-        </h1>
-      </div>
-      <h2 className="text-2xl font-bold mt-4 mb-2">Halaman Tidak Ditemukan</h2>
-      <p className="text-blue-200/60 max-w-md mb-8 leading-relaxed">
-        Maaf, halaman yang Anda cari mungkin telah dipindahkan, dihapus, atau
-        tidak pernah ada.
-      </p>
-      <Link href="/">
-        <Button variant="primary" size="lg" className="rounded-full">
-          Kembali ke Beranda
-        </Button>
-      </Link>
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <Navbar />
+
+      <StatusPageMain
+        eyebrow="Error 404"
+        title="Halaman Tidak Ditemukan"
+        description="Alamat yang Anda buka tidak tersedia. Halaman mungkin sudah dipindahkan, tautannya salah ketik, atau memang tidak pernah ada. Gunakan menu di atas, atau kembali ke beranda untuk menelusuri halaman lain."
+        texture="404"
+        actions={<StatusPageLink href="/" label="Kembali ke Beranda" />}
+      />
+
+      <StatusPageBand />
+
+      <Footer />
     </div>
   );
 }

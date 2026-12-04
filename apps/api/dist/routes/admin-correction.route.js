@@ -1,6 +1,14 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const express_1 = require("express");
+/*
+ * Rute koreksi Admin Global pada Periode TERTUTUP (T14 / #128).
+ *
+ * Prefix sengaja terpisah dari alur review biasa: koreksi hanya terbuka untuk
+ * Admin Global, hanya berlaku pada Periode yang sudah ditutup, dan wajib
+ * menyertakan alasan tercatat. Router ini memasang guard Origin/JSON dan
+ * `private, no-store` sendiri karena prefix-nya tidak tercakup pencocokan
+ * literal `cmsSensitiveMutationGuard`.
+ */ const express_1 = require("express");
 const client_1 = require("@prisma/client");
 const asyncHandler_1 = require("../middlewares/asyncHandler");
 const cms_session_middleware_1 = require("../middlewares/cms-session.middleware");

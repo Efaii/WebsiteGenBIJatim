@@ -1,0 +1,4859 @@
+{
+  "label": "after-300-warm",
+  "base": "https://genbijatim.codebyreno.my.id",
+  "graph_source": "C:\\Users\\renoa\\dev\\Projects\\Genbi Jatim\\WebsiteGenBIJatim\\scripts\\bandwidth-test\\harness\\graphs\\homepage-1920-wire.json",
+  "page_url_target": "https://genbijatim.codebyreno.my.id/",
+  "page_url_graph": "https://genbijatim.codebyreno.my.id/",
+  "viewport": 1920,
+  "started_at": "2026-10-28T12:35:37.571Z",
+  "finished_at": "2026-10-28T12:39:00.858Z",
+  "wall_clock_ms": 201661.8,
+  "wall_clock_s": 201.66,
+  "config": {
+    "users": 300,
+    "duration_s": 25,
+    "think_ms": 300,
+    "accept_profile": "mixed",
+    "warm": true,
+    "cold": false,
+    "repeat": true,
+    "concurrency_per_user": 6,
+    "timeout_ms": 20000,
+    "asset_count": 54,
+    "wire_bytes": true,
+    "include_video": true,
+    "profiles": {
+      "webp": 270,
+      "jpeg": 30
+    },
+    "agent_max_sockets": 1800
+  },
+  "requests": {
+    "total": 16341,
+    "ok": 16217,
+    "errors": 124,
+    "timeouts": 38,
+    "connection_errors": 86,
+    "dns_errors": 0,
+    "local_socket_errors": 0,
+    "other_errors": 0,
+    "non_200": 0,
+    "per_second": 81.03,
+    "status_distribution": {
+      "200": 16217
+    },
+    "cf_cache_status_distribution": {
+      "DYNAMIC": 297,
+      "REVALIDATED": 891,
+      "HIT": 14723,
+      "EXPIRED": 297,
+      "MISS": 9,
+      "-": 124
+    },
+    "cf_cache_status_bytes": {
+      "DYNAMIC": 6148169,
+      "REVALIDATED": 752403762,
+      "HIT": 260127861,
+      "EXPIRED": 9061842,
+      "MISS": 333768,
+      "-": 0
+    },
+    "cf_by_kind": {
+      "document": {
+        "DYNAMIC": 297,
+        "-": 6
+      },
+      "video-source": {
+        "REVALIDATED": 297
+      },
+      "js": {
+        "HIT": 4429,
+        "-": 25,
+        "MISS": 1
+      },
+      "image-srcset": {
+        "HIT": 9106,
+        "MISS": 8,
+        "-": 93
+      },
+      "font": {
+        "HIT": 594
+      },
+      "css": {
+        "HIT": 594
+      },
+      "favicon": {
+        "EXPIRED": 297
+      },
+      "image": {
+        "REVALIDATED": 297
+      },
+      "image-preload": {
+        "REVALIDATED": 297
+      }
+    },
+    "cf_bytes_by_kind": {
+      "document": {
+        "DYNAMIC": 6148169,
+        "-": 0
+      },
+      "video-source": {
+        "REVALIDATED": 747026874
+      },
+      "js": {
+        "HIT": 77625140,
+        "-": 0,
+        "MISS": 6247
+      },
+      "image-srcset": {
+        "HIT": 159955669,
+        "MISS": 327521,
+        "-": 0
+      },
+      "font": {
+        "HIT": 15561612
+      },
+      "css": {
+        "HIT": 6985440
+      },
+      "favicon": {
+        "EXPIRED": 9061842
+      },
+      "image": {
+        "REVALIDATED": 3524796
+      },
+      "image-preload": {
+        "REVALIDATED": 1852092
+      }
+    },
+    "kind_distribution": {
+      "document": 303,
+      "video-source": 297,
+      "js": 4455,
+      "image-srcset": 9207,
+      "font": 594,
+      "css": 594,
+      "favicon": 297,
+      "image": 297,
+      "image-preload": 297
+    },
+    "kind_bytes": {
+      "document": 6148169,
+      "video-source": 747026874,
+      "js": 77631387,
+      "image-srcset": 160283190,
+      "font": 15561612,
+      "css": 6985440,
+      "favicon": 9061842,
+      "image": 3524796,
+      "image-preload": 1852092
+    },
+    "content_type_distribution": {
+      "text/html": 297,
+      "video/mp4": 297,
+      "application/javascript": 4430,
+      "image/webp": 8224,
+      "font/woff2": 594,
+      "text/css": 594,
+      "image/x-icon": 297,
+      "image/svg+xml": 594,
+      "image/jpeg": 890
+    },
+    "content_type_by_profile": {
+      "webp": {
+        "text/html": 268,
+        "video/mp4": 268,
+        "application/javascript": 3998,
+        "image/webp": 8224,
+        "font/woff2": 536,
+        "text/css": 536,
+        "image/x-icon": 268,
+        "image/svg+xml": 536
+      },
+      "jpeg": {
+        "text/html": 29,
+        "application/javascript": 432,
+        "image/jpeg": 890,
+        "image/x-icon": 29,
+        "font/woff2": 58,
+        "text/css": 58,
+        "image/svg+xml": 58,
+        "video/mp4": 29
+      }
+    },
+    "error_distribution": {
+      "connection": 86,
+      "timeout": 38
+    },
+    "error_messages": {
+      "connection: socket hang up": 45,
+      "connection: read ECONNRESET": 41,
+      "timeout: timeout after 20000ms": 38
+    }
+  },
+  "bytes": {
+    "total": 1028075402,
+    "html_total": 6148169,
+    "per_pageview_avg": 3461533,
+    "mbps": 40.784,
+    "by_kind": {
+      "document": 6148169,
+      "video-source": 747026874,
+      "js": 77631387,
+      "image-srcset": 160283190,
+      "font": 15561612,
+      "css": 6985440,
+      "favicon": 9061842,
+      "image": 3524796,
+      "image-preload": 1852092
+    },
+    "next_image_total": 160283190
+  },
+  "throughput_mbps": 40.784,
+  "latency_ms": {
+    "min": 73.27,
+    "p50": 1126.68,
+    "p90": 7254.4,
+    "p95": 15625.09,
+    "p99": 48387.77,
+    "max": 200179.47,
+    "mean": 3414.76,
+    "samples": 16341,
+    "sampled": false
+  },
+  "pageviews": {
+    "completed": 297,
+    "failed": 6,
+    "per_second": 1.473,
+    "avg_ms": 51798.4
+  },
+  "html_cf_cache_status": {
+    "DYNAMIC": 297
+  },
+  "colos": {
+    "seen": [
+      "CDG",
+      "HKG",
+      "MRS",
+      "SIN",
+      "UNKNOWN"
+    ],
+    "count": 5,
+    "by_colo": {
+      "SIN": {
+        "requests": 8719,
+        "bytes": 593421128,
+        "hit": 7873,
+        "miss": 1,
+        "dynamic": 175,
+        "other": 670
+      },
+      "HKG": {
+        "requests": 3806,
+        "bytes": 312049271,
+        "hit": 3407,
+        "miss": 0,
+        "dynamic": 98,
+        "other": 301
+      },
+      "MRS": {
+        "requests": 2695,
+        "bytes": 94767231,
+        "hit": 2515,
+        "miss": 0,
+        "dynamic": 20,
+        "other": 160
+      },
+      "CDG": {
+        "requests": 997,
+        "bytes": 27837772,
+        "hit": 928,
+        "miss": 8,
+        "dynamic": 4,
+        "other": 57
+      },
+      "UNKNOWN": {
+        "requests": 124,
+        "bytes": 0,
+        "hit": 0,
+        "miss": 0,
+        "dynamic": 0,
+        "other": 124
+      }
+    },
+    "next_image_by_colo": {
+      "SIN": {
+        "total": 4870,
+        "hit": 4870,
+        "miss": 0,
+        "dynamic": 0,
+        "revalidated": 0,
+        "expired": 0,
+        "other": 0
+      },
+      "HKG": {
+        "total": 2113,
+        "hit": 2113,
+        "miss": 0,
+        "dynamic": 0,
+        "revalidated": 0,
+        "expired": 0,
+        "other": 0
+      },
+      "MRS": {
+        "total": 1538,
+        "hit": 1538,
+        "miss": 0,
+        "dynamic": 0,
+        "revalidated": 0,
+        "expired": 0,
+        "other": 0
+      },
+      "CDG": {
+        "total": 593,
+        "hit": 585,
+        "miss": 8,
+        "dynamic": 0,
+        "revalidated": 0,
+        "expired": 0,
+        "other": 0
+      },
+      "UNKNOWN": {
+        "total": 93,
+        "hit": 0,
+        "miss": 0,
+        "dynamic": 0,
+        "revalidated": 0,
+        "expired": 0,
+        "other": 93
+      }
+    },
+    "next_image_warm_colo": {
+      "total": 9204,
+      "hit": 9104,
+      "miss": 8,
+      "dynamic": 0,
+      "revalidated": 0,
+      "expired": 0,
+      "other": 92,
+      "cacheable_requests": 9112,
+      "hit_rate": 0.9991
+    }
+  },
+  "cache": {
+    "next_image": {
+      "total": 9207,
+      "hit": 9106,
+      "miss": 8,
+      "dynamic": 0,
+      "revalidated": 0,
+      "expired": 0,
+      "other": 93,
+      "cacheable_requests": 9114,
+      "hit_rate": 0.9991,
+      "origin_reaching_requests": 8,
+      "origin_reaching_bytes": 327521,
+      "client_bytes": 160283190
+    }
+  },
+  "poisoning": {
+    "verdict": "PASS",
+    "poisoning_events": 0,
+    "downgrade_events": 0,
+    "unexpected_format_events": 0,
+    "image_requests_200": 9708,
+    "format_checked": 9708,
+    "image_requests_by_profile": {
+      "webp": 8760,
+      "jpeg": 948
+    },
+    "by_path": [],
+    "examples": [],
+    "downgrade_examples": [],
+    "definition": "A poisoning event is an image response (HTTP 200) whose Content-Type does not match the Accept profile the client sent: profile=jpeg (Accept: image/jpeg,image/png,image/*,*/*;q=0.8) receiving image/webp or image/avif. It means a cached response was served to a client that did not ask for that format."
+  },
+  "warmup_requests": 88,
+  "per_user": [
+    {
+      "user": 210,
+      "accept_profile": "jpeg",
+      "pageviews": 0,
+      "failed_pageviews": 1,
+      "requests": 1,
+      "bytes": 0
+    },
+    {
+      "user": 6,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 7,
+      "accept_profile": "webp",
+      "pageviews": 0,
+      "failed_pageviews": 1,
+      "requests": 1,
+      "bytes": 0
+    },
+    {
+      "user": 69,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413859
+    },
+    {
+      "user": 29,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3445482
+    },
+    {
+      "user": 182,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3325622
+    },
+    {
+      "user": 4,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 132,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3355112
+    },
+    {
+      "user": 71,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 224,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486248
+    },
+    {
+      "user": 68,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486315
+    },
+    {
+      "user": 234,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 1,
+      "requests": 56,
+      "bytes": 3485693
+    },
+    {
+      "user": 272,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 1,
+      "requests": 56,
+      "bytes": 3485719
+    },
+    {
+      "user": 245,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435857
+    },
+    {
+      "user": 277,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486220
+    },
+    {
+      "user": 249,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 1,
+      "requests": 56,
+      "bytes": 3485719
+    },
+    {
+      "user": 297,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485744
+    },
+    {
+      "user": 3,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485736
+    },
+    {
+      "user": 88,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 215,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486250
+    },
+    {
+      "user": 141,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3301823
+    },
+    {
+      "user": 105,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 117,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435916
+    },
+    {
+      "user": 199,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485759
+    },
+    {
+      "user": 5,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 169,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485766
+    },
+    {
+      "user": 90,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489686
+    },
+    {
+      "user": 115,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 255,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3293481
+    },
+    {
+      "user": 86,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 101,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 35,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485726
+    },
+    {
+      "user": 137,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486358
+    },
+    {
+      "user": 152,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485699
+    },
+    {
+      "user": 70,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489185
+    },
+    {
+      "user": 265,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 76,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435258
+    },
+    {
+      "user": 16,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486333
+    },
+    {
+      "user": 294,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 263,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486223
+    },
+    {
+      "user": 179,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427084
+    },
+    {
+      "user": 220,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489709
+    },
+    {
+      "user": 246,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435838
+    },
+    {
+      "user": 134,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435258
+    },
+    {
+      "user": 156,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435786
+    },
+    {
+      "user": 146,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413818
+    },
+    {
+      "user": 66,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3288370
+    },
+    {
+      "user": 206,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3414388
+    },
+    {
+      "user": 22,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435296
+    },
+    {
+      "user": 222,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440450
+    },
+    {
+      "user": 2,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485984
+    },
+    {
+      "user": 133,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413818
+    },
+    {
+      "user": 230,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489731
+    },
+    {
+      "user": 209,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486235
+    },
+    {
+      "user": 290,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489185
+    },
+    {
+      "user": 82,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 248,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486338
+    },
+    {
+      "user": 15,
+      "accept_profile": "webp",
+      "pageviews": 0,
+      "failed_pageviews": 1,
+      "requests": 1,
+      "bytes": 0
+    },
+    {
+      "user": 178,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486393
+    },
+    {
+      "user": 85,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439874
+    },
+    {
+      "user": 61,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435805
+    },
+    {
+      "user": 233,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427591
+    },
+    {
+      "user": 218,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486297
+    },
+    {
+      "user": 291,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486262
+    },
+    {
+      "user": 113,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 25,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 204,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486266
+    },
+    {
+      "user": 180,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489185
+    },
+    {
+      "user": 281,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486239
+    },
+    {
+      "user": 77,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485782
+    },
+    {
+      "user": 149,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3398143
+    },
+    {
+      "user": 109,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3397577
+    },
+    {
+      "user": 236,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486292
+    },
+    {
+      "user": 36,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435854
+    },
+    {
+      "user": 251,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3414400
+    },
+    {
+      "user": 20,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489204
+    },
+    {
+      "user": 229,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486261
+    },
+    {
+      "user": 8,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485723
+    },
+    {
+      "user": 110,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439587
+    },
+    {
+      "user": 56,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485767
+    },
+    {
+      "user": 27,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486327
+    },
+    {
+      "user": 104,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435302
+    },
+    {
+      "user": 285,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486299
+    },
+    {
+      "user": 79,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485759
+    },
+    {
+      "user": 242,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486291
+    },
+    {
+      "user": 258,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427607
+    },
+    {
+      "user": 278,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 154,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486287
+    },
+    {
+      "user": 264,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427516
+    },
+    {
+      "user": 106,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485756
+    },
+    {
+      "user": 143,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3398076
+    },
+    {
+      "user": 54,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485786
+    },
+    {
+      "user": 295,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3398043
+    },
+    {
+      "user": 55,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3460772
+    },
+    {
+      "user": 239,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 183,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435299
+    },
+    {
+      "user": 208,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435859
+    },
+    {
+      "user": 46,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 189,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486298
+    },
+    {
+      "user": 207,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 164,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486281
+    },
+    {
+      "user": 45,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 18,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3351703
+    },
+    {
+      "user": 47,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486376
+    },
+    {
+      "user": 24,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485736
+    },
+    {
+      "user": 40,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489290
+    },
+    {
+      "user": 93,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486305
+    },
+    {
+      "user": 247,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485723
+    },
+    {
+      "user": 225,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486300
+    },
+    {
+      "user": 271,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486260
+    },
+    {
+      "user": 256,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486269
+    },
+    {
+      "user": 111,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 252,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 41,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486229
+    },
+    {
+      "user": 171,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 293,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486299
+    },
+    {
+      "user": 58,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 51,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 203,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413818
+    },
+    {
+      "user": 103,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485723
+    },
+    {
+      "user": 193,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3397536
+    },
+    {
+      "user": 237,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440401
+    },
+    {
+      "user": 289,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3398105
+    },
+    {
+      "user": 253,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 177,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486306
+    },
+    {
+      "user": 223,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486363
+    },
+    {
+      "user": 282,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486252
+    },
+    {
+      "user": 299,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485736
+    },
+    {
+      "user": 39,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485738
+    },
+    {
+      "user": 140,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413741
+    },
+    {
+      "user": 259,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440433
+    },
+    {
+      "user": 138,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439864
+    },
+    {
+      "user": 59,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435285
+    },
+    {
+      "user": 185,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486263
+    },
+    {
+      "user": 14,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485801
+    },
+    {
+      "user": 89,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413818
+    },
+    {
+      "user": 241,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435797
+    },
+    {
+      "user": 186,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3381662
+    },
+    {
+      "user": 92,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 65,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 287,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486264
+    },
+    {
+      "user": 202,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3358371
+    },
+    {
+      "user": 135,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485735
+    },
+    {
+      "user": 147,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485971
+    },
+    {
+      "user": 57,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 128,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427590
+    },
+    {
+      "user": 95,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486321
+    },
+    {
+      "user": 119,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 268,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 116,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486285
+    },
+    {
+      "user": 96,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 238,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486271
+    },
+    {
+      "user": 260,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489732
+    },
+    {
+      "user": 30,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489208
+    },
+    {
+      "user": 261,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486252
+    },
+    {
+      "user": 288,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427012
+    },
+    {
+      "user": 173,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 13,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 244,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486322
+    },
+    {
+      "user": 126,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 114,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 240,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489772
+    },
+    {
+      "user": 160,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489205
+    },
+    {
+      "user": 266,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485743
+    },
+    {
+      "user": 31,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 300,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413888
+    },
+    {
+      "user": 196,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486218
+    },
+    {
+      "user": 298,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3414378
+    },
+    {
+      "user": 162,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486240
+    },
+    {
+      "user": 98,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486094
+    },
+    {
+      "user": 158,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413818
+    },
+    {
+      "user": 188,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440453
+    },
+    {
+      "user": 34,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485774
+    },
+    {
+      "user": 231,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440411
+    },
+    {
+      "user": 201,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435801
+    },
+    {
+      "user": 87,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485750
+    },
+    {
+      "user": 197,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486357
+    },
+    {
+      "user": 157,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3398079
+    },
+    {
+      "user": 32,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486180
+    },
+    {
+      "user": 219,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486263
+    },
+    {
+      "user": 151,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 172,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486302
+    },
+    {
+      "user": 181,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485759
+    },
+    {
+      "user": 99,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439862
+    },
+    {
+      "user": 221,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3326171
+    },
+    {
+      "user": 187,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 250,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489709
+    },
+    {
+      "user": 159,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 62,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 262,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486235
+    },
+    {
+      "user": 153,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440243
+    },
+    {
+      "user": 136,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 257,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486226
+    },
+    {
+      "user": 161,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 78,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427030
+    },
+    {
+      "user": 145,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 279,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439844
+    },
+    {
+      "user": 72,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485761
+    },
+    {
+      "user": 284,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486266
+    },
+    {
+      "user": 60,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489185
+    },
+    {
+      "user": 283,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440392
+    },
+    {
+      "user": 12,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 165,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3325636
+    },
+    {
+      "user": 63,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485763
+    },
+    {
+      "user": 102,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435258
+    },
+    {
+      "user": 292,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486310
+    },
+    {
+      "user": 64,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440419
+    },
+    {
+      "user": 213,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486304
+    },
+    {
+      "user": 274,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486295
+    },
+    {
+      "user": 269,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485703
+    },
+    {
+      "user": 43,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 205,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3267507
+    },
+    {
+      "user": 139,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485887
+    },
+    {
+      "user": 49,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 195,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486263
+    },
+    {
+      "user": 75,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 235,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3414412
+    },
+    {
+      "user": 184,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486335
+    },
+    {
+      "user": 275,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485719
+    },
+    {
+      "user": 243,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486319
+    },
+    {
+      "user": 97,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486298
+    },
+    {
+      "user": 148,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3397607
+    },
+    {
+      "user": 53,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486221
+    },
+    {
+      "user": 212,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486254
+    },
+    {
+      "user": 52,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485789
+    },
+    {
+      "user": 168,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 17,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485696
+    },
+    {
+      "user": 273,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3397587
+    },
+    {
+      "user": 216,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486184
+    },
+    {
+      "user": 267,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486326
+    },
+    {
+      "user": 67,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486292
+    },
+    {
+      "user": 108,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 48,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486265
+    },
+    {
+      "user": 214,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427024
+    },
+    {
+      "user": 254,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427012
+    },
+    {
+      "user": 155,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427012
+    },
+    {
+      "user": 23,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435856
+    },
+    {
+      "user": 10,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489723
+    },
+    {
+      "user": 127,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3397536
+    },
+    {
+      "user": 9,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 120,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413314
+    },
+    {
+      "user": 175,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 227,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485744
+    },
+    {
+      "user": 81,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 112,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 144,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486248
+    },
+    {
+      "user": 276,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486293
+    },
+    {
+      "user": 100,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489185
+    },
+    {
+      "user": 191,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3397574
+    },
+    {
+      "user": 21,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485759
+    },
+    {
+      "user": 211,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486309
+    },
+    {
+      "user": 232,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3398069
+    },
+    {
+      "user": 121,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439892
+    },
+    {
+      "user": 123,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435258
+    },
+    {
+      "user": 190,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3417800
+    },
+    {
+      "user": 73,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486325
+    },
+    {
+      "user": 131,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3397953
+    },
+    {
+      "user": 228,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486296
+    },
+    {
+      "user": 176,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485727
+    },
+    {
+      "user": 33,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 194,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413821
+    },
+    {
+      "user": 125,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485748
+    },
+    {
+      "user": 142,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486216
+    },
+    {
+      "user": 84,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 150,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489212
+    },
+    {
+      "user": 167,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485741
+    },
+    {
+      "user": 217,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486310
+    },
+    {
+      "user": 198,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3325660
+    },
+    {
+      "user": 130,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3369846
+    },
+    {
+      "user": 42,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485748
+    },
+    {
+      "user": 28,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486271
+    },
+    {
+      "user": 129,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427060
+    },
+    {
+      "user": 83,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 118,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439979
+    },
+    {
+      "user": 280,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3442293
+    },
+    {
+      "user": 50,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3441746
+    },
+    {
+      "user": 296,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485930
+    },
+    {
+      "user": 74,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439844
+    },
+    {
+      "user": 174,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3439867
+    },
+    {
+      "user": 107,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 270,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3385846
+    },
+    {
+      "user": 19,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485778
+    },
+    {
+      "user": 170,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489185
+    },
+    {
+      "user": 192,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3387838
+    },
+    {
+      "user": 91,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485702
+    },
+    {
+      "user": 163,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3440761
+    },
+    {
+      "user": 286,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486281
+    },
+    {
+      "user": 37,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 26,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    },
+    {
+      "user": 44,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3427029
+    },
+    {
+      "user": 226,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413814
+    },
+    {
+      "user": 80,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3417334
+    },
+    {
+      "user": 38,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486213
+    },
+    {
+      "user": 122,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3486292
+    },
+    {
+      "user": 94,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3413869
+    },
+    {
+      "user": 124,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485748
+    },
+    {
+      "user": 200,
+      "accept_profile": "jpeg",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3489748
+    },
+    {
+      "user": 166,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3435299
+    },
+    {
+      "user": 11,
+      "accept_profile": "webp",
+      "pageviews": 1,
+      "failed_pageviews": 0,
+      "requests": 55,
+      "bytes": 3485718
+    }
+  ],
+  "per_pageview_sample": [
+    {
+      "user": 6,
+      "accept_profile": "webp",
+      "ms": 27186,
+      "requests": 10013,
+      "bytes": 243711903
+    },
+    {
+      "user": 69,
+      "accept_profile": "webp",
+      "ms": 32782,
+      "requests": 15126,
+      "bytes": 285294035
+    },
+    {
+      "user": 29,
+      "accept_profile": "webp",
+      "ms": 32933.1,
+      "requests": 15170,
+      "bytes": 287993923
+    },
+    {
+      "user": 182,
+      "accept_profile": "webp",
+      "ms": 32913.9,
+      "requests": 15189,
+      "bytes": 290595960
+    },
+    {
+      "user": 4,
+      "accept_profile": "webp",
+      "ms": 33285.3,
+      "requests": 15281,
+      "bytes": 291201667
+    },
+    {
+      "user": 132,
+      "accept_profile": "webp",
+      "ms": 34251.2,
+      "requests": 15559,
+      "bytes": 295505381
+    },
+    {
+      "user": 71,
+      "accept_profile": "webp",
+      "ms": 35759.9,
+      "requests": 15730,
+      "bytes": 302154810
+    },
+    {
+      "user": 224,
+      "accept_profile": "webp",
+      "ms": 35732.6,
+      "requests": 15738,
+      "bytes": 304795154
+    },
+    {
+      "user": 68,
+      "accept_profile": "webp",
+      "ms": 35982.4,
+      "requests": 15755,
+      "bytes": 307476760
+    },
+    {
+      "user": 234,
+      "accept_profile": "webp",
+      "ms": 15084.1,
+      "requests": 11568,
+      "bytes": 145841093
+    },
+    {
+      "user": 272,
+      "accept_profile": "webp",
+      "ms": 16345.9,
+      "requests": 12011,
+      "bytes": 159097549
+    },
+    {
+      "user": 245,
+      "accept_profile": "webp",
+      "ms": 37269.5,
+      "requests": 15846,
+      "bytes": 313546233
+    },
+    {
+      "user": 277,
+      "accept_profile": "webp",
+      "ms": 37376.8,
+      "requests": 15853,
+      "bytes": 316118342
+    },
+    {
+      "user": 249,
+      "accept_profile": "webp",
+      "ms": 16983.2,
+      "requests": 11572,
+      "bytes": 149639932
+    },
+    {
+      "user": 297,
+      "accept_profile": "webp",
+      "ms": 38408,
+      "requests": 15904,
+      "bytes": 319278109
+    },
+    {
+      "user": 3,
+      "accept_profile": "webp",
+      "ms": 38566.9,
+      "requests": 15907,
+      "bytes": 321801813
+    },
+    {
+      "user": 88,
+      "accept_profile": "webp",
+      "ms": 38597.9,
+      "requests": 15911,
+      "bytes": 324325784
+    },
+    {
+      "user": 215,
+      "accept_profile": "webp",
+      "ms": 38599.4,
+      "requests": 15914,
+      "bytes": 326870314
+    },
+    {
+      "user": 141,
+      "accept_profile": "webp",
+      "ms": 38678.7,
+      "requests": 15918,
+      "bytes": 329412589
+    },
+    {
+      "user": 105,
+      "accept_profile": "webp",
+      "ms": 38990.6,
+      "requests": 15926,
+      "bytes": 332003160
+    },
+    {
+      "user": 117,
+      "accept_profile": "webp",
+      "ms": 39917.7,
+      "requests": 15945,
+      "bytes": 334753096
+    },
+    {
+      "user": 199,
+      "accept_profile": "webp",
+      "ms": 40007.7,
+      "requests": 15949,
+      "bytes": 337298333
+    },
+    {
+      "user": 5,
+      "accept_profile": "webp",
+      "ms": 40146.5,
+      "requests": 15951,
+      "bytes": 337336821
+    },
+    {
+      "user": 169,
+      "accept_profile": "webp",
+      "ms": 40080.1,
+      "requests": 15952,
+      "bytes": 339852063
+    },
+    {
+      "user": 90,
+      "accept_profile": "jpeg",
+      "ms": 40440.7,
+      "requests": 15957,
+      "bytes": 342451041
+    },
+    {
+      "user": 115,
+      "accept_profile": "webp",
+      "ms": 40522.8,
+      "requests": 15960,
+      "bytes": 344985741
+    },
+    {
+      "user": 255,
+      "accept_profile": "webp",
+      "ms": 40791.9,
+      "requests": 15966,
+      "bytes": 350045284
+    },
+    {
+      "user": 86,
+      "accept_profile": "webp",
+      "ms": 40903.8,
+      "requests": 15967,
+      "bytes": 352560526
+    },
+    {
+      "user": 101,
+      "accept_profile": "webp",
+      "ms": 40991.8,
+      "requests": 15970,
+      "bytes": 355090682
+    },
+    {
+      "user": 35,
+      "accept_profile": "webp",
+      "ms": 41041.5,
+      "requests": 15971,
+      "bytes": 357605924
+    },
+    {
+      "user": 137,
+      "accept_profile": "webp",
+      "ms": 41037.8,
+      "requests": 15974,
+      "bytes": 360133028
+    },
+    {
+      "user": 152,
+      "accept_profile": "webp",
+      "ms": 41103.4,
+      "requests": 15975,
+      "bytes": 362648270
+    },
+    {
+      "user": 70,
+      "accept_profile": "jpeg",
+      "ms": 41149.8,
+      "requests": 15976,
+      "bytes": 365163512
+    },
+    {
+      "user": 265,
+      "accept_profile": "webp",
+      "ms": 41912.5,
+      "requests": 15995,
+      "bytes": 367847902
+    },
+    {
+      "user": 76,
+      "accept_profile": "webp",
+      "ms": 42312.4,
+      "requests": 16002,
+      "bytes": 370433912
+    },
+    {
+      "user": 16,
+      "accept_profile": "webp",
+      "ms": 42604.5,
+      "requests": 16008,
+      "bytes": 370633147
+    },
+    {
+      "user": 294,
+      "accept_profile": "webp",
+      "ms": 42671.2,
+      "requests": 16012,
+      "bytes": 373165607
+    },
+    {
+      "user": 263,
+      "accept_profile": "webp",
+      "ms": 43398.1,
+      "requests": 16026,
+      "bytes": 375889582
+    },
+    {
+      "user": 179,
+      "accept_profile": "webp",
+      "ms": 43518.6,
+      "requests": 16031,
+      "bytes": 378451836
+    },
+    {
+      "user": 220,
+      "accept_profile": "jpeg",
+      "ms": 43802.9,
+      "requests": 16039,
+      "bytes": 383691154
+    },
+    {
+      "user": 246,
+      "accept_profile": "webp",
+      "ms": 43794.5,
+      "requests": 16040,
+      "bytes": 386206396
+    },
+    {
+      "user": 134,
+      "accept_profile": "webp",
+      "ms": 43946.3,
+      "requests": 16042,
+      "bytes": 388746610
+    },
+    {
+      "user": 156,
+      "accept_profile": "webp",
+      "ms": 43933.7,
+      "requests": 16043,
+      "bytes": 391261852
+    },
+    {
+      "user": 146,
+      "accept_profile": "webp",
+      "ms": 43946.1,
+      "requests": 16044,
+      "bytes": 393777094
+    },
+    {
+      "user": 66,
+      "accept_profile": "webp",
+      "ms": 44115.9,
+      "requests": 16046,
+      "bytes": 398807578
+    },
+    {
+      "user": 206,
+      "accept_profile": "webp",
+      "ms": 44049.5,
+      "requests": 16047,
+      "bytes": 401322820
+    },
+    {
+      "user": 22,
+      "accept_profile": "webp",
+      "ms": 44168.6,
+      "requests": 16048,
+      "bytes": 403838062
+    },
+    {
+      "user": 222,
+      "accept_profile": "webp",
+      "ms": 44121.7,
+      "requests": 16050,
+      "bytes": 403861114
+    },
+    {
+      "user": 2,
+      "accept_profile": "webp",
+      "ms": 44412.3,
+      "requests": 16053,
+      "bytes": 406422770
+    },
+    {
+      "user": 133,
+      "accept_profile": "webp",
+      "ms": 44400.7,
+      "requests": 16054,
+      "bytes": 408938012
+    },
+    {
+      "user": 230,
+      "accept_profile": "jpeg",
+      "ms": 44484.9,
+      "requests": 16057,
+      "bytes": 411497571
+    },
+    {
+      "user": 209,
+      "accept_profile": "webp",
+      "ms": 44702.5,
+      "requests": 16061,
+      "bytes": 414050963
+    },
+    {
+      "user": 290,
+      "accept_profile": "jpeg",
+      "ms": 44773.4,
+      "requests": 16064,
+      "bytes": 416591099
+    },
+    {
+      "user": 82,
+      "accept_profile": "webp",
+      "ms": 44954.5,
+      "requests": 16067,
+      "bytes": 419116223
+    },
+    {
+      "user": 1,
+      "accept_profile": "webp",
+      "ms": 45095.5,
+      "requests": 16068,
+      "bytes": 421631465
+    },
+    {
+      "user": 248,
+      "accept_profile": "webp",
+      "ms": 45091.9,
+      "requests": 16070,
+      "bytes": 424155356
+    },
+    {
+      "user": 178,
+      "accept_profile": "webp",
+      "ms": 45404.2,
+      "requests": 16074,
+      "bytes": 426696255
+    },
+    {
+      "user": 85,
+      "accept_profile": "webp",
+      "ms": 45501.4,
+      "requests": 16076,
+      "bytes": 429240785
+    },
+    {
+      "user": 61,
+      "accept_profile": "webp",
+      "ms": 45547.5,
+      "requests": 16078,
+      "bytes": 431763697
+    },
+    {
+      "user": 233,
+      "accept_profile": "webp",
+      "ms": 45495.5,
+      "requests": 16080,
+      "bytes": 434287513
+    },
+    {
+      "user": 218,
+      "accept_profile": "webp",
+      "ms": 45938.2,
+      "requests": 16084,
+      "bytes": 436864793
+    },
+    {
+      "user": 291,
+      "accept_profile": "webp",
+      "ms": 46145.8,
+      "requests": 16089,
+      "bytes": 439407451
+    },
+    {
+      "user": 113,
+      "accept_profile": "webp",
+      "ms": 46336.5,
+      "requests": 16090,
+      "bytes": 441922693
+    },
+    {
+      "user": 25,
+      "accept_profile": "webp",
+      "ms": 46391.1,
+      "requests": 16091,
+      "bytes": 444437935
+    },
+    {
+      "user": 204,
+      "accept_profile": "webp",
+      "ms": 46501.8,
+      "requests": 16093,
+      "bytes": 446959413
+    },
+    {
+      "user": 180,
+      "accept_profile": "jpeg",
+      "ms": 46673.9,
+      "requests": 16100,
+      "bytes": 449507001
+    },
+    {
+      "user": 281,
+      "accept_profile": "webp",
+      "ms": 46679.9,
+      "requests": 16101,
+      "bytes": 452022243
+    },
+    {
+      "user": 77,
+      "accept_profile": "webp",
+      "ms": 46800,
+      "requests": 16102,
+      "bytes": 454537485
+    },
+    {
+      "user": 149,
+      "accept_profile": "webp",
+      "ms": 46784,
+      "requests": 16103,
+      "bytes": 457052727
+    },
+    {
+      "user": 109,
+      "accept_profile": "webp",
+      "ms": 46817.9,
+      "requests": 16106,
+      "bytes": 459575629
+    },
+    {
+      "user": 236,
+      "accept_profile": "webp",
+      "ms": 46801.3,
+      "requests": 16108,
+      "bytes": 462094384
+    },
+    {
+      "user": 36,
+      "accept_profile": "webp",
+      "ms": 46984.8,
+      "requests": 16110,
+      "bytes": 464615873
+    },
+    {
+      "user": 251,
+      "accept_profile": "webp",
+      "ms": 47007,
+      "requests": 16113,
+      "bytes": 467135809
+    },
+    {
+      "user": 20,
+      "accept_profile": "jpeg",
+      "ms": 47134.4,
+      "requests": 16114,
+      "bytes": 469651051
+    },
+    {
+      "user": 229,
+      "accept_profile": "webp",
+      "ms": 47039.2,
+      "requests": 16115,
+      "bytes": 472166293
+    },
+    {
+      "user": 8,
+      "accept_profile": "webp",
+      "ms": 47234.5,
+      "requests": 16117,
+      "bytes": 474682472
+    },
+    {
+      "user": 110,
+      "accept_profile": "jpeg",
+      "ms": 47209.1,
+      "requests": 16118,
+      "bytes": 477197714
+    },
+    {
+      "user": 56,
+      "accept_profile": "webp",
+      "ms": 47289.5,
+      "requests": 16119,
+      "bytes": 479712956
+    },
+    {
+      "user": 27,
+      "accept_profile": "webp",
+      "ms": 47400,
+      "requests": 16122,
+      "bytes": 482233329
+    },
+    {
+      "user": 104,
+      "accept_profile": "webp",
+      "ms": 47447,
+      "requests": 16124,
+      "bytes": 484752619
+    },
+    {
+      "user": 285,
+      "accept_profile": "webp",
+      "ms": 47395.1,
+      "requests": 16125,
+      "bytes": 487267861
+    },
+    {
+      "user": 79,
+      "accept_profile": "webp",
+      "ms": 47693.3,
+      "requests": 16126,
+      "bytes": 489783103
+    },
+    {
+      "user": 242,
+      "accept_profile": "webp",
+      "ms": 47679,
+      "requests": 16127,
+      "bytes": 492298345
+    },
+    {
+      "user": 258,
+      "accept_profile": "webp",
+      "ms": 47718.3,
+      "requests": 16128,
+      "bytes": 494813587
+    },
+    {
+      "user": 278,
+      "accept_profile": "webp",
+      "ms": 47880.2,
+      "requests": 16129,
+      "bytes": 497328829
+    },
+    {
+      "user": 154,
+      "accept_profile": "webp",
+      "ms": 47957.3,
+      "requests": 16130,
+      "bytes": 499844071
+    },
+    {
+      "user": 264,
+      "accept_profile": "webp",
+      "ms": 47968.5,
+      "requests": 16131,
+      "bytes": 502359313
+    },
+    {
+      "user": 106,
+      "accept_profile": "webp",
+      "ms": 48235.2,
+      "requests": 16132,
+      "bytes": 504874555
+    },
+    {
+      "user": 143,
+      "accept_profile": "webp",
+      "ms": 48396.2,
+      "requests": 16133,
+      "bytes": 507389797
+    },
+    {
+      "user": 54,
+      "accept_profile": "webp",
+      "ms": 48439.5,
+      "requests": 16134,
+      "bytes": 509905039
+    },
+    {
+      "user": 295,
+      "accept_profile": "webp",
+      "ms": 48734.2,
+      "requests": 16135,
+      "bytes": 512420281
+    },
+    {
+      "user": 55,
+      "accept_profile": "webp",
+      "ms": 48924.7,
+      "requests": 16136,
+      "bytes": 514935523
+    },
+    {
+      "user": 239,
+      "accept_profile": "webp",
+      "ms": 48969,
+      "requests": 16137,
+      "bytes": 517450765
+    },
+    {
+      "user": 183,
+      "accept_profile": "webp",
+      "ms": 48998.3,
+      "requests": 16138,
+      "bytes": 519966007
+    },
+    {
+      "user": 208,
+      "accept_profile": "webp",
+      "ms": 49254.2,
+      "requests": 16139,
+      "bytes": 522481249
+    },
+    {
+      "user": 46,
+      "accept_profile": "webp",
+      "ms": 49376.8,
+      "requests": 16140,
+      "bytes": 524996491
+    },
+    {
+      "user": 189,
+      "accept_profile": "webp",
+      "ms": 49351.1,
+      "requests": 16141,
+      "bytes": 525027002
+    },
+    {
+      "user": 207,
+      "accept_profile": "webp",
+      "ms": 49572.9,
+      "requests": 16142,
+      "bytes": 527542244
+    },
+    {
+      "user": 164,
+      "accept_profile": "webp",
+      "ms": 49594.9,
+      "requests": 16143,
+      "bytes": 530057486
+    },
+    {
+      "user": 45,
+      "accept_profile": "webp",
+      "ms": 49847.1,
+      "requests": 16144,
+      "bytes": 532572728
+    },
+    {
+      "user": 18,
+      "accept_profile": "webp",
+      "ms": 50006.1,
+      "requests": 16145,
+      "bytes": 535087970
+    },
+    {
+      "user": 47,
+      "accept_profile": "webp",
+      "ms": 50000,
+      "requests": 16146,
+      "bytes": 537603212
+    },
+    {
+      "user": 24,
+      "accept_profile": "webp",
+      "ms": 50079.9,
+      "requests": 16147,
+      "bytes": 540118454
+    },
+    {
+      "user": 40,
+      "accept_profile": "jpeg",
+      "ms": 50172.9,
+      "requests": 16148,
+      "bytes": 542633696
+    },
+    {
+      "user": 93,
+      "accept_profile": "webp",
+      "ms": 50359.3,
+      "requests": 16149,
+      "bytes": 545148938
+    },
+    {
+      "user": 247,
+      "accept_profile": "webp",
+      "ms": 50318.8,
+      "requests": 16150,
+      "bytes": 547664180
+    },
+    {
+      "user": 225,
+      "accept_profile": "webp",
+      "ms": 50346.1,
+      "requests": 16151,
+      "bytes": 550179422
+    },
+    {
+      "user": 271,
+      "accept_profile": "webp",
+      "ms": 50352.8,
+      "requests": 16152,
+      "bytes": 552694664
+    },
+    {
+      "user": 256,
+      "accept_profile": "webp",
+      "ms": 50381.3,
+      "requests": 16153,
+      "bytes": 555209906
+    },
+    {
+      "user": 111,
+      "accept_profile": "webp",
+      "ms": 50539.5,
+      "requests": 16154,
+      "bytes": 557725148
+    },
+    {
+      "user": 252,
+      "accept_profile": "webp",
+      "ms": 50809.1,
+      "requests": 16155,
+      "bytes": 560240390
+    },
+    {
+      "user": 41,
+      "accept_profile": "webp",
+      "ms": 51126.1,
+      "requests": 16156,
+      "bytes": 562755632
+    },
+    {
+      "user": 171,
+      "accept_profile": "webp",
+      "ms": 51069.3,
+      "requests": 16157,
+      "bytes": 565270874
+    },
+    {
+      "user": 293,
+      "accept_profile": "webp",
+      "ms": 51079.1,
+      "requests": 16158,
+      "bytes": 567786116
+    },
+    {
+      "user": 58,
+      "accept_profile": "webp",
+      "ms": 51192.5,
+      "requests": 16159,
+      "bytes": 570301358
+    },
+    {
+      "user": 51,
+      "accept_profile": "webp",
+      "ms": 51343.5,
+      "requests": 16160,
+      "bytes": 572816600
+    },
+    {
+      "user": 203,
+      "accept_profile": "webp",
+      "ms": 51296.6,
+      "requests": 16161,
+      "bytes": 575331842
+    },
+    {
+      "user": 103,
+      "accept_profile": "webp",
+      "ms": 51369.1,
+      "requests": 16162,
+      "bytes": 577847084
+    },
+    {
+      "user": 193,
+      "accept_profile": "webp",
+      "ms": 51336.8,
+      "requests": 16163,
+      "bytes": 580362326
+    },
+    {
+      "user": 237,
+      "accept_profile": "webp",
+      "ms": 51362.5,
+      "requests": 16164,
+      "bytes": 582877568
+    },
+    {
+      "user": 289,
+      "accept_profile": "webp",
+      "ms": 51469.2,
+      "requests": 16165,
+      "bytes": 585392810
+    },
+    {
+      "user": 253,
+      "accept_profile": "webp",
+      "ms": 51653.5,
+      "requests": 16166,
+      "bytes": 587908052
+    },
+    {
+      "user": 177,
+      "accept_profile": "webp",
+      "ms": 51729.1,
+      "requests": 16167,
+      "bytes": 590423294
+    },
+    {
+      "user": 223,
+      "accept_profile": "webp",
+      "ms": 51718.9,
+      "requests": 16168,
+      "bytes": 592938536
+    },
+    {
+      "user": 282,
+      "accept_profile": "webp",
+      "ms": 51698.3,
+      "requests": 16169,
+      "bytes": 595453778
+    },
+    {
+      "user": 299,
+      "accept_profile": "webp",
+      "ms": 51721.5,
+      "requests": 16170,
+      "bytes": 597969020
+    },
+    {
+      "user": 39,
+      "accept_profile": "webp",
+      "ms": 51973.8,
+      "requests": 16171,
+      "bytes": 600484262
+    },
+    {
+      "user": 140,
+      "accept_profile": "jpeg",
+      "ms": 51972.1,
+      "requests": 16172,
+      "bytes": 602999504
+    },
+    {
+      "user": 259,
+      "accept_profile": "webp",
+      "ms": 51918.7,
+      "requests": 16173,
+      "bytes": 605514746
+    },
+    {
+      "user": 138,
+      "accept_profile": "webp",
+      "ms": 51988.5,
+      "requests": 16174,
+      "bytes": 608029988
+    },
+    {
+      "user": 59,
+      "accept_profile": "webp",
+      "ms": 52027.3,
+      "requests": 16175,
+      "bytes": 610545230
+    },
+    {
+      "user": 185,
+      "accept_profile": "webp",
+      "ms": 51975,
+      "requests": 16176,
+      "bytes": 613060472
+    },
+    {
+      "user": 14,
+      "accept_profile": "webp",
+      "ms": 52083.7,
+      "requests": 16177,
+      "bytes": 615575714
+    },
+    {
+      "user": 89,
+      "accept_profile": "webp",
+      "ms": 52059.7,
+      "requests": 16178,
+      "bytes": 618090956
+    },
+    {
+      "user": 241,
+      "accept_profile": "webp",
+      "ms": 52022.7,
+      "requests": 16179,
+      "bytes": 620606198
+    },
+    {
+      "user": 186,
+      "accept_profile": "webp",
+      "ms": 52099.2,
+      "requests": 16180,
+      "bytes": 623121440
+    },
+    {
+      "user": 92,
+      "accept_profile": "webp",
+      "ms": 52168.7,
+      "requests": 16181,
+      "bytes": 625636682
+    },
+    {
+      "user": 65,
+      "accept_profile": "webp",
+      "ms": 52228,
+      "requests": 16182,
+      "bytes": 628151924
+    },
+    {
+      "user": 287,
+      "accept_profile": "webp",
+      "ms": 52136.5,
+      "requests": 16183,
+      "bytes": 630667166
+    },
+    {
+      "user": 202,
+      "accept_profile": "webp",
+      "ms": 52216.5,
+      "requests": 16184,
+      "bytes": 633182408
+    },
+    {
+      "user": 135,
+      "accept_profile": "webp",
+      "ms": 52263.1,
+      "requests": 16185,
+      "bytes": 635697650
+    },
+    {
+      "user": 147,
+      "accept_profile": "webp",
+      "ms": 52294.1,
+      "requests": 16186,
+      "bytes": 638212892
+    },
+    {
+      "user": 57,
+      "accept_profile": "webp",
+      "ms": 52409,
+      "requests": 16187,
+      "bytes": 640728134
+    },
+    {
+      "user": 128,
+      "accept_profile": "webp",
+      "ms": 52481.2,
+      "requests": 16188,
+      "bytes": 643243376
+    },
+    {
+      "user": 95,
+      "accept_profile": "webp",
+      "ms": 52603.2,
+      "requests": 16189,
+      "bytes": 645758618
+    },
+    {
+      "user": 119,
+      "accept_profile": "webp",
+      "ms": 52626.5,
+      "requests": 16190,
+      "bytes": 648273860
+    },
+    {
+      "user": 268,
+      "accept_profile": "webp",
+      "ms": 52564.9,
+      "requests": 16191,
+      "bytes": 650789102
+    },
+    {
+      "user": 116,
+      "accept_profile": "webp",
+      "ms": 52721.3,
+      "requests": 16192,
+      "bytes": 653304344
+    },
+    {
+      "user": 96,
+      "accept_profile": "webp",
+      "ms": 52750.9,
+      "requests": 16193,
+      "bytes": 655819586
+    },
+    {
+      "user": 238,
+      "accept_profile": "webp",
+      "ms": 52864.2,
+      "requests": 16194,
+      "bytes": 658334828
+    },
+    {
+      "user": 260,
+      "accept_profile": "jpeg",
+      "ms": 52878.1,
+      "requests": 16195,
+      "bytes": 660850070
+    },
+    {
+      "user": 30,
+      "accept_profile": "jpeg",
+      "ms": 52999.7,
+      "requests": 16196,
+      "bytes": 663365312
+    },
+    {
+      "user": 261,
+      "accept_profile": "webp",
+      "ms": 52937,
+      "requests": 16197,
+      "bytes": 665880554
+    },
+    {
+      "user": 288,
+      "accept_profile": "webp",
+      "ms": 52942.1,
+      "requests": 16198,
+      "bytes": 668395796
+    },
+    {
+      "user": 173,
+      "accept_profile": "webp",
+      "ms": 53005.5,
+      "requests": 16199,
+      "bytes": 670911038
+    },
+    {
+      "user": 13,
+      "accept_profile": "webp",
+      "ms": 53138.4,
+      "requests": 16200,
+      "bytes": 673426280
+    },
+    {
+      "user": 244,
+      "accept_profile": "webp",
+      "ms": 53057.4,
+      "requests": 16201,
+      "bytes": 675941522
+    },
+    {
+      "user": 126,
+      "accept_profile": "webp",
+      "ms": 53126,
+      "requests": 16202,
+      "bytes": 678456764
+    },
+    {
+      "user": 114,
+      "accept_profile": "webp",
+      "ms": 53143.8,
+      "requests": 16203,
+      "bytes": 680972006
+    },
+    {
+      "user": 240,
+      "accept_profile": "jpeg",
+      "ms": 53091.9,
+      "requests": 16204,
+      "bytes": 683487248
+    },
+    {
+      "user": 160,
+      "accept_profile": "jpeg",
+      "ms": 53178.2,
+      "requests": 16205,
+      "bytes": 686002490
+    },
+    {
+      "user": 266,
+      "accept_profile": "webp",
+      "ms": 53174.6,
+      "requests": 16206,
+      "bytes": 688517732
+    },
+    {
+      "user": 31,
+      "accept_profile": "webp",
+      "ms": 53364,
+      "requests": 16207,
+      "bytes": 691032974
+    },
+    {
+      "user": 300,
+      "accept_profile": "jpeg",
+      "ms": 53255.9,
+      "requests": 16208,
+      "bytes": 693548216
+    },
+    {
+      "user": 196,
+      "accept_profile": "webp",
+      "ms": 53314,
+      "requests": 16209,
+      "bytes": 696063458
+    },
+    {
+      "user": 298,
+      "accept_profile": "webp",
+      "ms": 53306.4,
+      "requests": 16210,
+      "bytes": 698578700
+    },
+    {
+      "user": 162,
+      "accept_profile": "webp",
+      "ms": 53374.8,
+      "requests": 16211,
+      "bytes": 701093942
+    },
+    {
+      "user": 98,
+      "accept_profile": "webp",
+      "ms": 53481.8,
+      "requests": 16212,
+      "bytes": 703609184
+    },
+    {
+      "user": 158,
+      "accept_profile": "webp",
+      "ms": 53454.8,
+      "requests": 16213,
+      "bytes": 706124426
+    },
+    {
+      "user": 188,
+      "accept_profile": "webp",
+      "ms": 53513.6,
+      "requests": 16214,
+      "bytes": 708639668
+    },
+    {
+      "user": 34,
+      "accept_profile": "webp",
+      "ms": 53600.9,
+      "requests": 16215,
+      "bytes": 711154910
+    },
+    {
+      "user": 231,
+      "accept_profile": "webp",
+      "ms": 53508.5,
+      "requests": 16216,
+      "bytes": 713670152
+    },
+    {
+      "user": 201,
+      "accept_profile": "webp",
+      "ms": 53618.8,
+      "requests": 16217,
+      "bytes": 716185394
+    },
+    {
+      "user": 87,
+      "accept_profile": "webp",
+      "ms": 53717.4,
+      "requests": 16218,
+      "bytes": 718700636
+    },
+    {
+      "user": 197,
+      "accept_profile": "webp",
+      "ms": 53703.5,
+      "requests": 16219,
+      "bytes": 721215878
+    },
+    {
+      "user": 157,
+      "accept_profile": "webp",
+      "ms": 53733.5,
+      "requests": 16220,
+      "bytes": 723731120
+    },
+    {
+      "user": 32,
+      "accept_profile": "webp",
+      "ms": 53812.1,
+      "requests": 16221,
+      "bytes": 726246362
+    },
+    {
+      "user": 219,
+      "accept_profile": "webp",
+      "ms": 53833,
+      "requests": 16222,
+      "bytes": 728761604
+    },
+    {
+      "user": 151,
+      "accept_profile": "webp",
+      "ms": 53878,
+      "requests": 16223,
+      "bytes": 731276846
+    },
+    {
+      "user": 172,
+      "accept_profile": "webp",
+      "ms": 53890,
+      "requests": 16224,
+      "bytes": 733792088
+    },
+    {
+      "user": 181,
+      "accept_profile": "webp",
+      "ms": 53891.9,
+      "requests": 16225,
+      "bytes": 736307330
+    },
+    {
+      "user": 99,
+      "accept_profile": "webp",
+      "ms": 53948.4,
+      "requests": 16226,
+      "bytes": 738822572
+    },
+    {
+      "user": 221,
+      "accept_profile": "webp",
+      "ms": 53892.8,
+      "requests": 16227,
+      "bytes": 741337814
+    },
+    {
+      "user": 187,
+      "accept_profile": "webp",
+      "ms": 53948.2,
+      "requests": 16228,
+      "bytes": 743853056
+    },
+    {
+      "user": 250,
+      "accept_profile": "jpeg",
+      "ms": 53929.2,
+      "requests": 16229,
+      "bytes": 746368298
+    },
+    {
+      "user": 159,
+      "accept_profile": "webp",
+      "ms": 53992.5,
+      "requests": 16230,
+      "bytes": 748883540
+    },
+    {
+      "user": 62,
+      "accept_profile": "webp",
+      "ms": 54057,
+      "requests": 16231,
+      "bytes": 751398782
+    },
+    {
+      "user": 262,
+      "accept_profile": "webp",
+      "ms": 53981.4,
+      "requests": 16232,
+      "bytes": 753914024
+    },
+    {
+      "user": 153,
+      "accept_profile": "webp",
+      "ms": 54036.8,
+      "requests": 16233,
+      "bytes": 756429266
+    },
+    {
+      "user": 136,
+      "accept_profile": "webp",
+      "ms": 54051.7,
+      "requests": 16234,
+      "bytes": 758944508
+    },
+    {
+      "user": 257,
+      "accept_profile": "webp",
+      "ms": 54009.4,
+      "requests": 16235,
+      "bytes": 761459750
+    },
+    {
+      "user": 161,
+      "accept_profile": "webp",
+      "ms": 54054,
+      "requests": 16236,
+      "bytes": 763974992
+    },
+    {
+      "user": 78,
+      "accept_profile": "webp",
+      "ms": 54186.2,
+      "requests": 16237,
+      "bytes": 766490234
+    },
+    {
+      "user": 145,
+      "accept_profile": "webp",
+      "ms": 54167,
+      "requests": 16238,
+      "bytes": 769005476
+    },
+    {
+      "user": 279,
+      "accept_profile": "webp",
+      "ms": 54296.3,
+      "requests": 16239,
+      "bytes": 771520718
+    },
+    {
+      "user": 72,
+      "accept_profile": "webp",
+      "ms": 54406.8,
+      "requests": 16240,
+      "bytes": 774035960
+    },
+    {
+      "user": 284,
+      "accept_profile": "webp",
+      "ms": 54341,
+      "requests": 16241,
+      "bytes": 776551202
+    },
+    {
+      "user": 60,
+      "accept_profile": "jpeg",
+      "ms": 54661,
+      "requests": 16242,
+      "bytes": 779066444
+    },
+    {
+      "user": 283,
+      "accept_profile": "webp",
+      "ms": 54582.8,
+      "requests": 16243,
+      "bytes": 781581686
+    },
+    {
+      "user": 12,
+      "accept_profile": "webp",
+      "ms": 54738.3,
+      "requests": 16244,
+      "bytes": 784096928
+    },
+    {
+      "user": 165,
+      "accept_profile": "webp",
+      "ms": 54679.3,
+      "requests": 16245,
+      "bytes": 786612170
+    },
+    {
+      "user": 63,
+      "accept_profile": "webp",
+      "ms": 54862.3,
+      "requests": 16246,
+      "bytes": 789127412
+    },
+    {
+      "user": 102,
+      "accept_profile": "webp",
+      "ms": 54912.5,
+      "requests": 16247,
+      "bytes": 791642654
+    },
+    {
+      "user": 292,
+      "accept_profile": "webp",
+      "ms": 54878.6,
+      "requests": 16248,
+      "bytes": 794157896
+    },
+    {
+      "user": 64,
+      "accept_profile": "webp",
+      "ms": 55002.4,
+      "requests": 16249,
+      "bytes": 796673138
+    },
+    {
+      "user": 213,
+      "accept_profile": "webp",
+      "ms": 54930.2,
+      "requests": 16250,
+      "bytes": 799188380
+    },
+    {
+      "user": 274,
+      "accept_profile": "webp",
+      "ms": 54907.7,
+      "requests": 16251,
+      "bytes": 801703622
+    },
+    {
+      "user": 269,
+      "accept_profile": "webp",
+      "ms": 54915.9,
+      "requests": 16252,
+      "bytes": 804218864
+    },
+    {
+      "user": 43,
+      "accept_profile": "webp",
+      "ms": 55049,
+      "requests": 16253,
+      "bytes": 806734106
+    },
+    {
+      "user": 205,
+      "accept_profile": "webp",
+      "ms": 55002.2,
+      "requests": 16254,
+      "bytes": 809249348
+    },
+    {
+      "user": 139,
+      "accept_profile": "webp",
+      "ms": 55068,
+      "requests": 16255,
+      "bytes": 811764590
+    },
+    {
+      "user": 49,
+      "accept_profile": "webp",
+      "ms": 55132,
+      "requests": 16256,
+      "bytes": 814279832
+    },
+    {
+      "user": 195,
+      "accept_profile": "webp",
+      "ms": 55080.6,
+      "requests": 16257,
+      "bytes": 816795074
+    },
+    {
+      "user": 75,
+      "accept_profile": "webp",
+      "ms": 55177.6,
+      "requests": 16258,
+      "bytes": 819310316
+    },
+    {
+      "user": 235,
+      "accept_profile": "webp",
+      "ms": 55119.8,
+      "requests": 16259,
+      "bytes": 821825558
+    },
+    {
+      "user": 184,
+      "accept_profile": "webp",
+      "ms": 55145.6,
+      "requests": 16260,
+      "bytes": 824340800
+    },
+    {
+      "user": 275,
+      "accept_profile": "webp",
+      "ms": 55121.8,
+      "requests": 16261,
+      "bytes": 826856042
+    },
+    {
+      "user": 243,
+      "accept_profile": "webp",
+      "ms": 55170.5,
+      "requests": 16262,
+      "bytes": 829371284
+    },
+    {
+      "user": 97,
+      "accept_profile": "webp",
+      "ms": 55248.5,
+      "requests": 16263,
+      "bytes": 831886526
+    },
+    {
+      "user": 148,
+      "accept_profile": "webp",
+      "ms": 55221.8,
+      "requests": 16264,
+      "bytes": 834401768
+    },
+    {
+      "user": 53,
+      "accept_profile": "webp",
+      "ms": 55344.5,
+      "requests": 16265,
+      "bytes": 836917010
+    },
+    {
+      "user": 212,
+      "accept_profile": "webp",
+      "ms": 55282.7,
+      "requests": 16266,
+      "bytes": 839432252
+    },
+    {
+      "user": 52,
+      "accept_profile": "webp",
+      "ms": 55365,
+      "requests": 16267,
+      "bytes": 841947494
+    },
+    {
+      "user": 168,
+      "accept_profile": "webp",
+      "ms": 55309.8,
+      "requests": 16268,
+      "bytes": 844462736
+    },
+    {
+      "user": 17,
+      "accept_profile": "webp",
+      "ms": 55492.6,
+      "requests": 16269,
+      "bytes": 846977978
+    },
+    {
+      "user": 273,
+      "accept_profile": "webp",
+      "ms": 55389.2,
+      "requests": 16270,
+      "bytes": 849493220
+    },
+    {
+      "user": 216,
+      "accept_profile": "webp",
+      "ms": 55603.7,
+      "requests": 16271,
+      "bytes": 852008462
+    },
+    {
+      "user": 267,
+      "accept_profile": "webp",
+      "ms": 55673.8,
+      "requests": 16272,
+      "bytes": 854523704
+    },
+    {
+      "user": 67,
+      "accept_profile": "webp",
+      "ms": 55788.7,
+      "requests": 16273,
+      "bytes": 857038946
+    },
+    {
+      "user": 108,
+      "accept_profile": "webp",
+      "ms": 55834.6,
+      "requests": 16274,
+      "bytes": 859554188
+    },
+    {
+      "user": 48,
+      "accept_profile": "webp",
+      "ms": 55881.9,
+      "requests": 16275,
+      "bytes": 862069430
+    },
+    {
+      "user": 214,
+      "accept_profile": "webp",
+      "ms": 55835.7,
+      "requests": 16276,
+      "bytes": 864584672
+    },
+    {
+      "user": 254,
+      "accept_profile": "webp",
+      "ms": 55821.8,
+      "requests": 16277,
+      "bytes": 867099914
+    },
+    {
+      "user": 155,
+      "accept_profile": "webp",
+      "ms": 55951.6,
+      "requests": 16278,
+      "bytes": 869615156
+    },
+    {
+      "user": 23,
+      "accept_profile": "webp",
+      "ms": 56031.1,
+      "requests": 16279,
+      "bytes": 872130398
+    },
+    {
+      "user": 10,
+      "accept_profile": "jpeg",
+      "ms": 56090.7,
+      "requests": 16280,
+      "bytes": 874645640
+    },
+    {
+      "user": 127,
+      "accept_profile": "webp",
+      "ms": 56151.1,
+      "requests": 16281,
+      "bytes": 877160882
+    },
+    {
+      "user": 9,
+      "accept_profile": "webp",
+      "ms": 56236.6,
+      "requests": 16282,
+      "bytes": 879676124
+    },
+    {
+      "user": 120,
+      "accept_profile": "jpeg",
+      "ms": 56326.5,
+      "requests": 16283,
+      "bytes": 882191366
+    },
+    {
+      "user": 175,
+      "accept_profile": "webp",
+      "ms": 56438.9,
+      "requests": 16284,
+      "bytes": 884706608
+    },
+    {
+      "user": 227,
+      "accept_profile": "webp",
+      "ms": 56513.8,
+      "requests": 16285,
+      "bytes": 887221850
+    },
+    {
+      "user": 81,
+      "accept_profile": "webp",
+      "ms": 56595.4,
+      "requests": 16286,
+      "bytes": 889737092
+    },
+    {
+      "user": 112,
+      "accept_profile": "webp",
+      "ms": 56615.7,
+      "requests": 16287,
+      "bytes": 892252334
+    },
+    {
+      "user": 144,
+      "accept_profile": "webp",
+      "ms": 56608.8,
+      "requests": 16288,
+      "bytes": 894767576
+    },
+    {
+      "user": 276,
+      "accept_profile": "webp",
+      "ms": 56556.6,
+      "requests": 16289,
+      "bytes": 897282818
+    },
+    {
+      "user": 100,
+      "accept_profile": "jpeg",
+      "ms": 56660,
+      "requests": 16290,
+      "bytes": 899798060
+    },
+    {
+      "user": 191,
+      "accept_profile": "webp",
+      "ms": 56641.3,
+      "requests": 16291,
+      "bytes": 902313302
+    },
+    {
+      "user": 21,
+      "accept_profile": "webp",
+      "ms": 56746.1,
+      "requests": 16292,
+      "bytes": 904828544
+    },
+    {
+      "user": 211,
+      "accept_profile": "webp",
+      "ms": 56653.6,
+      "requests": 16293,
+      "bytes": 907343786
+    },
+    {
+      "user": 232,
+      "accept_profile": "webp",
+      "ms": 56761.3,
+      "requests": 16294,
+      "bytes": 909859028
+    },
+    {
+      "user": 121,
+      "accept_profile": "webp",
+      "ms": 56876.9,
+      "requests": 16295,
+      "bytes": 912374270
+    },
+    {
+      "user": 123,
+      "accept_profile": "webp",
+      "ms": 57025.4,
+      "requests": 16296,
+      "bytes": 914889512
+    },
+    {
+      "user": 190,
+      "accept_profile": "jpeg",
+      "ms": 57183.9,
+      "requests": 16297,
+      "bytes": 917404754
+    },
+    {
+      "user": 73,
+      "accept_profile": "webp",
+      "ms": 57261.5,
+      "requests": 16298,
+      "bytes": 919919996
+    },
+    {
+      "user": 131,
+      "accept_profile": "webp",
+      "ms": 57403.4,
+      "requests": 16299,
+      "bytes": 922435238
+    },
+    {
+      "user": 228,
+      "accept_profile": "webp",
+      "ms": 57383.7,
+      "requests": 16300,
+      "bytes": 924950480
+    },
+    {
+      "user": 176,
+      "accept_profile": "webp",
+      "ms": 57686.9,
+      "requests": 16301,
+      "bytes": 927465722
+    },
+    {
+      "user": 33,
+      "accept_profile": "webp",
+      "ms": 57868.8,
+      "requests": 16302,
+      "bytes": 929980964
+    },
+    {
+      "user": 194,
+      "accept_profile": "webp",
+      "ms": 57790.2,
+      "requests": 16303,
+      "bytes": 932496206
+    },
+    {
+      "user": 125,
+      "accept_profile": "webp",
+      "ms": 57856.3,
+      "requests": 16304,
+      "bytes": 935011448
+    },
+    {
+      "user": 142,
+      "accept_profile": "webp",
+      "ms": 57852.3,
+      "requests": 16305,
+      "bytes": 937526690
+    },
+    {
+      "user": 84,
+      "accept_profile": "webp",
+      "ms": 58045.8,
+      "requests": 16306,
+      "bytes": 940041932
+    },
+    {
+      "user": 150,
+      "accept_profile": "jpeg",
+      "ms": 58024.5,
+      "requests": 16307,
+      "bytes": 942557174
+    },
+    {
+      "user": 167,
+      "accept_profile": "webp",
+      "ms": 58117.2,
+      "requests": 16308,
+      "bytes": 945072416
+    },
+    {
+      "user": 217,
+      "accept_profile": "webp",
+      "ms": 58137.6,
+      "requests": 16309,
+      "bytes": 947587658
+    },
+    {
+      "user": 198,
+      "accept_profile": "webp",
+      "ms": 58181.3,
+      "requests": 16310,
+      "bytes": 950102900
+    },
+    {
+      "user": 130,
+      "accept_profile": "jpeg",
+      "ms": 58230.3,
+      "requests": 16311,
+      "bytes": 952618142
+    },
+    {
+      "user": 42,
+      "accept_profile": "webp",
+      "ms": 58451.2,
+      "requests": 16312,
+      "bytes": 955133384
+    },
+    {
+      "user": 28,
+      "accept_profile": "webp",
+      "ms": 58475.8,
+      "requests": 16313,
+      "bytes": 957648626
+    },
+    {
+      "user": 129,
+      "accept_profile": "webp",
+      "ms": 58710.2,
+      "requests": 16314,
+      "bytes": 960163868
+    },
+    {
+      "user": 83,
+      "accept_profile": "webp",
+      "ms": 58830,
+      "requests": 16315,
+      "bytes": 962679110
+    },
+    {
+      "user": 118,
+      "accept_profile": "webp",
+      "ms": 58882.7,
+      "requests": 16316,
+      "bytes": 965194352
+    },
+    {
+      "user": 280,
+      "accept_profile": "jpeg",
+      "ms": 59111.5,
+      "requests": 16317,
+      "bytes": 967709594
+    },
+    {
+      "user": 50,
+      "accept_profile": "jpeg",
+      "ms": 59427.1,
+      "requests": 16318,
+      "bytes": 970224836
+    },
+    {
+      "user": 296,
+      "accept_profile": "webp",
+      "ms": 59349.6,
+      "requests": 16319,
+      "bytes": 972740078
+    },
+    {
+      "user": 74,
+      "accept_profile": "webp",
+      "ms": 59486,
+      "requests": 16320,
+      "bytes": 975255320
+    },
+    {
+      "user": 174,
+      "accept_profile": "webp",
+      "ms": 59783.8,
+      "requests": 16321,
+      "bytes": 977770562
+    },
+    {
+      "user": 107,
+      "accept_profile": "webp",
+      "ms": 60749.1,
+      "requests": 16322,
+      "bytes": 980285804
+    },
+    {
+      "user": 270,
+      "accept_profile": "jpeg",
+      "ms": 61198.9,
+      "requests": 16323,
+      "bytes": 982801046
+    },
+    {
+      "user": 19,
+      "accept_profile": "webp",
+      "ms": 61355,
+      "requests": 16324,
+      "bytes": 985316288
+    },
+    {
+      "user": 170,
+      "accept_profile": "jpeg",
+      "ms": 61687.8,
+      "requests": 16325,
+      "bytes": 987831530
+    },
+    {
+      "user": 192,
+      "accept_profile": "webp",
+      "ms": 61706.7,
+      "requests": 16326,
+      "bytes": 990346772
+    },
+    {
+      "user": 91,
+      "accept_profile": "webp",
+      "ms": 61826.1,
+      "requests": 16327,
+      "bytes": 992862014
+    },
+    {
+      "user": 163,
+      "accept_profile": "webp",
+      "ms": 61943.3,
+      "requests": 16328,
+      "bytes": 995377256
+    },
+    {
+      "user": 286,
+      "accept_profile": "webp",
+      "ms": 62554.8,
+      "requests": 16329,
+      "bytes": 997892498
+    },
+    {
+      "user": 37,
+      "accept_profile": "webp",
+      "ms": 62878.6,
+      "requests": 16330,
+      "bytes": 1000407740
+    },
+    {
+      "user": 26,
+      "accept_profile": "webp",
+      "ms": 63041.4,
+      "requests": 16331,
+      "bytes": 1002922982
+    },
+    {
+      "user": 44,
+      "accept_profile": "webp",
+      "ms": 63861.7,
+      "requests": 16332,
+      "bytes": 1005438224
+    },
+    {
+      "user": 226,
+      "accept_profile": "webp",
+      "ms": 64033.3,
+      "requests": 16333,
+      "bytes": 1007953466
+    },
+    {
+      "user": 80,
+      "accept_profile": "jpeg",
+      "ms": 65629.9,
+      "requests": 16334,
+      "bytes": 1010468708
+    },
+    {
+      "user": 38,
+      "accept_profile": "webp",
+      "ms": 65917.8,
+      "requests": 16335,
+      "bytes": 1012983950
+    },
+    {
+      "user": 122,
+      "accept_profile": "webp",
+      "ms": 66725.5,
+      "requests": 16336,
+      "bytes": 1015499192
+    },
+    {
+      "user": 94,
+      "accept_profile": "webp",
+      "ms": 67563.7,
+      "requests": 16337,
+      "bytes": 1018014434
+    },
+    {
+      "user": 124,
+      "accept_profile": "webp",
+      "ms": 68340.2,
+      "requests": 16338,
+      "bytes": 1020529676
+    },
+    {
+      "user": 200,
+      "accept_profile": "jpeg",
+      "ms": 69652.2,
+      "requests": 16339,
+      "bytes": 1023044918
+    },
+    {
+      "user": 166,
+      "accept_profile": "webp",
+      "ms": 129738.3,
+      "requests": 16340,
+      "bytes": 1025560160
+    },
+    {
+      "user": 11,
+      "accept_profile": "webp",
+      "ms": 201657.8,
+      "requests": 16341,
+      "bytes": 1028075402
+    }
+  ]
+}
