@@ -5,18 +5,36 @@ import type { PilarContent } from "@/components/home/Pilar";
 import type { StoryContent } from "@/components/home/Story";
 import type { HomeContentResponse } from "@/lib/services/home-content.service";
 
-const API_ORIGIN = (
+/**
+ * Origin tempat berkas `/uploads/**` benar-benar dilayani.
+ *
+ * Harus SAMA dengan `SITE_DOMAIN` (domain publik), bukan hostname API internal.
+ * Alasannya: `next/image` mengoptimasi gambar dengan mengambil URL-nya SENDIRI
+ * lewat HTTP, dan pada container web alamat `api:5000` tidak dapat dipakai
+ * sebagai URL publik. Domain publik melewati Caddy yang meneruskan `/uploads/*`
+ * ke API, jadi rantainya utuh.
+ *
+ * Nilai ini dibekukan saat build (`NEXT_PUBLIC_*`), jadi mengubahnya WAJIB
+ * diikuti rebuild image web.
+ */
+const UPLOADS_ORIGIN = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
 ).replace(/\/api\/?$/, "");
 
 /**
- * Path media yang dikelola API (`/uploads/home/...`) dijadikan absolut supaya
- * `next/image` dan `<video>` mengambil dari server API. Path aset statis web
- * (`/assets/...`, `/uploads/proker/...`) dibiarkan apa adanya karena dilayani
- * oleh web sendiri.
+ * Path media Beranda (`/uploads/home/...`) dijadikan ABSOLUT.
+ *
+ * Jangan diubah menjadi relatif. Sudah diuji di produksi: URL relatif membuat
+ * optimizer mengembalikan 404 ("internal response is invalid") karena berkas
+ * `/uploads/home/**` TIDAK ada di dalam image web — berkas itu hidup di volume
+ * `api_public` dan hanya dilayani API. URL absolut membuat optimizer mengambil
+ * lewat domain publik (Caddy → API) sehingga berhasil 200.
+ *
+ * `genbijatim.com` terdaftar di `images.remotePatterns` (lihat next.config.ts)
+ * karena `NEXT_PUBLIC_API_URL` dibangun dari `SITE_DOMAIN`.
  */
 const mediaSrc = (src: string) =>
-  src.startsWith("/uploads/home/") ? `${API_ORIGIN}${src}` : src;
+  src.startsWith("/uploads/") ? `${UPLOADS_ORIGIN}${src}` : src;
 
 export type HomeSections = {
   hero: HeroContent;

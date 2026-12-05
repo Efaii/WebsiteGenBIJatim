@@ -237,9 +237,9 @@ export const homeContent = {
       },
       {
         year: "2024",
-        title: "GenBI Koordinator Komisariat Jawa Timur",
+        title: "GenBI Jatim",
         description:
-          "GenBI Korkom Suramadu-Bojonegoro berkembang menjadi GenBI Korkom Jawa Timur.",
+          "GenBI Korkom Suramadu-Bojonegoro berkembang menjadi GenBI Jatim.",
       },
     ],
   },
