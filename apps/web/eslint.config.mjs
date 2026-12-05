@@ -42,6 +42,20 @@ const eslintConfig = defineConfig([
       "react/no-unescaped-entities": "off",
     },
   },
+  {
+    /*
+     * Pemutar audio membaca preferensi pengunjung dari localStorage, yang
+     * hanya ada di klien. Nilai awalnya HARUS sama dengan render server lebih
+     * dulu, lalu disinkronkan setelah mount — kalau tidak, React melaporkan
+     * hydration mismatch. Pola ini memang "sinkronisasi dengan sistem luar"
+     * yang menjadi tujuan useEffect, bukan cascading render yang ingin
+     * dicegah aturan ini.
+     */
+    files: ["**/components/AudioPlayer.tsx"],
+    rules: {
+      "react-hooks/set-state-in-effect": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

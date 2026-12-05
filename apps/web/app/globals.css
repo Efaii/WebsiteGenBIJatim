@@ -540,3 +540,53 @@ body {
 .mask-fade-b {
   mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
 }
+
+/*
+ * Slider volume musik latar.
+ *
+ * Isi (warna biru sampai posisi, abu setelahnya) datang dari inline style di
+ * komponen karena bergantung pada nilai persentase. Di sini hanya bentuk
+ * thumb-nya yang diatur, karena tiap peramban memakai pseudo-elemen berbeda.
+ */
+.genbi-audio-range {
+  outline: none;
+}
+
+.genbi-audio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--genbi-blue);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(16, 42, 92, 0.35);
+  cursor: pointer;
+}
+
+.genbi-audio-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--genbi-blue);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(16, 42, 92, 0.35);
+  cursor: pointer;
+}
+
+.genbi-audio-range:focus-visible {
+  outline: 2px solid var(--genbi-blue);
+  outline-offset: 3px;
+}
+
+/* Di perangkat sentuh, thumb sedikit lebih besar agar mudah digeser. */
+@media (pointer: coarse) {
+  .genbi-audio-range::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+  }
+  .genbi-audio-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+  }
+}

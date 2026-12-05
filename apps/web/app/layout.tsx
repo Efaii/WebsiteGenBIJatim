@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ContactModalProvider } from "@/components/contact/ContactModalProvider";
 import { NavigationSplash } from "@/components/NavigationSplash";
+import { AudioPlayer } from "@/components/AudioPlayer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -63,6 +64,13 @@ export default function RootLayout({
           sendiri-sendiri, jadi lapisan di sini menutupi keduanya sekaligus.
         */}
         <NavigationSplash />
+        {/*
+          Musik latar dipasang di root supaya tidak terputus saat berpindah
+          halaman. Komponen ini mengecek `usePathname()` sendiri dan tidak
+          merender apa pun di `/admin`, sehingga operator CMS tidak pernah
+          mengunduh berkas audionya.
+        */}
+        <AudioPlayer />
       </body>
     </html>
   );

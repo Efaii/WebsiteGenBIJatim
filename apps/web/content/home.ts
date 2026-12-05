@@ -23,12 +23,22 @@ export const homeContent = {
       "Komunitas penerima Beasiswa Bank Indonesia di Jawa Timur, garda terdepan transformasi bangsa sebagai",
     highlights: ["Front-liner", "Agent of Change", "Future Leaders"],
     /**
-     * Poster hero: pengganti media HANYA saat admin mematikan video
-     * (`video.enabled` false). Selama video aktif, poster tidak dirender sama
-     * sekali supaya pengunjung tidak melihat foto diam di depan video.
+     * Poster hero. Dipakai di DUA keadaan:
+     *
+     * 1. Layar di bawah 768px (`md`) — mobile sengaja tidak memuat video
+     *    2,4 MB karena terlalu berat dan membuat hero terlihat rusak pada
+     *    jaringan lambat. Gambar ini yang tampil.
+     * 2. Saat admin mematikan video (`video.enabled` false) di lebar apa pun.
+     *
+     * Mulai 768px dengan video aktif, poster tidak terlihat: video menutupinya
+     * begitu frame pertama siap.
+     *
+     * Berkas: WebP 1280x720, 127 KB — hasil encode lab di
+     * `artifacts/hero-encode-lab/`. Menggantikan `hero.JPG` (2041x1148,
+     * 591 KB) yang 4,6x lebih berat.
      */
     poster: {
-      src: "/assets/images/hero.JPG",
+      src: "/assets/images/hero-poster.webp",
       alt: "Ratusan peserta berpose bersama di dalam aula",
     },
     /**

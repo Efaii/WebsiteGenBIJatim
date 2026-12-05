@@ -1,34 +1,34 @@
 {
-  "name": "@repo/web",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "test": "node --test lib/program-presentation.test.mjs lib/program-media.test.mjs lib/proker-order.test.mjs lib/services/api-fetch.test.mjs lib/services/news-pagination.test.mjs lib/services/profile-content.test.mjs lib/services/t13-news-preview.test.mjs lib/services/t14-admin-correction.test.mjs lib/t12-revision-preview-route.test.mjs tests/offline-build-details.test.mjs lib/cms-program-schedule.test.mjs lib/rich-text.test.mjs lib/rich-text-legacy.test.mjs lib/t11-program-artifact.test.mjs lib/t12-program-revision.test.mjs lib/t03-program-media-panel.test.mjs lib/t07-revision-panel.test.mjs lib/t04-program-media-url.test.mjs lib/t08-division-readiness-refresh.test.mjs lib/t04-session-media-bypass.test.mjs lib/panduan-alur.test.mjs lib/akun-tabel.test.mjs"
-  },
-  "dependencies": {
-    "@repo/types": "*",
-    "axios": "^1.6.0",
-    "clsx": "^2.1.1",
-    "framer-motion": "^12.23.26",
-    "lucide-react": "^0.562.0",
-    "next": "16.4.0",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "tailwind-merge": "^3.4.0",
-    "zod": "^4.3.6"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.0",
-    "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "name":  "@repo/web",
+    "version":  "0.1.0",
+    "private":  true,
+    "scripts":  {
+                    "dev":  "next dev --webpack",
+                    "build":  "next build",
+                    "start":  "next start",
+                    "lint":  "eslint",
+                    "test":  "node --test lib/audio-preference.test.mjs lib/program-presentation.test.mjs lib/program-media.test.mjs lib/proker-order.test.mjs lib/services/api-fetch.test.mjs lib/services/news-pagination.test.mjs lib/services/profile-content.test.mjs lib/services/t13-news-preview.test.mjs lib/services/t14-admin-correction.test.mjs lib/t12-revision-preview-route.test.mjs tests/offline-build-details.test.mjs lib/cms-program-schedule.test.mjs lib/rich-text.test.mjs lib/rich-text-legacy.test.mjs lib/t11-program-artifact.test.mjs lib/t12-program-revision.test.mjs lib/t03-program-media-panel.test.mjs lib/t07-revision-panel.test.mjs lib/t04-program-media-url.test.mjs lib/t08-division-readiness-refresh.test.mjs lib/t04-session-media-bypass.test.mjs lib/panduan-alur.test.mjs lib/akun-tabel.test.mjs"
+                },
+    "dependencies":  {
+                         "@repo/types":  "*",
+                         "axios":  "^1.6.0",
+                         "clsx":  "^2.1.1",
+                         "framer-motion":  "^12.23.26",
+                         "lucide-react":  "^0.562.0",
+                         "next":  "16.4.0",
+                         "react":  "19.2.3",
+                         "react-dom":  "19.2.3",
+                         "tailwind-merge":  "^3.4.0",
+                         "zod":  "^4.3.6"
+                     },
+    "devDependencies":  {
+                            "@tailwindcss/postcss":  "^4",
+                            "@types/node":  "^20",
+                            "@types/react":  "^19",
+                            "@types/react-dom":  "^19",
+                            "eslint":  "^9",
+                            "eslint-config-next":  "16.4.0",
+                            "tailwindcss":  "^4",
+                            "typescript":  "^5"
+                        }
 }

@@ -15,6 +15,16 @@ type HeroVideoProps = {
 const FIRST_FRAME_HOLD_MS = 1000;
 
 /**
+ * Lebar minimum untuk memuat video, samakan dengan breakpoint `md` Tailwind.
+ *
+ * Di bawah ambang ini hero memakai gambar poster (`md:hidden` di Hero.tsx).
+ * Penjagaan ini diperlukan karena `hidden md:block` hanya menyembunyikan
+ * elemen — tanpa ini peramban seluler TETAP mengunduh 2,4 MB video meski
+ * tidak pernah terlihat.
+ */
+const MIN_VIDEO_VIEWPORT_WIDTH = 768;
+
+/**
  * Latar video untuk hero.
  *
  * Video adalah SATU-SATUNYA lapisan media hero: tidak ada gambar poster
@@ -42,6 +52,13 @@ export function HeroVideo({ src, type }: HeroVideoProps) {
     const element = ref.current;
     if (!element) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    /*
+     * Layar sempit memakai poster statis. Keluar lebih awal supaya `preload`
+     * tidak pernah dinaikkan ke "auto" — inilah yang benar-benar mencegah
+     * unduhan, bukan sekadar menyembunyikan elemen lewat CSS.
+     */
+    if (window.innerWidth < MIN_VIDEO_VIEWPORT_WIDTH) return;
 
     const connection = (
       navigator as Navigator & {

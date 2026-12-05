@@ -135,23 +135,42 @@ export function Hero({ content }: { content: HeroContent }) {
     >
       {/* --- LAPISAN MEDIA --- */}
       {/*
-        Video dirender lebih dulu dan tanpa lapisan foto di depannya, jadi
-        frame pertama video langsung menggantikan latar navy section. Poster
-        hanya muncul di cabang "video dimatikan" supaya hero tidak kosong.
+        Dua lapis media dengan tugas berbeda per lebar layar:
+
+        - Di bawah 768px (`md`) HANYA gambar poster. Video 2,4 MB terlalu berat
+          untuk seluler dan membuat hero terlihat rusak saat jaringan lambat.
+          `mobilePoster.enabled` memungkinkan poster ini dimatikan juga lewat
+          konten, tanpa menyentuh komponen.
+        - Mulai 768px video seperti sebelumnya. Frame pertama video langsung
+          menggantikan latar navy section.
+
+        Elemen gambar SELALU dirender, jadi tidak ada kedipan kosong sebelum
+        video siap: di desktop ia tertutup video begitu video memudar masuk.
       */}
       <div className="absolute inset-0 z-0">
-        {video.enabled ? (
-          <HeroVideo src={video.src} type={video.type} />
-        ) : (
-          <Image
-            src={poster.src}
-            alt={poster.alt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-        )}
+        <Image
+          src={poster.src}
+          alt={poster.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center md:hidden"
+        />
+
+        <div className="hidden md:block absolute inset-0">
+          {video.enabled ? (
+            <HeroVideo src={video.src} type={video.type} />
+          ) : (
+            <Image
+              src={poster.src}
+              alt={poster.alt}
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+        </div>
 
         {/* Tint biru: warna dasar tetap memakai arah palet GenBI. */}
         <div className={`absolute inset-0 ${HERO_TINT}`} />
