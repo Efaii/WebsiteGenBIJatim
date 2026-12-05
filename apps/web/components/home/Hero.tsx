@@ -135,17 +135,17 @@ export function Hero({ content }: { content: HeroContent }) {
     >
       {/* --- LAPISAN MEDIA --- */}
       {/*
-        Dua lapis media dengan tugas berbeda per lebar layar:
+        Dua lapis, dengan poster SELALU di bawah:
 
-        - Di bawah 768px (`md`) HANYA gambar poster. Video 2,4 MB terlalu berat
-          untuk seluler dan membuat hero terlihat rusak saat jaringan lambat.
-          `mobilePoster.enabled` memungkinkan poster ini dimatikan juga lewat
-          konten, tanpa menyentuh komponen.
-        - Mulai 768px video seperti sebelumnya. Frame pertama video langsung
-          menggantikan latar navy section.
+        - Poster tampil di bawah 768px, saat video dimatikan admin, saat
+          `prefers-reduced-motion`, dan selama frame pertama video belum siap.
+          Karena itu tidak ada kedipan navy atau kotak kosong di lebar apa pun.
+        - Video hanya dimuat mulai 768px. HeroVideo keluar lebih awal di layar
+          sempit, jadi 2,4 MB tidak pernah diunduh ponsel sementara poster
+          tetap terlihat.
 
-        Elemen gambar SELALU dirender, jadi tidak ada kedipan kosong sebelum
-        video siap: di desktop ia tertutup video begitu video memudar masuk.
+        Poster memakai `hero-poster.webp` 1280x720 (127 KB), menggantikan
+        `hero.JPG` 2041x1148 (591 KB) yang 4,6x lebih berat.
       */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -154,22 +154,15 @@ export function Hero({ content }: { content: HeroContent }) {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center md:hidden"
+          className="object-cover object-center"
         />
 
-        <div className="hidden md:block absolute inset-0">
-          {video.enabled ? (
-            <HeroVideo src={video.src} type={video.type} />
-          ) : (
-            <Image
-              src={poster.src}
-              alt={poster.alt}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          )}
+        <div className="absolute inset-0">
+          <HeroVideo
+            src={video.src}
+            type={video.type}
+            posterMode={!video.enabled}
+          />
         </div>
 
         {/* Tint biru: warna dasar tetap memakai arah palet GenBI. */}

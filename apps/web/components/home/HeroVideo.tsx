@@ -5,6 +5,11 @@ import { useEffect, useRef } from "react";
 type HeroVideoProps = {
   src: string;
   type: string;
+  /**
+   * `true` hanya saat video dimatikan: yang dirender cuma poster, tanpa sumber.
+   * Tanpa `src` tidak ada byte video yang diunduh di lebar layar berapa pun.
+   */
+  posterMode?: boolean;
 };
 
 /**
@@ -17,40 +22,40 @@ const FIRST_FRAME_HOLD_MS = 1000;
 /**
  * Lebar minimum untuk memuat video, samakan dengan breakpoint `md` Tailwind.
  *
- * Di bawah ambang ini hero memakai gambar poster (`md:hidden` di Hero.tsx).
- * Penjagaan ini diperlukan karena `hidden md:block` hanya menyembunyikan
- * elemen — tanpa ini peramban seluler TETAP mengunduh 2,4 MB video meski
- * tidak pernah terlihat.
+ * Di bawah ambang ini hero memakai gambar poster (lapisan `<Image>` di
+ * Hero.tsx menutupi video). Penjagaan ini diperlukan karena CSS `hidden`
+ * hanya menyembunyikan elemen — tanpa ini peramban seluler TETAP mengunduh
+ * 2,4 MB video meski tidak pernah terlihat.
  */
 const MIN_VIDEO_VIEWPORT_WIDTH = 768;
 
 /**
  * Latar video untuk hero.
  *
- * Video adalah SATU-SATUNYA lapisan media hero: tidak ada gambar poster
- * sebagai lapisan terpisah maupun sebagai atribut `poster` pada elemen video,
- * jadi pengunjung tidak pernah melihat foto diam di depan video.
+ * Komponen ini TIDAK merender gambar. Poster adalah lapisan terpisah di
+ * Hero.tsx yang selalu ada, menutupi tombol video saat layar sempit dan
+ * menutupi `<video>` selama frame pertamanya belum siap.
  *
  * Alur pemuatan:
- * - elemen <video> sudah ada di HTML awal dengan `preload="none"`, sehingga
- *   tidak ada byte video yang diunduh sebelum keputusan diambil;
- * - setelah mount, `preload` dinaikkan ke `auto` dan `load()` dipanggil TANPA
- *   memutar apa pun, lalu kita menunggu event `loadeddata`: frame pertama
- *   sudah ter-decode dan siap dilukis;
+ * - markup awal `<video>` TANPA `src`, sehingga tidak ada byte video yang
+ *   diunduh sebelum keputusan diambil;
+ * - setelah mount, bila layar cukup lebar dan tidak ada alasan untuk menahan
+ *   diri, `src` dipasang lalu `preload="auto"` dan `load()` — TANPA memutar
+ *   apa pun — dan kita menunggu `loadeddata`: frame pertama siap dilukis;
  * - frame pertama itu ditahan `FIRST_FRAME_HOLD_MS` (dan `currentTime` tetap 0,
- *   jadi yang terlihat memang frame awal, bukan frame yang sudah bergeser),
- *   baru `play()` dipanggil;
+ *   jadi yang terlihat memang frame awal), baru `play()` dipanggil;
  * - `prefers-reduced-motion`, koneksi hemat data, dan 2G tidak pernah memuat
- *   atau memutar video, jadi hero memakai latar navy `bg-genbi-ink`;
+ *   atau memutar video, jadi hero tetap menampilkan poster;
  * - autoplay yang ditolak browser (mis. mode hemat daya) dibiarkan gagal
- *   dengan tenang: frame pertama tetap terlihat sebagai gambar diam.
+ *   dengan tenang: poster tetap terlihat.
  */
-export function HeroVideo({ src, type }: HeroVideoProps) {
+export function HeroVideo({ src, type, posterMode = false }: HeroVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
+    if (posterMode) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     /*
@@ -69,6 +74,13 @@ export function HeroVideo({ src, type }: HeroVideoProps) {
     if (connection?.effectiveType && /^(slow-)?2g$/.test(connection.effectiveType)) {
       return;
     }
+
+    /*
+     * Periksa dukungan format sebelum mengunduh. Bila peramban menyatakan
+     * tidak dapat memutar tipe ini, poster tetap tampil dan tidak ada byte
+     * video yang terbuang.
+     */
+    if (type && element.canPlayType(type) === "") return;
 
     // `muted` juga dipastikan lewat properti: autoplay tanpa mute ditolak
     // browser, dan atribut dari HTML tidak selalu terbaca sebagai properti.
@@ -99,8 +111,13 @@ export function HeroVideo({ src, type }: HeroVideoProps) {
     if (element.readyState >= 2 /* HAVE_CURRENT_DATA: frame pertama siap */) {
       reveal();
     } else {
-      // `preload="none"` di HTML menahan unduhan sampai titik ini; naikkan ke
-      // "auto" lalu `load()` supaya frame pertama benar-benar diambil.
+      /*
+       * Sumber dipasang lewat properti, bukan `<source>` di markup: `load()`
+       * hanya memakai sumber yang sudah terpasang sebagai atribut. Markup
+       * sengaja tidak memuat `src` supaya peramban tidak mengunduh apa pun
+       * sebelum keputusan diambil di sini.
+       */
+      element.src = src;
       element.preload = "auto";
       element.load();
     }
@@ -110,7 +127,7 @@ export function HeroVideo({ src, type }: HeroVideoProps) {
       element.removeEventListener("playing", onPlaying);
       if (holdTimer !== undefined) window.clearTimeout(holdTimer);
     };
-  }, []);
+  }, [src, type, posterMode]);
 
   return (
     <video
@@ -122,8 +139,6 @@ export function HeroVideo({ src, type }: HeroVideoProps) {
       preload="none"
       aria-hidden="true"
       tabIndex={-1}
-    >
-      <source src={src} type={type} />
-    </video>
+    />
   );
 }

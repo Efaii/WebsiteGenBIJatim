@@ -81,7 +81,7 @@ export const homeContent = {
       enabled: true,
       src: "/assets/videos/hero.mp4",
       type: "video/mp4",
-      poster: "/assets/images/hero.JPG",
+      poster: "/assets/images/hero-poster.webp",
     },
   },
   /**
