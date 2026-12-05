@@ -21,6 +21,22 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
   title: "GenBI Jatim",
   description: "Energi Baru untuk Indonesia",
+  /*
+   * Ikon diambil dari konvensi berkas App Router: `app/icon.png` dan
+   * `app/apple-icon.png` dipakai otomatis, jadi tidak didaftarkan di sini.
+   *
+   * `icons` hanya menambahkan entri eksplisit supaya Google Search Console
+   * dapat menemukan ikon persegi berukuran besar — Google mensyaratkan ikon
+   * yang dapat di-crawl dengan ukuran minimal 48x48, dan favicon lama
+   * (250x216, non-persegi) tidak memenuhi itu.
+   */
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({

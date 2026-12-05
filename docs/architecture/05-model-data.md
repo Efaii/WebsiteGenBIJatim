@@ -70,7 +70,7 @@ Tujuh kelompok model, masing-masing dengan alasan keberadaannya:
 | **Program kerja** | `ProgramKerja`, `ProgramKerjaRevision`, `ProgramMediaAsset`, `ProgramArtifact`, `ProgramKerjaPhoto` | Empat model turunan menampung bentuk data yang berbeda: revisi, galeri terkelola, dokumen privat, dan foto warisan |
 | **Berita** | `News`, `NewsRevision`, `NewsCoverAsset`, `NewsSlugAlias` | Revisi dan sampul dipisah agar alur review tidak menyentuh baris terbit |
 | **Konten situs** | `HomeHero`, `HomeAbout`, `HomePilarCard`, `HomeStoryMilestone`, `HomeMediaAsset`, `ProfileContent`, `ProfileMediaAsset` | Konten beranda dan profil dikelola per periode, tetapi disimpan terpisah dari entitas organisasi |
-| **Lain-lain** | `Testimonial`, `Faq`, `ContactMessage` | Tidak terikat scope |
+| **Lain-lain** | `Testimonial`, `Faq`, `ContactMessage` | Tidak terikat scope. Catatan: tabelnya bernama `contact_messages` (bukan `contact_message`) — diperiksa langsung di database produksi, 6 Des 2026 |
 
 ## Aturan integritas yang tidak boleh dilanggar
 
