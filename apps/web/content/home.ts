@@ -92,10 +92,15 @@ export const homeContent = {
    * hero. Hanya tiga informasi ini yang boleh tampil; metrik lama tidak
    * dipertahankan sebagai fallback visual.
    *
-   * Angkanya disajikan sebagai batas bawah yang tetap benar terhadap data:
+   * Angkanya adalah data PERIODE BARU, diberikan pemilik produk:
    * - Awardee 750+            : awardee pada satu periode kepengurusan
    * - Program Kerja 125+      : program kerja pada satu periode (per tahun)
    * - Tahun Berkarya 15       : dihitung dari inisiasi nasional 2011, bukan 2014
+   *
+   * CATATAN PENTING: angka 750+ dan 125+ BUKAN turunan dari isi database saat
+   * ini (623 awardee, 153 program kerja). Ini angka periode baru yang belum
+   * seluruhnya masuk, dan pemilik produk memutuskan menampilkannya lebih dulu.
+   * Jangan "membetulkannya" agar cocok dengan COUNT(*) — selisihnya disengaja.
    *
    * Dua angka pertama adalah jumlah PER TAHUN, bukan total lintas periode.
    * Label "Program Kerja / Tahun" ada karena angkanya mudah disalahartikan
@@ -220,15 +225,15 @@ export const homeContent = {
       },
       {
         year: "2019",
-        title: "GenBI Surabaya (Suramadu - Surabaya)",
+        title: "GenBI Surabaya",
         description:
-          "GenBI Surabaya mulai terorganisir dan menyatukan visi mahasiswa dari berbagai kampus mitra.",
+          "GenBI Surabaya (Suramadu - Surabaya) mulai terorganisir dan menyatukan visi mahasiswa dari berbagai kampus mitra.",
       },
       {
         year: "2021",
         title: "GenBI Koordinator Komisariat Suramadu-Bojonegoro",
         description:
-          "GenBI Surabaya berubah nama menjadi GenBI Korkom Suramadu-Bojonegoro.",
+          "Bergabungnya UNUGIRI Bojonegoro memperluas cakupan GenBI Jatim, yang kemudian berubah nama menjadi GenBI Korkom Suramadu-Bojonegoro.",
       },
       {
         year: "2024",
