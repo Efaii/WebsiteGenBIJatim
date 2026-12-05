@@ -192,16 +192,13 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After changing graph-represented code, run `graphify update .` once at task completion if the tool and graph are available. Documentation/configuration-only edits do not require an AST refresh; report a skipped refresh when relevant.
 
-## Agent skills
+## Issue tracker
 
-### Issue tracker
+Issues live in GitHub Issues for `Efaii/WebsiteGenBIJatim`, managed with the
+`gh` CLI. Canonical triage labels: `needs-triage`, `needs-info`,
+`ready-for-agent`, `ready-for-human`, `wontfix`.
 
-Issues live in GitHub Issues for `Efaii/WebsiteGenBIJatim`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+## Domain docs
 
-### Triage labels
-
-Use the default canonical triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Use the single-context layout with root `CONTEXT.md` and `docs/adr/`. See `docs/agents/domain.md`.
+Single-context layout: root `CONTEXT.md` (glosarium domain) dan `docs/adr/`
+(keputusan arsitektur). Baca ADR sebelum menyimpulkan "ini seharusnya begini".

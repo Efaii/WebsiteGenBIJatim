@@ -190,7 +190,7 @@ Ditulis sebagai "gejala → sebab → tindakan", bukan sebagai ringkasan arsitek
 | `apps/api/dist/` | Hasil build |
 | `e2e-public/`, `e2e-private/` | Artefak berkas dari eksekusi e2e, bukan kode uji |
 | `public/`, `private/`, `data/` (root) | Sisa root unggahan; root hidup ada di `apps/api` |
-| `graphify-out/`, `.archify/`, `.kilo/`, `.slim/` | Workspace perkakas |
+| `graphify-out/`, `.archify/`, `.kilo/` | Workspace perkakas lokal, tidak di-track git |
 | `tests/visual/` | Sekumpulan tangkapan layar, tanpa harness asersi |
 
 ## Dokumentasi

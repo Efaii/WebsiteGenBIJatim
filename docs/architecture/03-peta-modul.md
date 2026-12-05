@@ -110,7 +110,7 @@ Direktori-direktori berikut **bukan** kode produk dan tidak boleh dijadikan acua
 | `apps/api/dist/` | Hasil build. Jangan diedit; yang mengubah perilaku hanya `src/` |
 | `e2e-public/`, `e2e-private/` di root | Artefak berkas dari eksekusi e2e (sampul berita, PDF privat). Bukan kode uji |
 | `public/`, `private/`, `data/` di root | Sisa root unggahan; root yang hidup ada di dalam `apps/api`. Jangan menaruh berkas di sini |
-| `graphify-out/`, `.archify/`, `.kilo/`, `.slim/` | Workspace perkakas, bukan aplikasi |
+| `graphify-out/`, `.archify/`, `.kilo/` | Workspace perkakas lokal, bukan aplikasi. Tidak di-track git |
 
 ## `packages/types`
 

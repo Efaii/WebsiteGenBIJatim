@@ -125,3 +125,17 @@ artifacts/deployment/
 
 # `browser-qa` di root adalah junction ke .scratch/kepengurusan-lintas-periode/browser-qa.
 /browser-qa
+
+# --- Artefak agent / perkakas lokal -------------------------------------------
+# Repo ini situs publik. Catatan kerja agent, brief, PRD, dan konfigurasi tool
+# tidak boleh masuk repo. Dihapus dari index; entri ini menjaga agar tidak
+# kembali ter-commit saat tool membuatnya lagi.
+BRIEF-*.md
+Agent/
+.agents/
+.slim/
+docs/agents/
+progress.txt
+opencode.json
+skills-lock.json
+.ignore
