@@ -33,6 +33,8 @@ export const siteConfig = {
   description: "Energi Baru untuk Indonesia",
   navItems,
   links: {
-    instagram: "https://instagram.com/genbijatim",
+    // Akun resmi Korkom Jawa Timur. Akun `@genbijatim` (tanpa garis bawah)
+    // adalah akun berbeda — jangan tertukar.
+    instagram: "https://www.instagram.com/genbi_jatim/",
   },
 };

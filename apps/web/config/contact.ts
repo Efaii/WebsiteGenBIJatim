@@ -49,8 +49,8 @@ export const contactChannels: ContactChannel[] = [
     id: "instagram",
     kind: "instagram",
     label: "Instagram",
-    value: "@genbijatim",
-    href: "https://instagram.com/genbijatim",
+    value: "@genbi_jatim",
+    href: "https://www.instagram.com/genbi_jatim/",
   },
   {
     id: "email",

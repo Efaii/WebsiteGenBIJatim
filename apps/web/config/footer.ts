@@ -42,7 +42,7 @@ export const footerConfig = {
   socials: [
     {
       name: "Instagram",
-      href: "https://instagram.com/genbi_jatim",
+      href: "https://www.instagram.com/genbi_jatim/",
       icon: Instagram,
     },
     {
