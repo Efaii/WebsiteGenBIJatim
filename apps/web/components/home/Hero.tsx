@@ -222,14 +222,21 @@ export function Hero({ content }: { content: HeroContent }) {
               className={`mx-auto mt-10 grid w-full max-w-3xl grid-cols-3 divide-x divide-white/15 md:mt-12 ${HERO_TEXT_SHADOW}`}
             >
               {stats.map((stat) => (
+                /*
+                 * `justify-start` + tinggi label yang dikunci per breakpoint:
+                 * label bisa satu baris ("AWARDEE") atau dua baris
+                 * ("PROGRAM KERJA / TAHUN"). Tanpa tinggi tetap, angka pada
+                 * kartu dua baris bergeser ke atas dan garis pemisah tidak
+                 * sejajar. Tingginya dipatok agar ketiga angka selalu rata.
+                 */
                 <li
                   key={stat.label}
-                  className="flex flex-col items-center gap-1 px-2 sm:px-6"
+                  className="flex flex-col items-center justify-start gap-1 px-2 sm:px-6"
                 >
                   <span className="font-heading text-2xl font-bold tabular-nums text-white sm:text-3xl md:text-[40px]">
                     <CountUp to={stat.number} suffix={stat.suffix} />
                   </span>
-                  <span className="text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75 md:text-[11px]">
+                  <span className="flex min-h-[2.5em] items-start justify-center text-center text-[10px] font-semibold uppercase leading-[1.25] tracking-[0.14em] text-white/75 md:min-h-[1.25em] md:text-[11px]">
                     {stat.label}
                   </span>
                 </li>

@@ -93,17 +93,22 @@ export const homeContent = {
    * dipertahankan sebagai fallback visual.
    *
    * Angkanya disajikan sebagai batas bawah yang tetap benar terhadap data:
-   * - Awardee 500+       : jumlah awardee terbit (623) dibulatkan ke bawah
-   * - Program Kerja 100+ : program kerja terbit (139) dibulatkan ke bawah
-   * - Tahun Berkarya 15  : dihitung dari inisiasi nasional 2011, bukan 2014
+   * - Awardee 750+            : awardee pada satu periode kepengurusan
+   * - Program Kerja 125+      : program kerja pada satu periode (per tahun)
+   * - Tahun Berkarya 15       : dihitung dari inisiasi nasional 2011, bukan 2014
+   *
+   * Dua angka pertama adalah jumlah PER TAHUN, bukan total lintas periode.
+   * Label "Program Kerja / Tahun" ada karena angkanya mudah disalahartikan
+   * sebagai total keseluruhan; jangan disingkat kembali menjadi "Program
+   * Kerja" tanpa keterangan tahun.
    *
    * ADR 0001 belum diperbarui untuk keputusan ini. Kalau nanti angkanya
    * disamakan kembali dengan hitungan persis dari API, perbarui komentar ini
    * dan catat di ADR.
    */
   stats: [
-    { label: "Awardee", number: 500, suffix: "+" },
-    { label: "Program Kerja", number: 100, suffix: "+" },
+    { label: "Awardee", number: 750, suffix: "+" },
+    { label: "Program Kerja / Tahun", number: 125, suffix: "+" },
     { label: "Tahun Berkarya", number: 15, suffix: "" },
   ],
   about: {
@@ -214,13 +219,13 @@ export const homeContent = {
           "Program Beasiswa Bank Indonesia resmi diluncurkan secara nasional sebagai wujud dedikasi untuk negeri.",
       },
       {
-        year: "2022",
-        title: "GenBI Surabaya",
+        year: "2019",
+        title: "GenBI Surabaya (Suramadu - Surabaya)",
         description:
           "GenBI Surabaya mulai terorganisir dan menyatukan visi mahasiswa dari berbagai kampus mitra.",
       },
       {
-        year: "2023",
+        year: "2021",
         title: "GenBI Koordinator Komisariat Suramadu-Bojonegoro",
         description:
           "GenBI Surabaya berubah nama menjadi GenBI Korkom Suramadu-Bojonegoro.",
