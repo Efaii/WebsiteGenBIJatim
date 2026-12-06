@@ -88,7 +88,7 @@ services:
       retries: 5
       start_period: 30s
     # Plafon memori (host 1,9 GB): lihat catatan pada service db.
-    mem_limit: 448m
+    mem_limit: 512m
     stop_grace_period: 30s
     networks: [private]
 
@@ -103,7 +103,7 @@ services:
         NEXT_PUBLIC_NEWS_PREVIEW: ${NEXT_PUBLIC_NEWS_PREVIEW:-0}
     restart: unless-stopped
     # Next.js SSR adalah pemakai memori terbesar kedua setelah MySQL.
-    mem_limit: 512m
+    mem_limit: 1024m
     environment:
       NODE_ENV: production
       PORT: 3000
