@@ -42,64 +42,59 @@ export function ProfilCerita({
   paragraphs: string[];
   photos: ProfileMedia[];
 }) {
+  // The reference composition reserves only a short introduction. Longer CMS
+  // text remains fully readable in a keyboard-scrollable region, not over photos.
+  const scrollStory = paragraphs.length > 2 || paragraphs.join("").length > 350 ||
+    paragraphs.some(paragraph => /\S{40}|[WM@%]{8}|[^\u0000-\u007f]/u.test(paragraph));
   return (
     <section data-section="profil-cerita" className={styles.section}>
       <div className={styles.container}>
         <h2 className={`font-heading ${styles.heading}`}>{title}</h2>
-        {/*
-          Tata letak DITUMPUK: teks cerita tampil penuh lebih dulu, kolase foto
-          menyusul di bawahnya.
-
-          Sebelumnya teks dan kolase berbagi satu wadah ber-`aspect-ratio` tetap
-          supaya saling menjalin (teks kiri, foto kanan). Konsekuensinya teks
-          panjang harus dipotong: isinya jadi kotak bergulir setinggi 23cqw yang
-          menyembunyikan lebih dari separuh cerita. Menumpuk keduanya jauh lebih
-          jujur — seluruh teks terbaca, halaman sedikit lebih panjang — dan
-          kolase foto TIDAK berubah sama sekali, karena `.composition` tetap
-          memakai `aspect-ratio` 1650/1067 yang sama dan foto tetap dipsosisikan
-          absolut terhadapnya.
-
-          `styles.stack` tetap menjadi container query (`container-type:
-          inline-size`) supaya ukuran font dan jarak paragraf yang memakai
-          satuan `cqw` menghasilkan nilai yang sama seperti sebelumnya.
-        */}
-        <div className={styles.stack}>
-          <div className={`${styles.story} break-words`}>
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-
-          <div className={styles.composition}>
-            <div className={styles.photos}>
-              {PHOTO_SLOTS.map((slot, index) => {
-                const photo = photos[index];
-                if (!photo?.src) return null;
-                return (
-                  <div
-                    key={`${index}-${photo.src}`}
-                    data-photo-slot={index + 1}
-                    className={styles.photo}
-                    style={{
-                      "--x": `${(slot.x / 1650) * 100}%`,
-                      "--y": `${(slot.y / 1067) * 100}%`,
-                      "--width": `${(slot.width / 1650) * 100}%`,
-                      "--height": `${(slot.height / 1067) * 100}%`,
-                      "--ratio": `${slot.width} / ${slot.height}`,
-                      "--position": slot.position,
-                    } as CSSProperties}
-                  >
-                    <Image
-                      src={profileMediaSrc(photo.src)}
-                      alt={photo.alt}
-                      fill
-                      sizes={`(max-width: 1023px) 46vw, (max-width: 1919px) ${Math.ceil((slot.width / 1920) * 100)}vw, ${slot.width}px`}
-                      className={styles.image}
-                    />
-                  </div>
-                );
-              })}
+        <div className={styles.composition}>
+          {/*
+            Teks panjang dibungkus wadah ber-posisi relatif supaya gradien pudar
+            di dasar kotak gulir ditempel ke wadah, bukan ke teks yang bergerak.
+          */}
+          <div className={scrollStory ? styles.scrollWrap : undefined}>
+            <div
+              className={`${styles.story} break-words ${scrollStory ? styles.scrollStory : ""}`}
+              tabIndex={scrollStory ? 0 : undefined}
+              role={scrollStory ? "region" : undefined}
+              aria-label={scrollStory ? `${title}, teks dapat digulir untuk membaca selengkapnya` : undefined}
+            >
+              {paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </div>
+          </div>
+          <div className={styles.photos}>
+            {PHOTO_SLOTS.map((slot, index) => {
+              const photo = photos[index];
+              if (!photo?.src) return null;
+              return (
+                <div
+                  key={`${index}-${photo.src}`}
+                  data-photo-slot={index + 1}
+                  className={styles.photo}
+                  style={{
+                    "--x": `${(slot.x / 1650) * 100}%`,
+                    "--y": `${(slot.y / 1067) * 100}%`,
+                    "--width": `${(slot.width / 1650) * 100}%`,
+                    "--height": `${(slot.height / 1067) * 100}%`,
+                    "--ratio": `${slot.width} / ${slot.height}`,
+                    "--position": slot.position,
+                  } as CSSProperties}
+                >
+                  <Image
+                    src={profileMediaSrc(photo.src)}
+                    alt={photo.alt}
+                    fill
+                    sizes={`(max-width: 1023px) 46vw, (max-width: 1919px) ${Math.ceil((slot.width / 1920) * 100)}vw, ${slot.width}px`}
+                    className={styles.image}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

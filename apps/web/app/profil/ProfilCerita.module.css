@@ -61,37 +61,88 @@
   .container { width: calc(100% - 14.0625vw); }
   .heading { font-size: 36px; margin-bottom: 40px; }
 
-  /*
-   * Wadah penumpuk: teks lalu kolase, bukan lagi bersebelahan.
-   *
-   * `container-type: inline-size` dipertahankan karena font teks dan jarak
-   * antarparagraf memakai satuan `cqw`. Tanpa ini, `1.69697cqw` akan mengacu
-   * ke wadah lain dan ukuran teks berubah dari yang sudah disetujui.
-   */
-  .stack {
+  .composition {
+    position: relative;
     container-type: inline-size;
+    aspect-ratio: 1650 / 1067;
   }
 
   .story {
     position: relative;
-    width: 100%;
+    width: 58.787879%;
     /* 28px at 1650px, scaling with the coordinate system rather than screen. */
     font-size: 1.69697cqw;
     line-height: 1.85;
   }
 
-  /*
-   * Kolase foto TIDAK berubah: `aspect-ratio` dan koordinat absolut foto tetap
-   * sama seperti sebelumnya, hanya letaknya kini di bawah teks. `margin-top`
-   * memberi jarak supaya foto pertama tidak menempel pada baris terakhir teks.
-   */
-  .composition {
-    position: relative;
-    aspect-ratio: 1650 / 1067;
-    margin-top: 3.5cqw;
+  /* Narrow only the last lines so photo 3 can enter below the text's right edge. */
+  .story::before {
+    content: "";
+    float: right;
+    width: 42.6%;
+    height: 26cqw;
+    shape-outside: polygon(100% 0, 100% 100%, 0 100%, 0 17cqw, 100% 17cqw);
   }
 
   .story p + p { margin-top: 1.575758cqw; }
+
+  /* Teks editorial panjang TIDAK boleh menimpa kolase foto yang posisinya tetap.
+     Karena itu teks yang lebih panjang tetap berada dalam kotak bergulir.
+
+     Kotak ini sebelumnya terasa "rusak" karena scrollbar-nya tidak terlihat
+     (default peramban menyembunyikannya saat tidak aktif) dan tidak ada isyarat
+     apa pun, sehingga teks tampak terpotong di tengah kalimat. Sekarang:
+     scrollbar selalu tampak, warnanya mengikuti palet, dan ada gradien pudar
+     di dasar kotak sebagai penanda "masih ada teks di bawah". */
+  .scrollStory {
+    max-height: 23cqw;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    /* Ruang ekstra di dasar supaya gradien tidak menutupi baris terakhir. */
+    padding-bottom: 3cqw;
+    padding-right: 0.8cqw;
+    /* Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: var(--genbi-blue, #1e63ff) rgb(30 99 255 / 0.12);
+  }
+  /* WebKit (Chrome, Safari, Edge).
+     Lebar WAJIB dalam px: satuan `cqw` di dalam pseudo-element scrollbar tidak
+     didukung, dan akibatnya scrollbar tidak terender sama sekali (lebarnya 0). */
+  .scrollStory::-webkit-scrollbar {
+    width: 8px;
+  }
+  .scrollStory::-webkit-scrollbar-track {
+    background: rgb(30 99 255 / 0.12);
+    border-radius: 999px;
+  }
+  .scrollStory::-webkit-scrollbar-thumb {
+    background: var(--genbi-blue, #1e63ff);
+    border-radius: 999px;
+  }
+  .scrollStory::before { height: 22.9cqw; }
+
+  /* Penanda di dasar kotak: bilah tipis biru, bukan gradien putih.
+     Gradien putih-di-atas-latar-putih tidak terlihat, sehingga teks tetap
+     tampak "terpotong". Bilah berwarna membuat batas kotak jelas, dan
+     scrollbar di kanan menunjukkan ada isi lanjutan. */
+  .scrollWrap {
+    position: relative;
+  }
+  .scrollWrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      rgb(30 99 255 / 0.35),
+      rgb(30 99 255 / 0.08)
+    );
+  }
 
   .photos {
     display: contents;
