@@ -23,6 +23,7 @@ Turunan praktisnya:
 | Kontrak API, konfigurasi, konvensi kode | `docs/reference/` |
 | Langkah kerja (setup, alur harian, resep) | `docs/guides/` |
 | Prosedur produksi dan pemulihan | `docs/operations/` |
+| Serah-terima proyek, akses server, utang teknis | [`HANDOFF.md`](HANDOFF.md) |
 | Instruksi untuk agen AI | `AGENTS.md` di root repo |
 | Ringkasan proyek dan quick start | `README.md` di root repo |
 
