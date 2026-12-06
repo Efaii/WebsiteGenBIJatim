@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Loader2 } from "lucide-react";
+import { Crop, Eye, Loader2, RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -14,6 +14,7 @@ import { Portal } from "@/components/home/Portal";
 import { News } from "@/components/home/News";
 import { FAQ } from "@/components/home/FAQ";
 import { buildHomeSections } from "@/lib/home-content";
+import { HOME_IMAGE_ASPECTS, formatAspectLabel } from "@/lib/image-crop.mjs";
 import { homeContent } from "@/content/home";
 import {
   clearHomeMedia,
@@ -25,7 +26,12 @@ import {
 } from "@/lib/services/home-content.service";
 import type { PublicNewsSummary } from "@/lib/services/news.service";
 import type { CommissariatItem, FAQItem } from "@/types/home.types";
-import { BTN_PRIMARY, BTN_SECONDARY, FIELD, PANEL } from "../../ui";
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FIELD, LABEL, PANEL } from "../../ui";
+import {
+  ImageCropModal,
+  type ImageCropRequest,
+} from "../_components/ImageCropModal";
+import { SectionPreviewModal } from "../_components/SectionPreviewModal";
 
 const HERO_DESCRIPTION_MAX_WORDS = 20;
 
@@ -40,26 +46,18 @@ const EMPTY_HERO = {
 const wordCount = (value: string) =>
   value.trim().split(/\s+/).filter(Boolean).length;
 
-/*
- * Jumlah kartu Pilar dan milestone Sejarah memang STATIS di desain Beranda —
- * teks bantuan di halaman ini pun mengatakannya. Karena itu angkanya diambil
- * dari kamus konten statis, bukan ditulis ulang sebagai angka lepas, supaya
- * editor dan validasi tidak pernah berbeda pendapat.
- */
 const PILAR_SLOTS = homeContent.pilar.items.length;
 const STORY_SLOTS = homeContent.story.milestones.length;
 
-/**
- * Lengkapi slot statis yang belum ada di data server.
- *
- * Kenapa perlu: kedua bagian itu dirender dengan MEMETAKAN isi data, sementara
- * tombol Simpan menuntut `items.length === 3` dan `milestones.length === 4`.
- * Kalau server mengembalikan lebih sedikit — termasuk nol, yang terjadi saat
- * konten Beranda belum pernah di-seed — tidak ada satu pun input yang dirender
- * untuk bagian itu, sehingga syaratnya mustahil dipenuhi dan halaman Beranda
- * tidak akan pernah bisa disimpan. Slot kosong ini memberi operator jalan
- * mengisinya lewat UI.
- */
+type HomePreviewTarget = "hero" | "about" | "pilar" | "story" | "full" | null;
+
+const SECTION_LINKS = [
+  { id: "home-hero", label: "Hero" },
+  { id: "home-about", label: "Tentang GenBI" },
+  { id: "home-pilar", label: "Pilar GenBI" },
+  { id: "home-story", label: "Sejarah Perjalanan" },
+] as const;
+
 const padPilarItems = (
   items: HomePilarItemContent[],
 ): HomePilarItemContent[] =>
@@ -92,7 +90,6 @@ const padStoryMilestones = (
     };
   });
 
-/** Draft dan baseline sama-sama dilengkapi, jadi `dirty` tetap false saat muat. */
 const withStaticSlots = (
   content: HomeContentResponse,
 ): HomeContentResponse => ({
@@ -118,13 +115,157 @@ type Props = {
   faqs: FAQItem[];
 };
 
+function SectionHeader({
+  id,
+  title,
+  description,
+  onPreview,
+}: {
+  id: string;
+  title: string;
+  description: string;
+  onPreview: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-genbi-line pb-4">
+      <div className="min-w-0">
+        <h2
+          id={id}
+          tabIndex={-1}
+          className="scroll-mt-44 font-heading text-lg font-bold text-genbi-ink"
+        >
+          {title}
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+          {description}
+        </p>
+      </div>
+      <button type="button" onClick={onPreview} className={BTN_SECONDARY}>
+        <Eye className="h-4 w-4" aria-hidden />
+        Pratinjau
+      </button>
+    </div>
+  );
+}
+
+function HomeImageCard({
+  label,
+  aspectRatio,
+  previewSrc,
+  isCustom,
+  alt,
+  altInputId,
+  busy,
+  onSelectFile,
+  onAdjust,
+  onClear,
+  onAltChange,
+}: {
+  label: string;
+  aspectRatio: number;
+  previewSrc: string;
+  isCustom: boolean;
+  alt: string;
+  altInputId: string;
+  busy: boolean;
+  onSelectFile: (file: File) => void;
+  onAdjust: () => void;
+  onClear: () => void;
+  onAltChange: (value: string) => void;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col rounded-2xl border border-genbi-line bg-genbi-soft/50 p-4">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-genbi-ink">{label}</p>
+        <span className="rounded-full border border-genbi-haze bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+          {formatAspectLabel(aspectRatio)}
+        </span>
+      </div>
+
+      <div
+        style={{ aspectRatio: String(aspectRatio) }}
+        className="relative w-full overflow-hidden rounded-thumb border border-genbi-line bg-genbi-haze"
+      >
+        <Image
+          src={previewSrc}
+          alt={alt || label}
+          fill
+          sizes="(max-width: 768px) 92vw, (max-width: 1280px) 44vw, 320px"
+          className="object-cover"
+        />
+        {!isCustom && (
+          <span className="absolute left-2 top-2 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
+            Bawaan
+          </span>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <label
+          className={`${BTN_SMALL} cursor-pointer ${busy ? "pointer-events-none opacity-50" : ""}`}
+        >
+          <Upload className="h-3.5 w-3.5" aria-hidden />
+          {busy ? "Mengunggah…" : "Ganti"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) onSelectFile(file);
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          disabled={busy || !previewSrc}
+          onClick={onAdjust}
+          className={BTN_SMALL}
+        >
+          <Crop className="h-3.5 w-3.5" aria-hidden />
+          Sesuaikan posisi
+        </button>
+        {isCustom && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClear}
+            className={BTN_SMALL}
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden />
+            Bawaan
+          </button>
+        )}
+      </div>
+
+      {isCustom && (
+        <div className="mt-3">
+          <label
+            className="block text-xs font-medium text-slate-600"
+            htmlFor={altInputId}
+          >
+            Teks alternatif {label.toLowerCase()}
+          </label>
+          <input
+            id={altInputId}
+            value={alt}
+            onChange={(event) => onAltChange(event.target.value)}
+            className={`${FIELD} mt-1`}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
- * Editor Konten Beranda.
+ * Editor Konten Beranda full-width per section.
  *
- * State draft hidup di klien; pratinjau memakai komponen Beranda asli
- * (`Hero`/`About`/`Pilar`/`Story` dan komposisi lengkap halaman) sehingga
- * perubahan yang belum disimpan tidak pernah menyentuh database maupun situs
- * publik. Simpan mengirim `PATCH /api/v1/home` (sesi kanonik, ADMIN_GLOBAL).
+ * Setiap section berdiri penuh selebar panel admin dengan tombol Pratinjau
+ * tersendiri (Desktop & Mobile). Seluruh slot gambar melewati dialog crop &
+ * geser terkunci rasio slot sebelum diunggah ke API.
  */
 export function HomeEditor({
   initialContent,
@@ -132,11 +273,6 @@ export function HomeEditor({
   news,
   faqs,
 }: Props) {
-  /*
-   * Draft DAN baseline memakai konten yang sudah dilengkapi slot statis, supaya
-   * `dirty` tetap false saat halaman dimuat (kalau hanya draft yang dilengkapi,
-   * halaman akan langsung dianggap "ada perubahan belum disimpan").
-   */
   const [draft, setDraft] = useState<HomeContentResponse>(() =>
     withStaticSlots(initialContent),
   );
@@ -149,6 +285,8 @@ export function HomeEditor({
   const [message, setMessage] = useState<string | null>(null);
   const [mediaBusy, setMediaBusy] = useState<string | null>(null);
   const [mediaMessage, setMediaMessage] = useState<string | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<HomePreviewTarget>(null);
+  const [cropRequest, setCropRequest] = useState<ImageCropRequest | null>(null);
 
   const hero = draft.hero ?? EMPTY_HERO;
   const poster = hero.poster;
@@ -158,13 +296,7 @@ export function HomeEditor({
     hero.heading.line2.trim().length > 0 &&
     heroWords > 0 &&
     heroWords <= HERO_DESCRIPTION_MAX_WORDS;
-  /*
-   * Bagian yang isinya STATIS jumlahnya (Pilar, Sejarah) hanya boleh menahan
-   * Simpan kalau operator memang sedang mengisinya. Kalau tidak ada satu pun
-   * field terisi, bagian itu tidak dikirim dan tidak divalidasi — kalau tidak,
-   * sekadar memperbaiki satu kata di hero menuntut 15 field Pilar ikut diisi,
-   * dan halaman publik justru berisiko tertimpa kartu kosong.
-   */
+
   const pilarAuthored = draft.pilar.items.some(
     (item) =>
       item.title.trim().length > 0 ||
@@ -318,9 +450,6 @@ export function HomeEditor({
   };
 
   const applyMediaResponse = (updated: HomeContentResponse) => {
-    // Unggahan hanya mengganti slot media; teks yang sedang diedit di draft
-    // tidak boleh tertimpa. `videoEnabled` dari server dipaksa ke draft hanya
-    // saat server menonaktifkannya (video dikosongkan).
     setDraft((prev) => ({
       ...prev,
       hero: prev.hero
@@ -374,9 +503,7 @@ export function HomeEditor({
     }));
   };
 
-  const onUploadMedia = async (slot: string, files: FileList | null) => {
-    const file = files?.[0];
-    if (!file) return;
+  const uploadMediaFile = async (slot: string, file: File) => {
     setMediaBusy(slot);
     setMediaMessage(null);
     try {
@@ -394,6 +521,27 @@ export function HomeEditor({
     } finally {
       setMediaBusy(null);
     }
+  };
+
+  const openImageCropper = (
+    slot: keyof typeof HOME_IMAGE_ASPECTS,
+    title: string,
+    source: File | string,
+  ) => {
+    setCropRequest({
+      source,
+      fileName: source instanceof File ? source.name : slot.replace(/\./g, "-"),
+      title,
+      aspectRatio: HOME_IMAGE_ASPECTS[slot],
+      maxLongSide: slot === "hero.poster" ? 1920 : 1600,
+      confirmLabel: "Terapkan & Simpan",
+      allowSkipCrop: source instanceof File,
+      onCancel: () => setCropRequest(null),
+      onConfirm: async (file) => {
+        await uploadMediaFile(slot, file);
+        setCropRequest(null);
+      },
+    });
   };
 
   const onClearMedia = async (slot: string) => {
@@ -455,7 +603,6 @@ export function HomeEditor({
           paragraph: draft.about?.paragraph ?? "",
           emphasis: draft.about?.emphasis ?? "",
         },
-        /* Hanya kirim bagian statis kalau operator memang mengisinya. */
         ...(pilarAuthored
           ? {
               pilar: {
@@ -487,10 +634,6 @@ export function HomeEditor({
           ? { media: mediaAltUpdates }
           : {}),
       });
-      /*
-       * Respons server bisa kembali tanpa slot statis (bagian itu tidak dikirim),
-       * jadi keduanya dilengkapi lagi supaya editor tetap punya field untuk diisi.
-       */
       setDraft(withStaticSlots(updated));
       setSaved(withStaticSlots(updated));
       setStatus("saved");
@@ -500,178 +643,256 @@ export function HomeEditor({
     }
   };
 
-  return (
-    <div className="grid items-start gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
-      {/* --- PANEL FORMULIR --- */}
-      <aside className={`${PANEL} p-6`}>
-        <h1 className="font-heading text-lg font-bold text-slate-900">
-          Editor Beranda
-        </h1>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Panel ini mengubah teks konten Beranda (hero, Tentang GenBI, Pilar
-          GenBI, dan milestone Sejarah Perjalanan) beserta slot medianya.
-          Struktur, judul section, metrik hero, chip peran, dan tahun milestone
-          tetap statis dan tidak memiliki kolom di sini.
-        </p>
+  const canSave =
+    heroValid &&
+    aboutValid &&
+    pilarValid &&
+    storyValid &&
+    dirty &&
+    status !== "saving";
 
-        <div className="mt-6 space-y-4">
-          <div>
-            <label
-              className="block text-sm font-medium text-slate-700"
-              htmlFor="hero-line1"
+  const previewTitle =
+    previewTarget === "hero"
+      ? "Pratinjau · Hero Beranda"
+      : previewTarget === "about"
+        ? "Pratinjau · Tentang GenBI"
+        : previewTarget === "pilar"
+          ? "Pratinjau · Pilar GenBI"
+          : previewTarget === "story"
+            ? "Pratinjau · Sejarah Perjalanan"
+            : "Pratinjau · Halaman Beranda Penuh";
+
+  return (
+    <div className="space-y-6" data-home-editor>
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-widest text-genbi-blue">
+          Konten publik
+        </p>
+        <h1 className="mt-1.5 font-heading text-2xl font-bold text-genbi-ink">
+          Beranda
+        </h1>
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
+          Kelola tiap section Beranda secara terpisah. Klik{" "}
+          <strong className="font-semibold text-genbi-ink">Pratinjau</strong> di
+          masing-masing section untuk memeriksa tampilan Desktop maupun Mobile.
+          Unggahan media gambar langsung disimpan ke slotnya setelah disesuaikan.
+        </p>
+      </header>
+
+      {/* Bilah aksi sticky: status, lompat cepat antar section, pratinjau penuh, & Simpan. */}
+      <div className="sticky top-16 z-20 rounded-card border border-genbi-line bg-white px-4 py-3.5 shadow-[0_10px_28px_-18px_rgba(16,42,92,0.28)] md:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <nav
+              aria-label="Navigasi section Beranda"
+              className="flex flex-wrap items-center gap-1.5"
             >
-              Judul baris 1
-            </label>
-            <input
-              id="hero-line1"
-              value={hero.heading.line1}
-              onChange={(event) =>
-                updateHero({
-                  heading: { ...hero.heading, line1: event.target.value },
-                })
-              }
-              className={`${FIELD} mt-1`}
-            />
+              {SECTION_LINKS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className="rounded-full border border-genbi-line bg-genbi-soft px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-genbi-haze hover:bg-genbi-light hover:text-genbi-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-genbi-blue"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <span
+              role="status"
+              aria-live="polite"
+              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                status === "saved" && !dirty
+                  ? "bg-emerald-50 text-emerald-700"
+                  : dirty
+                    ? "bg-amber-50 text-amber-800"
+                    : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {status === "saved" && !dirty
+                ? "Tersimpan"
+                : dirty
+                  ? "Belum disimpan"
+                  : "Tidak ada perubahan"}
+            </span>
           </div>
-          <div>
-            <label
-              className="block text-sm font-medium text-slate-700"
-              htmlFor="hero-line2"
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPreviewTarget("full")}
+              className={BTN_SECONDARY}
             >
-              Judul baris 2
-            </label>
-            <input
-              id="hero-line2"
-              value={hero.heading.line2}
-              onChange={(event) =>
-                updateHero({
-                  heading: { ...hero.heading, line2: event.target.value },
-                })
-              }
-              className={`${FIELD} mt-1`}
-            />
-          </div>
-          <div>
-            <label
-              className="block text-sm font-medium text-slate-700"
-              htmlFor="hero-description"
+              <Eye className="h-4 w-4" aria-hidden />
+              Pratinjau penuh
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(saved);
+                setStatus("idle");
+                setMessage(null);
+              }}
+              disabled={!dirty || status === "saving"}
+              className={BTN_SECONDARY}
             >
-              Subteks hero
-            </label>
-            <textarea
-              id="hero-description"
-              value={hero.description}
-              onChange={(event) =>
-                updateHero({ description: event.target.value })
-              }
-              rows={4}
-              className={`${FIELD} mt-1`}
-            />
-            <p
-              className={`mt-1 text-xs ${heroWords > HERO_DESCRIPTION_MAX_WORDS ? "font-semibold text-red-600" : "text-slate-500"}`}
+              <RotateCcw className="h-4 w-4" aria-hidden />
+              Batalkan
+            </button>
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={!canSave}
+              className={BTN_PRIMARY}
             >
-              {heroWords}/{HERO_DESCRIPTION_MAX_WORDS} kata
-              {heroWords > HERO_DESCRIPTION_MAX_WORDS
-                ? " (maksimal 20 kata)"
-                : ""}
-            </p>
+              {status === "saving" ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              ) : (
+                <Save className="h-4 w-4" aria-hidden />
+              )}
+              {status === "saving" ? "Menyimpan…" : "Simpan"}
+            </button>
           </div>
         </div>
+      </div>
 
-        <div className="mt-6 border-t border-genbi-line pt-5">
-          <h2 className="text-sm font-semibold text-slate-900">Media hero</h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            Unggahan menggantikan slot langsung di database (tanpa draft per
-            media). Poster langsung tayang; video baru tampil setelah diaktifkan
-            lalu Simpan.
-          </p>
+      {message && (
+        <p
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700"
+        >
+          {message}
+        </p>
+      )}
+      {mediaMessage && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-genbi-haze bg-genbi-light px-4 py-3 text-sm leading-relaxed text-genbi-ink"
+        >
+          {mediaMessage}
+        </p>
+      )}
 
-          <div className="mt-4 space-y-5">
+      {/* 1. HERO & MEDIA HERO */}
+      <section className={`${PANEL} space-y-6 p-6`} aria-labelledby="home-hero">
+        <SectionHeader
+          id="home-hero"
+          title="1. Hero & Media Hero"
+          description="Judul utama dua baris, subteks pengantar (maksimal 20 kata), poster latar 16:9, serta video latar opsional."
+          onPreview={() => setPreviewTarget("hero")}
+        />
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-4">
             <div>
-              <p className="text-sm font-medium text-slate-700">Poster</p>
-              <div className="mt-2 flex items-start gap-3">
-                <Image
-                  src={sections.hero.poster.src}
-                  alt={sections.hero.poster.alt}
-                  width={112}
-                  height={64}
-                  className="h-16 w-28 rounded-thumb border border-genbi-line object-cover"
-                />
-                <div className="flex flex-wrap items-center gap-2">
-                  <label
-                    className={`${BTN_SECONDARY} cursor-pointer ${mediaBusy ? "pointer-events-none opacity-60" : ""}`}
-                  >
-                    {mediaBusy === "hero.poster"
-                      ? "Mengunggah..."
-                      : "Ganti poster"}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="hidden"
-                      disabled={mediaBusy !== null}
-                      onChange={(event) => {
-                        void onUploadMedia("hero.poster", event.target.files);
-                        event.target.value = "";
-                      }}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => void onClearMedia("hero.poster")}
-                    disabled={mediaBusy !== null}
-                    className={BTN_SECONDARY}
-                  >
-                    Kosongkan
-                  </button>
-                </div>
-              </div>
-              {poster && (
-                <div className="mt-2">
-                  <label
-                    className="block text-xs font-medium text-slate-600"
-                    htmlFor="hero-poster-alt"
-                  >
-                    Alt poster
-                  </label>
-                  <input
-                    id="hero-poster-alt"
-                    value={poster.alt}
-                    onChange={(event) => {
-                      if (poster)
-                        updateHero({
-                          poster: { ...poster, alt: event.target.value },
-                        });
-                    }}
-                    className={`${FIELD} mt-1`}
-                  />
-                </div>
-              )}
+              <label className={LABEL} htmlFor="hero-line1">
+                Judul baris 1
+              </label>
+              <input
+                id="hero-line1"
+                value={hero.heading.line1}
+                onChange={(event) =>
+                  updateHero({
+                    heading: { ...hero.heading, line1: event.target.value },
+                  })
+                }
+                className={`${FIELD} mt-1.5`}
+              />
             </div>
-
             <div>
-              <p className="text-sm font-medium text-slate-700">
-                Video (opsional, maks 2 MB)
+              <label className={LABEL} htmlFor="hero-line2">
+                Judul baris 2
+              </label>
+              <input
+                id="hero-line2"
+                value={hero.heading.line2}
+                onChange={(event) =>
+                  updateHero({
+                    heading: { ...hero.heading, line2: event.target.value },
+                  })
+                }
+                className={`${FIELD} mt-1.5`}
+              />
+            </div>
+            <div>
+              <label className={LABEL} htmlFor="hero-description">
+                Subteks hero
+              </label>
+              <textarea
+                id="hero-description"
+                value={hero.description}
+                onChange={(event) =>
+                  updateHero({ description: event.target.value })
+                }
+                rows={4}
+                className={`${FIELD} mt-1.5`}
+              />
+              <p
+                className={`mt-1 text-xs tabular-nums ${
+                  heroWords > HERO_DESCRIPTION_MAX_WORDS
+                    ? "font-semibold text-red-600"
+                    : "text-slate-500"
+                }`}
+              >
+                {heroWords}/{HERO_DESCRIPTION_MAX_WORDS} kata
+                {heroWords > HERO_DESCRIPTION_MAX_WORDS
+                  ? " (maksimal 20 kata)"
+                  : ""}
               </p>
-              <p className="mt-1 break-all text-xs text-slate-500">
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <HomeImageCard
+              label="Poster hero"
+              aspectRatio={HOME_IMAGE_ASPECTS["hero.poster"]}
+              previewSrc={sections.hero.poster.src}
+              isCustom={Boolean(poster)}
+              alt={poster?.alt ?? sections.hero.poster.alt}
+              altInputId="hero-poster-alt"
+              busy={mediaBusy === "hero.poster"}
+              onSelectFile={(file) =>
+                openImageCropper("hero.poster", "Poster hero", file)
+              }
+              onAdjust={() =>
+                openImageCropper(
+                  "hero.poster",
+                  "Poster hero",
+                  sections.hero.poster.src,
+                )
+              }
+              onClear={() => void onClearMedia("hero.poster")}
+              onAltChange={(alt) => {
+                if (poster) updateHero({ poster: { ...poster, alt } });
+              }}
+            />
+
+            <div className="rounded-2xl border border-genbi-line bg-genbi-soft/50 p-4">
+              <p className="text-sm font-semibold text-genbi-ink">
+                Video hero (opsional, maks 2 MB)
+              </p>
+              <p className="mt-1 break-all text-xs text-slate-600">
                 {hero.video
                   ? `${hero.video.src} (${hero.video.mimeType ?? "video"})`
-                  : "Belum ada video."}
+                  : "Belum ada video. Poster akan ditampilkan penuh."}
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <label
-                  className={`${BTN_SECONDARY} cursor-pointer ${mediaBusy ? "pointer-events-none opacity-60" : ""}`}
+                  className={`${BTN_SMALL} cursor-pointer ${mediaBusy ? "pointer-events-none opacity-50" : ""}`}
                 >
+                  <Upload className="h-3.5 w-3.5" aria-hidden />
                   {mediaBusy === "hero.video"
-                    ? "Mengunggah..."
+                    ? "Mengunggah…"
                     : "Unggah video"}
                   <input
                     type="file"
                     accept="video/mp4,video/webm"
-                    className="hidden"
+                    className="sr-only"
                     disabled={mediaBusy !== null}
                     onChange={(event) => {
-                      void onUploadMedia("hero.video", event.target.files);
+                      const file = event.target.files?.[0];
                       event.target.value = "";
+                      if (file) void uploadMediaFile("hero.video", file);
                     }}
                   />
                 </label>
@@ -679,201 +900,155 @@ export function HomeEditor({
                   type="button"
                   onClick={() => void onClearMedia("hero.video")}
                   disabled={mediaBusy !== null || !hero.video}
-                  className={BTN_SECONDARY}
+                  className={BTN_SMALL}
                 >
-                  Kosongkan
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                  Hapus video
                 </button>
-                <label className="ml-1 inline-flex items-center gap-2 text-sm text-slate-600">
-                  <input
-                    type="checkbox"
-                    className="accent-genbi-blue"
-                    checked={hero.videoEnabled}
-                    onChange={(event) =>
-                      updateHero({ videoEnabled: event.target.checked })
-                    }
-                  />
-                  Tampilkan di hero (Simpan untuk menerapkan)
-                </label>
               </div>
+              <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-genbi-blue"
+                  checked={hero.videoEnabled}
+                  onChange={(event) =>
+                    updateHero({ videoEnabled: event.target.checked })
+                  }
+                />
+                Tampilkan video di hero (klik Simpan untuk menerapkan)
+              </label>
             </div>
           </div>
+        </div>
+      </section>
 
-          {mediaMessage && (
-            <p className="mt-3 rounded-2xl border border-genbi-haze bg-genbi-light px-3.5 py-2.5 text-xs leading-relaxed text-genbi-ink">
-              {mediaMessage}
+      {/* 2. TENTANG GENBI */}
+      <section className={`${PANEL} space-y-6 p-6`} aria-labelledby="home-about">
+        <SectionHeader
+          id="home-about"
+          title="2. Tentang GenBI"
+          description="Tiga paragraf narasi pengenalan dan empat foto kolase asimetris. Eyebrow dan judul bagian tetap statis."
+          onPreview={() => setPreviewTarget("about")}
+        />
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div>
+            <label className={LABEL} htmlFor="about-paragraphLead">
+              Paragraf pembuka (lead)
+            </label>
+            <textarea
+              id="about-paragraphLead"
+              value={draft.about?.paragraphLead ?? ""}
+              maxLength={200}
+              rows={3}
+              onChange={(event) =>
+                updateAbout({ paragraphLead: event.target.value })
+              }
+              className={`${FIELD} mt-1.5`}
+            />
+            <p className="mt-1 text-right text-xs tabular-nums text-slate-500">
+              {draft.about?.paragraphLead?.length ?? 0}/200
             </p>
-          )}
-        </div>
-
-        <div className="mt-6 border-t border-genbi-line pt-5">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Tentang GenBI
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            Tiga blok paragraf dan empat gambar kolase (posisi tetap). Eyebrow
-            dan judul bagian tetap statis.
-          </p>
-          <div className="mt-4 space-y-4">
-            <div>
-              <label
-                className="block text-sm font-medium text-slate-700"
-                htmlFor="about-paragraphLead"
-              >
-                Paragraf pembuka (lead)
-              </label>
-              <textarea
-                id="about-paragraphLead"
-                value={draft.about?.paragraphLead ?? ""}
-                maxLength={200}
-                rows={2}
-                onChange={(event) =>
-                  updateAbout({ paragraphLead: event.target.value })
-                }
-                className={`${FIELD} mt-1`}
-              />
-              <p className="mt-1 text-right text-xs text-slate-400">
-                {draft.about?.paragraphLead?.length ?? 0}/200
-              </p>
-            </div>
-            <div>
-              <label
-                className="block text-sm font-medium text-slate-700"
-                htmlFor="about-paragraph"
-              >
-                Paragraf utama
-              </label>
-              <textarea
-                id="about-paragraph"
-                value={draft.about?.paragraph ?? ""}
-                maxLength={2000}
-                rows={4}
-                onChange={(event) =>
-                  updateAbout({ paragraph: event.target.value })
-                }
-                className={`${FIELD} mt-1`}
-              />
-              <p className="mt-1 text-right text-xs text-slate-400">
-                {draft.about?.paragraph?.length ?? 0}/2000
-              </p>
-            </div>
-            <div>
-              <label
-                className="block text-sm font-medium text-slate-700"
-                htmlFor="about-emphasis"
-              >
-                Paragraf penekanan
-              </label>
-              <textarea
-                id="about-emphasis"
-                value={draft.about?.emphasis ?? ""}
-                maxLength={2000}
-                rows={3}
-                onChange={(event) =>
-                  updateAbout({ emphasis: event.target.value })
-                }
-                className={`${FIELD} mt-1`}
-              />
-              <p className="mt-1 text-right text-xs text-slate-400">
-                {draft.about?.emphasis?.length ?? 0}/2000
-              </p>
-            </div>
           </div>
-          <div className="mt-4 space-y-4">
-            {[0, 1, 2, 3].map((index) => {
-              const image = draft.about?.images[index] ?? null;
-              const slot = `about.image.${index + 1}`;
-              return (
-                <div
-                  key={slot}
-                  className="rounded-2xl border border-genbi-line bg-genbi-soft/50 p-3.5"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Gambar {index + 1} (posisi tetap)
-                  </p>
-                  <div className="mt-2 flex items-start gap-3">
-                    {image ? (
-                      <Image
-                        src={sections.about.images[index]?.src ?? image.src}
-                        alt={image.alt}
-                        width={96}
-                        height={64}
-                        className="h-16 w-24 rounded-thumb border border-genbi-line object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-16 w-24 items-center justify-center rounded-thumb border border-dashed border-slate-300 text-xs text-slate-400">
-                        bawaan
-                      </div>
-                    )}
-                    <div className="flex flex-col gap-2">
-                      <label
-                        className={`${BTN_SECONDARY} cursor-pointer ${mediaBusy ? "pointer-events-none opacity-60" : ""}`}
-                      >
-                        {mediaBusy === slot ? "Mengunggah..." : "Ganti gambar"}
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="hidden"
-                          disabled={mediaBusy !== null}
-                          onChange={(event) => {
-                            void onUploadMedia(slot, event.target.files);
-                            event.target.value = "";
-                          }}
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => void onClearMedia(slot)}
-                        disabled={mediaBusy !== null}
-                        className={BTN_SECONDARY}
-                      >
-                        Kosongkan
-                      </button>
-                    </div>
-                  </div>
-                  {image && (
-                    <>
-                      <label
-                        className="mt-2 block text-xs font-medium text-slate-600"
-                        htmlFor={`about-image-alt-${index + 1}`}
-                      >
-                        Alt gambar
-                      </label>
-                      <input
-                        id={`about-image-alt-${index + 1}`}
-                        value={image.alt}
-                        onChange={(event) =>
-                          updateAboutImageAlt(index, event.target.value)
-                        }
-                        className={`${FIELD} mt-1`}
-                      />
-                    </>
-                  )}
-                </div>
-              );
-            })}
+          <div>
+            <label className={LABEL} htmlFor="about-emphasis">
+              Paragraf penekanan
+            </label>
+            <textarea
+              id="about-emphasis"
+              value={draft.about?.emphasis ?? ""}
+              maxLength={2000}
+              rows={3}
+              onChange={(event) =>
+                updateAbout({ emphasis: event.target.value })
+              }
+              className={`${FIELD} mt-1.5`}
+            />
+            <p className="mt-1 text-right text-xs tabular-nums text-slate-500">
+              {draft.about?.emphasis?.length ?? 0}/2000
+            </p>
+          </div>
+          <div className="lg:col-span-2">
+            <label className={LABEL} htmlFor="about-paragraph">
+              Paragraf utama
+            </label>
+            <textarea
+              id="about-paragraph"
+              value={draft.about?.paragraph ?? ""}
+              maxLength={2000}
+              rows={4}
+              onChange={(event) =>
+                updateAbout({ paragraph: event.target.value })
+              }
+              className={`${FIELD} mt-1.5`}
+            />
+            <p className="mt-1 text-right text-xs tabular-nums text-slate-500">
+              {draft.about?.paragraph?.length ?? 0}/2000
+            </p>
           </div>
         </div>
 
-        <div className="mt-6 border-t border-genbi-line pt-5">
-          <h2 className="text-sm font-semibold text-slate-900">Pilar GenBI</h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            Judul, deskripsi, tiga poin, dan gambar tiap kartu. Jumlah kartu,
-            judul bagian, dan deskripsi pengantar tetap statis.
-          </p>
-          <div className="mt-4 space-y-4">
-            {draft.pilar.items.map((item) => {
-              const slot = `pilar.image.${item.position}`;
-              const image = item.image;
-              return (
-                <div
-                  key={item.position}
-                  className="rounded-2xl border border-genbi-line bg-genbi-soft/50 p-3.5"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Kartu {item.position}
-                  </p>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((index) => {
+            const slot = `about.image.${index + 1}` as keyof typeof HOME_IMAGE_ASPECTS;
+            const image = draft.about?.images[index] ?? null;
+            const previewSrc =
+              sections.about.images[index]?.src ?? image?.src ?? "";
+            return (
+              <HomeImageCard
+                key={slot}
+                label={`Foto kolase ${index + 1}`}
+                aspectRatio={HOME_IMAGE_ASPECTS[slot]}
+                previewSrc={previewSrc}
+                isCustom={Boolean(image)}
+                alt={image?.alt ?? sections.about.images[index]?.alt ?? ""}
+                altInputId={`about-image-alt-${index + 1}`}
+                busy={mediaBusy === slot}
+                onSelectFile={(file) =>
+                  openImageCropper(slot, `Tentang GenBI · Foto ${index + 1}`, file)
+                }
+                onAdjust={() =>
+                  openImageCropper(
+                    slot,
+                    `Tentang GenBI · Foto ${index + 1}`,
+                    previewSrc,
+                  )
+                }
+                onClear={() => void onClearMedia(slot)}
+                onAltChange={(alt) => updateAboutImageAlt(index, alt)}
+              />
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 3. PILAR GENBI */}
+      <section className={`${PANEL} space-y-6 p-6`} aria-labelledby="home-pilar">
+        <SectionHeader
+          id="home-pilar"
+          title="3. Pilar GenBI"
+          description="Judul, deskripsi, tiga poin, dan gambar untuk tiga kartu peran utama (Front-liners, Agent of Change, Future Leaders)."
+          onPreview={() => setPreviewTarget("pilar")}
+        />
+
+        <div className="grid gap-5 lg:grid-cols-3">
+          {draft.pilar.items.map((item) => {
+            const slot = `pilar.image.${item.position}` as keyof typeof HOME_IMAGE_ASPECTS;
+            const image = item.image;
+            const previewSrc =
+              sections.pilar.items[item.position - 1]?.image ?? image?.src ?? "";
+            return (
+              <div
+                key={item.position}
+                className="flex flex-col space-y-4 rounded-2xl border border-genbi-line bg-white p-5"
+              >
+                <p className="text-xs font-bold uppercase tracking-wider text-genbi-blue">
+                  Kartu {item.position}
+                </p>
+
+                <div>
                   <label
-                    className="mt-2 block text-sm font-medium text-slate-700"
+                    className={LABEL}
                     htmlFor={`pilar-title-${item.position}`}
                   >
                     Judul kartu
@@ -889,8 +1064,11 @@ export function HomeEditor({
                     }
                     className={`${FIELD} mt-1`}
                   />
+                </div>
+
+                <div>
                   <label
-                    className="mt-2 block text-sm font-medium text-slate-700"
+                    className={LABEL}
                     htmlFor={`pilar-description-${item.position}`}
                   >
                     Deskripsi
@@ -907,15 +1085,18 @@ export function HomeEditor({
                     }
                     className={`${FIELD} mt-1`}
                   />
-                  <p className="mt-2 text-xs font-medium text-slate-600">
-                    Poin (tiga)
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-slate-700">
+                    Poin utama (3)
                   </p>
                   {[0, 1, 2].map((pointIndex) => (
                     <label
                       key={pointIndex}
-                      className="mt-1 flex items-center gap-2 text-sm text-slate-700"
+                      className="flex items-center gap-2 text-sm text-slate-700"
                     >
-                      <span className="w-4 shrink-0 text-right text-xs text-slate-400">
+                      <span className="w-4 shrink-0 text-right text-xs font-semibold tabular-nums text-slate-500">
                         {pointIndex + 1}.
                       </span>
                       <input
@@ -933,97 +1114,69 @@ export function HomeEditor({
                       />
                     </label>
                   ))}
-                  <div className="mt-3 flex items-start gap-3">
-                    {image ? (
-                      <Image
-                        src={
-                          sections.pilar.items[item.position - 1]?.image ??
-                          image.src
-                        }
-                        alt={image.alt}
-                        width={96}
-                        height={64}
-                        className="h-16 w-24 rounded-thumb border border-genbi-line object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-16 w-24 items-center justify-center rounded-thumb border border-dashed border-slate-300 text-xs text-slate-400">
-                        bawaan
-                      </div>
-                    )}
-                    <div className="flex flex-col gap-2">
-                      <label
-                        className={`${BTN_SECONDARY} cursor-pointer ${mediaBusy ? "pointer-events-none opacity-60" : ""}`}
-                      >
-                        {mediaBusy === slot ? "Mengunggah..." : "Ganti gambar"}
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="hidden"
-                          disabled={mediaBusy !== null}
-                          onChange={(event) => {
-                            void onUploadMedia(slot, event.target.files);
-                            event.target.value = "";
-                          }}
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => void onClearMedia(slot)}
-                        disabled={mediaBusy !== null}
-                        className={BTN_SECONDARY}
-                      >
-                        Kosongkan
-                      </button>
-                    </div>
-                  </div>
-                  {image && (
-                    <>
-                      <label
-                        className="mt-2 block text-xs font-medium text-slate-600"
-                        htmlFor={`pilar-image-alt-${item.position}`}
-                      >
-                        Alt gambar
-                      </label>
-                      <input
-                        id={`pilar-image-alt-${item.position}`}
-                        value={image.alt}
-                        onChange={(event) =>
-                          updatePilarImageAlt(item.position, event.target.value)
-                        }
-                        className={`${FIELD} mt-1`}
-                      />
-                    </>
-                  )}
                 </div>
-              );
-            })}
-          </div>
-        </div>
 
-        <div className="mt-6 border-t border-genbi-line pt-5">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Sejarah Perjalanan
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            Hanya judul dan deskripsi milestone yang dapat diubah; tahun dan
-            judul section tetap statis.
-          </p>
-          <div className="mt-4 space-y-4">
-            {draft.story.milestones.map((milestone, index) => {
-              const year = sections.story.milestones[index]?.year ?? "";
-              return (
-                <div
-                  key={milestone.position}
-                  className="rounded-2xl border border-genbi-line bg-genbi-soft/50 p-3.5"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Tahun {year} (statis)
-                  </p>
+                <div className="mt-auto pt-2">
+                  <HomeImageCard
+                    label={`Foto kartu ${item.position}`}
+                    aspectRatio={HOME_IMAGE_ASPECTS[slot]}
+                    previewSrc={previewSrc}
+                    isCustom={Boolean(image)}
+                    alt={image?.alt ?? ""}
+                    altInputId={`pilar-image-alt-${item.position}`}
+                    busy={mediaBusy === slot}
+                    onSelectFile={(file) =>
+                      openImageCropper(
+                        slot,
+                        `Pilar GenBI · Kartu ${item.position}`,
+                        file,
+                      )
+                    }
+                    onAdjust={() =>
+                      openImageCropper(
+                        slot,
+                        `Pilar GenBI · Kartu ${item.position}`,
+                        previewSrc,
+                      )
+                    }
+                    onClear={() => void onClearMedia(slot)}
+                    onAltChange={(alt) =>
+                      updatePilarImageAlt(item.position, alt)
+                    }
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. SEJARAH PERJALANAN */}
+      <section className={`${PANEL} space-y-6 p-6`} aria-labelledby="home-story">
+        <SectionHeader
+          id="home-story"
+          title="4. Sejarah Perjalanan"
+          description="Judul dan deskripsi empat milestone timeline vertikal. Tahun dan judul bagian tetap statis."
+          onPreview={() => setPreviewTarget("story")}
+        />
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {draft.story.milestones.map((milestone, index) => {
+            const year = sections.story.milestones[index]?.year ?? "";
+            return (
+              <div
+                key={milestone.position}
+                className="space-y-3 rounded-2xl border border-genbi-line bg-genbi-soft/50 p-4"
+              >
+                <p className="font-heading text-xs font-bold uppercase tracking-wider tabular-nums text-genbi-blue">
+                  Tahun {year} (statis)
+                </p>
+                <div>
                   <label
-                    className="mt-2 block text-sm font-medium text-slate-700"
+                    className={LABEL}
                     htmlFor={`story-title-${milestone.position}`}
                   >
-                    Judul
+                    Judul milestone
                   </label>
                   <input
                     id={`story-title-${milestone.position}`}
@@ -1035,8 +1188,10 @@ export function HomeEditor({
                     }
                     className={`${FIELD} mt-1`}
                   />
+                </div>
+                <div>
                   <label
-                    className="mt-2 block text-sm font-medium text-slate-700"
+                    className={LABEL}
                     htmlFor={`story-description-${milestone.position}`}
                   >
                     Deskripsi
@@ -1053,96 +1208,40 @@ export function HomeEditor({
                     className={`${FIELD} mt-1`}
                   />
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {message && (
-          <p className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-relaxed text-red-700">
-            {message}
-          </p>
-        )}
-
-        <div className="mt-6 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={
-              !heroValid ||
-              !aboutValid ||
-              !pilarValid ||
-              !storyValid ||
-              !dirty ||
-              status === "saving"
-            }
-            className={BTN_PRIMARY}
-          >
-            {status === "saving" && (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            )}
-            {status === "saving" ? "Menyimpan..." : "Simpan"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setDraft(saved);
-              setStatus("idle");
-              setMessage(null);
-            }}
-            disabled={!dirty || status === "saving"}
-            className={BTN_SECONDARY}
-          >
-            Batalkan perubahan
-          </button>
-        </div>
-        <p className="mt-3 text-xs text-slate-500">
-          {status === "saved" && !dirty
-            ? "Tersimpan dan sudah tayang di beranda publik."
-            : dirty
-              ? "Ada perubahan yang belum disimpan, belum terlihat di situs publik."
-              : "Tidak ada perubahan."}
-        </p>
-      </aside>
-
-      {/* --- PRATINJAU (KOMPONEN ASLI) --- */}
-      <section className="min-w-0">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Pratinjau Beranda
-          </h2>
-          <span className="text-xs text-slate-400">
-            tampilan draft, geser horizontal bila perlu
-          </span>
-        </div>
-        {/*
-          Komposisi mengikuti urutan Beranda apa adanya. Pembungkus pertama
-          memberi contain untuk elemen `fixed` (navbar) lewat transform, supaya
-          pratinjau tidak menutupi antarmuka CMS. Pratinjau memanjang mengikuti
-          tinggi halaman (tanpa batas tinggi) dan hanya menggulir horizontal
-          untuk lebar 1280px.
-        */}
-        <div className="overflow-x-auto rounded-2xl border border-genbi-line bg-white">
-          <div className="min-w-[1280px]">
-            <div className="relative" style={{ transform: "translateZ(0)" }}>
-              <div className="min-h-screen bg-white font-sans selection:bg-genbi-haze selection:text-slate-900">
-                <Navbar />
-                <main className="flex-1">
-                  <Hero content={sections.hero} />
-                  <About content={sections.about} />
-                  <Mitra commissariats={commissariats} />
-                  <Pilar content={sections.pilar} />
-                  <Story content={sections.story} />
-                  <Portal />
-                  <News initialNews={news} />
-                  <FAQ faqs={faqs} />
-                </main>
-                <Footer />
               </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </section>
+
+      <SectionPreviewModal
+        open={previewTarget !== null}
+        title={previewTitle}
+        onClose={() => setPreviewTarget(null)}
+      >
+        {previewTarget === "hero" && <Hero content={sections.hero} />}
+        {previewTarget === "about" && <About content={sections.about} />}
+        {previewTarget === "pilar" && <Pilar content={sections.pilar} />}
+        {previewTarget === "story" && <Story content={sections.story} />}
+        {previewTarget === "full" && (
+          <div className="min-h-screen bg-white">
+            <Navbar />
+            <main className="flex-1">
+              <Hero content={sections.hero} />
+              <About content={sections.about} />
+              <Mitra commissariats={commissariats} />
+              <Pilar content={sections.pilar} />
+              <Story content={sections.story} />
+              <Portal />
+              <News initialNews={news} />
+              <FAQ faqs={faqs} />
+            </main>
+            <Footer />
+          </div>
+        )}
+      </SectionPreviewModal>
+
+      <ImageCropModal request={cropRequest} />
     </div>
   );
 }
