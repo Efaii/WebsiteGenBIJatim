@@ -149,34 +149,32 @@ export function ProfilHighlights({
             data-highlight-card
             className={`relative z-10 rounded-t-feature rounded-bl-feature px-6 py-10 shadow-[0_16px_40px_rgba(15,48,105,0.10)] md:px-10 md:py-12 lg:px-14 lg:py-14 ${CARD_SURFACE}`}
           >
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
-              {/* Kiri: judul, lalu kolase foto asimetris (2 baris utk 4 foto, 3 baris utk 5-6 foto). */}
-              <div>
-                <h2 className="font-heading text-[1.75rem] font-bold tracking-tight text-genbi-ink md:text-[2rem]">
-                  {heading}
-                </h2>
-                <div className={`mt-8 grid grid-cols-12 gap-3 md:mt-10 md:gap-4 ${gridClass}`}>
-                  {visiblePhotos.map((photo, index) => {
-                    const span = spans[index] ?? "col-span-6";
-                    return (
-                      <div
-                        key={`${index}-${photo.src}`}
-                        className={`group relative overflow-hidden rounded-card bg-genbi-light ${span}`}
-                      >
-                        <Image
-                          src={profileMediaSrc(photo.src)}
-                          alt={photo.alt}
-                          fill
-                          sizes={photoSizesFor(span)}
-                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
+            <h2 className="font-heading text-[1.75rem] font-bold tracking-tight text-genbi-ink md:text-[2rem]">
+              {heading}
+            </h2>
+            <div className="mt-8 grid grid-cols-1 gap-10 md:mt-10 lg:grid-cols-2 lg:items-start lg:gap-14">
+              {/* Kiri: kolase foto asimetris (2 baris utk 4 foto, 3 baris utk 5-6 foto). */}
+              <div className={`grid grid-cols-12 gap-3 md:gap-4 ${gridClass}`}>
+                {visiblePhotos.map((photo, index) => {
+                  const span = spans[index] ?? "col-span-6";
+                  return (
+                    <div
+                      key={`${index}-${photo.src}`}
+                      className={`group relative overflow-hidden rounded-card bg-genbi-light ${span}`}
+                    >
+                      <Image
+                        src={profileMediaSrc(photo.src)}
+                        alt={photo.alt}
+                        fill
+                        sizes={photoSizesFor(span)}
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+                      />
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Kanan: accordion mulai dari atas panel, sejajar judul. */}
+              {/* Kanan: accordion sejajar puncak kolase foto supaya dasar kedua kolom seimbang. */}
               <ul>
                 {items.map((item, index) => {
                   const open = index === openIndex;

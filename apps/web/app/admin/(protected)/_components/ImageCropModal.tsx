@@ -357,7 +357,7 @@ function ImageCropDialog({ request }: { request: ImageCropRequest }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -365,8 +365,8 @@ function ImageCropDialog({ request }: { request: ImageCropRequest }) {
         if (event.target === event.currentTarget && !submitting) request.onCancel();
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-card border border-genbi-line bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-genbi-line px-5 py-4 md:px-6">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-card border border-genbi-line bg-white shadow-[0_24px_64px_-20px_rgba(15,48,105,0.35)]">
+        <div className="relative z-10 flex items-start justify-between gap-4 border-b border-genbi-line bg-white px-5 py-4 md:px-6">
           <div className="min-w-0">
             <h2
               id={titleId}
@@ -393,7 +393,7 @@ function ImageCropDialog({ request }: { request: ImageCropRequest }) {
 
         <div
           ref={stageWrapRef}
-          className="flex flex-1 flex-col items-center justify-center bg-slate-900 px-4 py-5"
+          className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-genbi-soft px-4 py-6"
         >
           {error ? (
             <div className="max-w-md rounded-thumb border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -415,7 +415,7 @@ function ImageCropDialog({ request }: { request: ImageCropRequest }) {
                 setClampedZoom(zoom + (event.deltaY < 0 ? 0.12 : -0.12));
               }}
               style={{ width: frame.width, height: frame.height }}
-              className="relative touch-none select-none overflow-hidden rounded-thumb bg-slate-800 ring-2 ring-white/90 shadow-[0_0_0_9999px_rgba(15,23,42,0.52)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-genbi-yellow cursor-grab active:cursor-grabbing"
+              className="relative cursor-grab touch-none select-none overflow-hidden rounded-card bg-white ring-2 ring-genbi-blue shadow-[0_14px_34px_-14px_rgba(15,48,105,0.32)] active:cursor-grabbing focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-genbi-blue/40"
             >
               {objectUrl && (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -446,37 +446,37 @@ function ImageCropDialog({ request }: { request: ImageCropRequest }) {
                 />
               )}
 
-              {/* Garis bantu rule-of-thirds agar posisi wajah/horizon mudah ditakar. */}
+              {/* Garis bantu rule-of-thirds dengan kontras lembut agar terbaca di foto terang maupun gelap. */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3"
               >
-                <span className="border-b border-r border-white/30" />
-                <span className="border-b border-r border-white/30" />
-                <span className="border-b border-white/30" />
-                <span className="border-b border-r border-white/30" />
-                <span className="border-b border-r border-white/30" />
-                <span className="border-b border-white/30" />
-                <span className="border-r border-white/30" />
-                <span className="border-r border-white/30" />
+                <span className="border-b border-r border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
+                <span className="border-b border-r border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
+                <span className="border-b border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
+                <span className="border-b border-r border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
+                <span className="border-b border-r border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
+                <span className="border-b border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
+                <span className="border-r border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
+                <span className="border-r border-white/60 shadow-[inset_0_0_0_0.5px_rgba(15,23,42,0.12)]" />
                 <span />
               </div>
 
               {loading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-900/70 text-white">
+                <div className="absolute inset-0 flex items-center justify-center bg-white/80 text-genbi-blue">
                   <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
                 </div>
               )}
             </div>
           )}
 
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-300">
-            <Move className="h-3.5 w-3.5" aria-hidden />
+          <p className="mt-3.5 flex items-center gap-1.5 text-xs font-medium text-slate-600">
+            <Move className="h-3.5 w-3.5 text-genbi-blue" aria-hidden />
             Seret gambar untuk mengatur fokus · gulir roda mouse untuk zoom
           </p>
         </div>
 
-        <div className="space-y-4 border-t border-genbi-line bg-white px-5 py-4 md:px-6">
+        <div className="relative z-10 space-y-4 border-t border-genbi-line bg-white px-5 py-4 md:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <label
               htmlFor={zoomId}

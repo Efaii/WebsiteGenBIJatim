@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Crop, Eye, Loader2, RotateCcw, Save, Trash2, Upload } from "lucide-react";
-import { useMemo, useState } from "react";
+import { CheckCircle2, Crop, Eye, Loader2, RotateCcw, Save, Trash2, Upload } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Hero } from "@/components/home/Hero";
@@ -27,6 +27,10 @@ import {
 import type { PublicNewsSummary } from "@/lib/services/news.service";
 import type { CommissariatItem, FAQItem } from "@/types/home.types";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FIELD, LABEL, PANEL } from "../../ui";
+import {
+  EditorToast,
+  type ToastState,
+} from "../_components/EditorToast";
 import {
   ImageCropModal,
   type ImageCropRequest,
@@ -285,8 +289,15 @@ export function HomeEditor({
   const [message, setMessage] = useState<string | null>(null);
   const [mediaBusy, setMediaBusy] = useState<string | null>(null);
   const [mediaMessage, setMediaMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState>(null);
   const [previewTarget, setPreviewTarget] = useState<HomePreviewTarget>(null);
   const [cropRequest, setCropRequest] = useState<ImageCropRequest | null>(null);
+
+  useEffect(() => {
+    if (!toast || toast.tone === "loading" || toast.tone === "error") return;
+    const timer = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   const hero = draft.hero ?? EMPTY_HERO;
   const poster = hero.poster;
@@ -506,18 +517,25 @@ export function HomeEditor({
   const uploadMediaFile = async (slot: string, file: File) => {
     setMediaBusy(slot);
     setMediaMessage(null);
+    setToast({
+      tone: "loading",
+      title: "Mengunggah media Beranda…",
+    });
     try {
       const updated = await uploadHomeMedia(slot, file);
       applyMediaResponse(updated);
-      setMediaMessage(
+      const info =
         slot === "hero.poster"
           ? "Poster tersimpan dan sudah tayang di Beranda."
           : slot === "hero.video"
             ? 'Video tersimpan. Aktifkan "Tampilkan di hero" lalu Simpan untuk menayangkannya.'
-            : "Gambar tersimpan dan sudah tayang di Beranda.",
-      );
+            : "Gambar tersimpan dan sudah tayang di Beranda.";
+      setMediaMessage(info);
+      setToast({ tone: "success", title: "Media berhasil disimpan", detail: info });
     } catch (error) {
-      setMediaMessage(extractErrorMessage(error));
+      const detail = extractErrorMessage(error);
+      setMediaMessage(detail);
+      setToast({ tone: "error", title: "Gagal mengunggah media", detail });
     } finally {
       setMediaBusy(null);
     }
@@ -567,6 +585,11 @@ export function HomeEditor({
   const onSave = async () => {
     setStatus("saving");
     setMessage(null);
+    setToast({
+      tone: "loading",
+      title: "Menyimpan perubahan Beranda…",
+      detail: "Mengirim perubahan ke server.",
+    });
     try {
       const posterAlt = poster?.alt ?? "";
       const savedPosterAlt = saved.hero?.poster?.alt ?? "";
@@ -637,9 +660,20 @@ export function HomeEditor({
       setDraft(withStaticSlots(updated));
       setSaved(withStaticSlots(updated));
       setStatus("saved");
+      setToast({
+        tone: "success",
+        title: "Beranda berhasil disimpan",
+        detail: "Perubahan sudah tayang di halaman publik.",
+      });
     } catch (error) {
+      const detail = extractErrorMessage(error);
       setStatus("error");
-      setMessage(extractErrorMessage(error));
+      setMessage(detail);
+      setToast({
+        tone: "error",
+        title: "Gagal menyimpan Beranda",
+        detail,
+      });
     }
   };
 
@@ -700,19 +734,33 @@ export function HomeEditor({
             <span
               role="status"
               aria-live="polite"
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                status === "saved" && !dirty
-                  ? "bg-emerald-50 text-emerald-700"
-                  : dirty
-                    ? "bg-amber-50 text-amber-800"
-                    : "bg-slate-100 text-slate-600"
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                status === "saving"
+                  ? "bg-genbi-light text-genbi-blue"
+                  : status === "saved" && !dirty
+                    ? "bg-emerald-50 text-emerald-700"
+                    : status === "error"
+                      ? "bg-red-50 text-red-700"
+                      : dirty
+                        ? "bg-amber-50 text-amber-800"
+                        : "bg-slate-100 text-slate-600"
               }`}
             >
-              {status === "saved" && !dirty
-                ? "Tersimpan"
-                : dirty
-                  ? "Belum disimpan"
-                  : "Tidak ada perubahan"}
+              {status === "saving" && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+              )}
+              {status === "saved" && !dirty && (
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+              )}
+              {status === "saving"
+                ? "Menyimpan…"
+                : status === "saved" && !dirty
+                  ? "Tersimpan"
+                  : status === "error"
+                    ? "Gagal disimpan"
+                    : dirty
+                      ? "Belum disimpan"
+                      : "Tidak ada perubahan"}
             </span>
           </div>
 
@@ -1242,6 +1290,7 @@ export function HomeEditor({
       </SectionPreviewModal>
 
       <ImageCropModal request={cropRequest} />
+      <EditorToast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

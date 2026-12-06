@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  CheckCircle2,
   Crop,
   ExternalLink,
   Eye,
@@ -56,6 +57,10 @@ import {
   LABEL,
   PANEL,
 } from "../../ui";
+import {
+  EditorToast,
+  type ToastState,
+} from "../_components/EditorToast";
 import {
   ImageCropModal,
   type ImageCropRequest,
@@ -379,9 +384,11 @@ export function ProfileEditor({
     toDraft(initialContent),
   );
   const [busy, setBusy] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [errors, setErrors] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [message, setMessage] = useState("");
+  const [toast, setToast] = useState<ToastState>(null);
   const [previewTarget, setPreviewTarget] =
     useState<ProfilePreviewTarget>(null);
   const [cropRequest, setCropRequest] = useState<ImageCropRequest | null>(null);
@@ -393,6 +400,12 @@ export function ProfileEditor({
   ).length;
 
   useEffect(() => {
+    if (!toast || toast.tone === "loading" || toast.tone === "error") return;
+    const timer = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -402,7 +415,9 @@ export function ProfileEditor({
   }, [dirty]);
 
   useEffect(() => {
-    if (errors.length) errorSummary.current?.focus();
+    if (!errors.length) return;
+    errorSummary.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    errorSummary.current?.focus();
   }, [errors]);
 
   const update = (change: (content: ProfileContent) => void) => {
@@ -411,15 +426,18 @@ export function ProfileEditor({
       change(next);
       return next;
     });
+    setSaveState("idle");
     setMessage("");
   };
 
   const reset = () => {
     if (dirty && !window.confirm("Buang perubahan yang belum disimpan?")) return;
     setDraft(saved ? structuredClone(saved) : blank());
+    setSaveState("idle");
     setErrors([]);
     setSubmitted(false);
     setMessage("");
+    setToast(null);
   };
 
   const choosePeriod = async (nextPeriod: string) => {
@@ -465,8 +483,15 @@ export function ProfileEditor({
       setMessage(
         "Foto masuk pratinjau. Klik Simpan untuk menampilkannya di halaman publik.",
       );
+      setToast({
+        tone: "info",
+        title: "Foto masuk pratinjau",
+        detail: `Klik Simpan Profil ${period} untuk menayangkannya di halaman publik.`,
+      });
     } catch (error) {
-      setErrors([errorText(error)]);
+      const detail = errorText(error);
+      setErrors([detail]);
+      setToast({ tone: "error", title: "Gagal mengunggah foto", detail });
     } finally {
       setBusy(false);
     }
@@ -515,11 +540,24 @@ export function ProfileEditor({
       }
     }
     if (problems.length) {
+      setSaveState("error");
       setErrors(problems);
+      setToast({
+        tone: "error",
+        title: "Perubahan belum dapat disimpan",
+        detail: `${problems.length} bidang perlu dilengkapi. Lihat daftar galat di atas.`,
+      });
+      errorSummary.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     setBusy(true);
+    setSaveState("saving");
     setErrors([]);
+    setToast({
+      tone: "loading",
+      title: `Menyimpan Profil ${period}…`,
+      detail: "Mengirim perubahan ke server.",
+    });
     try {
       const payload = profileContentSchema.parse(
         prepareProfileContentForSave(draft),
@@ -530,9 +568,22 @@ export function ProfileEditor({
       setSaved(normalized);
       setDraft(normalized);
       setSubmitted(false);
+      setSaveState("saved");
       setMessage(`Profil ${period} berhasil disimpan dan sudah tampil publik.`);
+      setToast({
+        tone: "success",
+        title: `Profil ${period} berhasil disimpan`,
+        detail: "Perubahan sudah tayang di halaman publik.",
+      });
     } catch (error) {
-      setErrors([`Tidak ada yang tersimpan. ${errorText(error)}`]);
+      const detail = errorText(error);
+      setSaveState("error");
+      setErrors([`Tidak ada yang tersimpan. ${detail}`]);
+      setToast({
+        tone: "error",
+        title: "Tidak ada yang tersimpan",
+        detail,
+      });
     } finally {
       setBusy(false);
     }
@@ -641,6 +692,7 @@ export function ProfileEditor({
       </header>
 
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void save();
@@ -684,13 +736,33 @@ export function ProfileEditor({
               <span
                 role="status"
                 aria-live="polite"
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  dirty
-                    ? "bg-amber-50 text-amber-800"
-                    : "bg-slate-100 text-slate-600"
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  saveState === "saving"
+                    ? "bg-genbi-light text-genbi-blue"
+                    : saveState === "saved" && !dirty
+                      ? "bg-emerald-50 text-emerald-700"
+                      : saveState === "error"
+                        ? "bg-red-50 text-red-700"
+                        : dirty
+                          ? "bg-amber-50 text-amber-800"
+                          : "bg-slate-100 text-slate-600"
                 }`}
               >
-                {dirty ? "Ada perubahan belum disimpan" : "Tidak ada perubahan"}
+                {saveState === "saving" && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                )}
+                {saveState === "saved" && !dirty && (
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                )}
+                {saveState === "saving"
+                  ? "Menyimpan…"
+                  : saveState === "saved" && !dirty
+                    ? "Tersimpan"
+                    : saveState === "error"
+                      ? "Gagal disimpan"
+                      : dirty
+                        ? "Ada perubahan belum disimpan"
+                        : "Tidak ada perubahan"}
               </span>
             </div>
 
@@ -1298,6 +1370,7 @@ export function ProfileEditor({
       </SectionPreviewModal>
 
       <ImageCropModal request={cropRequest} />
+      <EditorToast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }
