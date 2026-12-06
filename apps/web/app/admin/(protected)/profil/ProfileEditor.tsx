@@ -16,6 +16,22 @@ import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FIELD, LABEL, PANEL, FILE_INPUT 
 
 type Props = { periods: string[]; initialPeriod: string; initialContent: ProfileContent | null };
 const blank = () => profileContentSchema.parse(makeBlankProfileContent());
+
+/**
+ * Nama label bagian dalam bahasa manusia, untuk pesan galat.
+ *
+ * Memakai nama kunci mentah (`structureDescription`) membuat pesan tidak bisa
+ * ditindaklanjuti: pengguna tidak tahu bagian mana yang dimaksud.
+ */
+const LABEL_NAMES: Record<string, string> = {
+  visionMission: "judul bagian visi/misi",
+  vision: "label visi",
+  mission: "label misi",
+  activities: "judul bagian kegiatan",
+  structure: "judul bagian struktur",
+  structureDescription: "keterangan struktur",
+};
+
 const errorText = (error: unknown) => {
   if (typeof error === "object" && error !== null && "response" in error) {
     const response = error.response as { data?: { error?: { message?: string } } };
@@ -25,6 +41,7 @@ const errorText = (error: unknown) => {
 };
 const errorAnchor = (message: string) => {
   if (/hero|aksen|label periode|periodLabel/i.test(message)) return "#profile-hero-edit";
+  if (/struktur|structure/i.test(message)) return "#profile-structure-edit";
   if (/\bvision|\bvisi\b|\bmisi\b|\bmission|foto utama|mainImage/i.test(message)) return "#profile-vision-edit";
   if (/kegiatan|activities|highlight|kutipan|quote/i.test(message)) return "#profile-activities-edit";
   if (/cerita|story|paragraf/i.test(message)) return "#profile-story-edit";
@@ -118,15 +135,30 @@ export function ProfileEditor({ periods, initialPeriod, initialContent }: Props)
   };
   const save = async () => {
     setSubmitted(true); setMessage("");
+    /*
+     * Galat validasi dikumpulkan dalam SATU daftar supaya pesannya bisa
+     * ditelusuri. Sebelumnya pesan "Label ... wajib diisi" hanya menyebut nama
+     * kunci mentah (mis. `structureDescription`), padahal tidak ada input untuk
+     * field itu di form — pengguna melihat galat yang mustahil diperbaiki.
+     */
     const problems = validateProfileContent(draft);
-    for (const [key, value] of Object.entries(draft.labels)) if (!value.trim()) problems.push(`Label ${key} wajib diisi.`);
+    for (const [key, value] of Object.entries(draft.labels)) {
+      if (!value.trim()) problems.push(`Label bagian "${LABEL_NAMES[key] ?? key}" wajib diisi.`);
+    }
     if (problems.length) { setErrors(problems); return; }
     setBusy(true); setErrors([]);
     try {
       const result = await saveProfileContent(period, draft);
       if (!result.content) throw new Error("Respons simpan tidak berisi konten.");
       setSaved(result.content); setDraft(result.content); setSubmitted(false); setMessage(`Profil ${period} berhasil disimpan dan sudah tampil publik.`);
-    } catch (error) { setErrors([errorText(error)]); }
+    } catch (error) {
+      /*
+       * Galat jaringan/sesi juga wajib terbaca: beri awalan yang menegaskan
+       * tidak ada yang tersimpan, agar tidak disalahartikan sebagai "simpan
+       * berhasil tetapi tampilan tidak berubah".
+       */
+      setErrors([`Tidak ada yang tersimpan. ${errorText(error)}`]);
+    }
     finally { setBusy(false); }
   };
   const photos = (items: ProfileMedia[], group: string, edit: (content: ProfileContent) => ProfileMedia[]) => <div className="grid gap-4 sm:grid-cols-2">
@@ -173,6 +205,17 @@ export function ProfileEditor({ periods, initialPeriod, initialContent }: Props)
               <button type="button" className={BTN_SMALL} disabled={draft.highlights.length >= 12} onClick={() => update(c => { c.highlights.push({ title: "", summary: "" }); })}><Plus size={15} aria-hidden /> Tambah kegiatan</button>
               {photos(draft.highlightPhotos, "Foto kegiatan", c => c.highlightPhotos)}
               <TextField label="Kutipan" value={draft.quote} multiline max={600} invalid={submitted} onChange={value => update(c => { c.quote = value; })} />
+            </section>
+            {/*
+              Label bagian struktur sebelumnya TIDAK punya input sama sekali
+              padahal divalidasi API, jadi tampil di halaman publik tetapi tidak
+              bisa diubah dari CMS. Poster/divisi tetap statis sesuai ADR dan
+              `docs/cms-profil.md`; hanya labelnya yang dibuka di sini.
+            */}
+            <section className={`${PANEL} space-y-5 p-5`} aria-labelledby="profile-structure-edit"><h2 id="profile-structure-edit" tabIndex={-1} className="scroll-mt-24 text-lg font-semibold text-genbi-ink">Struktur organisasi</h2>
+              <TextField label="Judul bagian struktur" value={draft.labels.structure} max={160} invalid={submitted} onChange={value => update(c => { c.labels.structure = value; })} />
+              <TextField label="Keterangan struktur" value={draft.labels.structureDescription} multiline max={400} invalid={submitted} onChange={value => update(c => { c.labels.structureDescription = value; })} />
+              <p className="text-xs leading-relaxed text-slate-500">Poster struktur dan judul divisi dikelola di luar CMS (berkas statis), jadi tidak muncul di sini.</p>
             </section>
             <section className={`${PANEL} space-y-5 p-5`} aria-labelledby="profile-story-edit"><h2 id="profile-story-edit" tabIndex={-1} className="scroll-mt-24 text-lg font-semibold text-genbi-ink">Cerita & kolase</h2>
               <TextField label="Judul cerita" value={draft.story.title} max={120} invalid={submitted} onChange={value => update(c => { c.story.title = value; })} />
