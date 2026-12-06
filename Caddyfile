@@ -28,6 +28,17 @@ http://{$SITE_DOMAIN} {
 		max_size 55MB
 	}
 
+	@http_forwarded header X-Forwarded-Proto http
+	redir @http_forwarded https://{$SITE_DOMAIN}{uri} permanent
+
+	@assets path /assets/*
+	handle @assets {
+		reverse_proxy web:3000 {
+			import proxy_retry
+			header_down Cache-Control "public, max-age=604800, stale-while-revalidate=2592000"
+		}
+	}
+
 	@proker_hashed path_regexp ^/uploads/proker/.*/[0-9a-f]{64}\.webp$
 	handle @proker_hashed {
 		reverse_proxy web:3000 {
