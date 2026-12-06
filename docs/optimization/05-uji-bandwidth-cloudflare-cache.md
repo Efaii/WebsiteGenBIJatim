@@ -270,9 +270,9 @@ node scripts/bandwidth-test/harness/harness.mjs \
   --label before --out /tmp/before.json
 
 # 3. Instrumen origin (di VPS) + time series
-scp -i ~/.ssh/id_ed25519_genbijatim scripts/bandwidth-test/vps/*.sh root@43.156.68.148:/tmp/bwtest/
-ssh root@43.156.68.148 '/tmp/bwtest/run-sampler.sh --watch 60 --interval 1 --threshold 15 --label before'
-ssh root@43.156.68.148 '/tmp/bwtest/validate.sh --fetches 10'   # validasi instrumen: 4,80%
+scp -i ~/.ssh/<ssh-key> scripts/bandwidth-test/vps/*.sh user@<vps-host>:/tmp/bwtest/
+ssh user@<vps-host> '/tmp/bwtest/run-sampler.sh --watch 60 --interval 1 --threshold 15 --label before'
+ssh user@<vps-host> '/tmp/bwtest/validate.sh --fetches 10'   # validasi instrumen: 4,80%
 
 # 4. Audit cache Cloudflare (BEFORE)
 node scripts/bandwidth-test/edge/cf-audit.mjs https://genbijatim.codebyreno.my.id

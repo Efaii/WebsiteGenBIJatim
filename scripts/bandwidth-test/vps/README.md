@@ -3,7 +3,7 @@
 Ground-truth measurement of **how many bytes the VPS origin pushes toward Cloudflare's
 edge** — the traffic that competes for the ~20 Mbps VPS uplink.
 
-These scripts run **on the VPS** (`ssh -i ~/.ssh/id_ed25519_genbijatim root@43.156.68.148`).
+These scripts run **on the VPS** (`ssh -i ~/.ssh/<ssh-key> user@<vps-host>`).
 They are read-only observers: they never modify, restart, or reconfigure the production
 containers. The only thing they write is JSON/TSV output.
 
@@ -59,9 +59,9 @@ origin_ingress_bytes = tx_delta(cloudflared_veth)   # responses from the edge ba
 
 ```bash
 # 0) copy the scripts to the VPS (once)
-scp -i ~/.ssh/id_ed25519_genbijatim scripts/bandwidth-test/vps/*.sh \
-    root@43.156.68.148:/tmp/bwtest/
-ssh -i ~/.ssh/id_ed25519_genbijatim root@43.156.68.148 'chmod +x /tmp/bwtest/*.sh'
+scp -i ~/.ssh/<ssh-key> scripts/bandwidth-test/vps/*.sh \
+    user@<vps-host>:/tmp/bwtest/
+ssh -i ~/.ssh/<ssh-key> user@<vps-host> 'chmod +x /tmp/bwtest/*.sh'
 ```
 
 ```bash

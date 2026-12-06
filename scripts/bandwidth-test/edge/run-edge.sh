@@ -33,8 +33,8 @@
 
 set -euo pipefail
 
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519_genbijatim}"
-VPS="${VPS:-root@43.156.68.148}"
+SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
+VPS="${VPS:-user@<vps-host>}"
 NETWORK="${NETWORK:-genbi-jatim_private}"
 CONTAINER="${CONTAINER:-edge-emulator}"
 SITE_DOMAIN="${SITE_DOMAIN:-genbijatim.codebyreno.my.id}"

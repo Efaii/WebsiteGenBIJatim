@@ -42,8 +42,8 @@
 # ============================================================================
 set -uo pipefail
 
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519_genbijatim}"
-VPS="${VPS:-root@43.156.68.148}"
+SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
+VPS="${VPS:-user@<vps-host>}"
 HOST_HDR="${HOST_HDR:-genbijatim.codebyreno.my.id}"
 NET="${NET:-genbi-jatim_private}"
 CURL_IMAGE="${CURL_IMAGE:-curlimages/curl:8.11.1}"

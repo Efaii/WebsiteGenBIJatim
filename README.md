@@ -5,13 +5,13 @@
 <h1 align="center">GenBI Jatim — Platform Digital</h1>
 
 <p align="center">
-  Platform web resmi Generasi Baru Indonesia (GenBI) Koordinator Komisariat Jawa Timur.
+  Platform web resmi Generasi Baru Indonesia (GenBI) Koordinator Komisariat Jawa Timur — <a href="https://genbijatim.com"><strong>genbijatim.com</strong></a>.
   <br />
   Dibangun sebagai monorepo modern dengan <strong>Next.js 16</strong>, <strong>Express.js</strong>, dan <strong>TypeScript</strong>.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-16.1.0-black?logo=next.js" alt="Next.js" />
+  <img src="https://img.shields.io/badge/Next.js-16.4.0-black?logo=next.js" alt="Next.js" />
   <img src="https://img.shields.io/badge/React-19.2-61DAFB?logo=react" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.x-06B6D4?logo=tailwindcss" alt="Tailwind" />

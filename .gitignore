@@ -51,8 +51,9 @@ packages/types/**/*.js
 packages/types/**/*.js.map
 packages/types/**/*.d.ts
 packages/types/**/*.d.ts.map
-!apps/api/dist/**
-!packages/types/dist/**
+apps/api/dist/
+packages/types/dist/
+*.tsbuildinfo
 
 # Migration evidence is generated locally and stored in secure artifact storage.
 artifacts/migration/
@@ -126,13 +127,22 @@ artifacts/deployment/
 # `browser-qa` di root adalah junction ke .scratch/kepengurusan-lintas-periode/browser-qa.
 /browser-qa
 
-# --- Artefak agent / perkakas lokal -------------------------------------------
-# Repo ini situs publik. Catatan kerja agent, brief, PRD, dan konfigurasi tool
-# tidak boleh masuk repo. Dihapus dari index; entri ini menjaga agar tidak
-# kembali ter-commit saat tool membuatnya lagi.
+# Local operational, internal, and tool files (kept out of public repository)
+AGENTS.md
+CLAUDE.md
+docs/HANDOFF.md
+MATERI-PRESENTASI-GENBI.md
+docs/archive/riset-harga-website-genbi-jatim.md
+data/anggota/
+refrensi_desain/
+artifacts/
+apps/api/public/uploads/profil/
 BRIEF-*.md
 Agent/
 .agents/
+.claude/
+.cursor/
+.codex/
 .slim/
 docs/agents/
 progress.txt

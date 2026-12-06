@@ -39,8 +39,8 @@
 #   --baseline SEC    take an idle pre-sample for SEC seconds first, to quantify the
 #                     background noise floor (default 0 = off). Recommended: it is the
 #                     only way to show that a small delta is signal rather than noise.
-#   --host HOST       SSH target (default root@43.156.68.148)
-#   --key PATH        SSH key (default ~/.ssh/id_ed25519_genbijatim)
+#   --host HOST       SSH target (default user@<vps-host>)
+#   --key PATH        SSH key (default ~/.ssh/<ssh-key>)
 #   --                    everything after this is the command to wrap
 #
 # Exit codes: 0 ok; 1 fatal (e.g. could not resolve the cloudflared veth).
@@ -50,8 +50,8 @@ set -euo pipefail
 LABEL=""
 OUT=""
 BASELINE=0
-HOST="root@43.156.68.148"
-KEY="$HOME/.ssh/id_ed25519_genbijatim"
+HOST="user@<vps-host>"
+KEY="$HOME/.ssh/id_ed25519"
 CMD=()
 
 while [ $# -gt 0 ]; do

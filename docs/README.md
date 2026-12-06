@@ -23,8 +23,6 @@ Turunan praktisnya:
 | Kontrak API, konfigurasi, konvensi kode | `docs/reference/` |
 | Langkah kerja (setup, alur harian, resep) | `docs/guides/` |
 | Prosedur produksi dan pemulihan | `docs/operations/` |
-| Serah-terima proyek, akses server, utang teknis | [`HANDOFF.md`](HANDOFF.md) |
-| Instruksi untuk agen AI | `AGENTS.md` di root repo |
 | Ringkasan proyek dan quick start | `README.md` di root repo |
 
 ## Peta dokumentasi
@@ -86,7 +84,6 @@ Prosedur yang dijalankan pada sistem hidup. Berbahaya bila salah urutan.
 | [`plans/`](plans/) | Rencana kerja per fitur | Historis |
 | [`reports/`](reports/) | Laporan audit | Historis |
 | [`optimization/`](optimization/) | Audit performa, keamanan, database, dan bukti terukurnya | Aktif untuk angka acuan |
-| [`agents/`](agents/) | Aturan kerja agen AI: issue tracker, triage, domain docs | Aktif |
 | [`archive/`](archive/) | Artefak sekali-pakai yang disimpan demi jejak audit | Beku, tidak diperbarui |
 
 ### Dokumen tingkat akar
@@ -95,7 +92,6 @@ Prosedur yang dijalankan pada sistem hidup. Berbahaya bila salah urutan.
 |---|---|
 | [`../README.md`](../README.md) | Ringkasan proyek, tech stack, quick start |
 | [`../CONTEXT.md`](../CONTEXT.md) | Glosarium domain — istilah resmi dan yang dihindari |
-| [`../AGENTS.md`](../AGENTS.md) | Instruksi operasional untuk agen coding |
 | [`production-deployment.md`](production-deployment.md) | Runbook deployment produksi |
 | [`program-kerja-dengan-dokumentasi.md`](program-kerja-dengan-dokumentasi.md) | Panduan data Program Kerja + dokumentasi foto |
 
@@ -109,9 +105,6 @@ Prosedur yang dijalankan pada sistem hidup. Berbahaya bila salah urutan.
 
 **Operator yang men-deploy atau memulihkan**
 [Container](architecture/02-container.md) → `production-deployment.md` → dokumen operasi tahap 4
-
-**Agen AI**
-`../AGENTS.md` → [Peta modul](architecture/03-peta-modul.md) → `../CONTEXT.md`. Baca ADR sebelum menyimpulkan "ini seharusnya begini".
 
 ## Konvensi penulisan
 
