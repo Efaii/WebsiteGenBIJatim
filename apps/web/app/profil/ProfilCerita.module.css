@@ -86,63 +86,15 @@
 
   .story p + p { margin-top: 1.575758cqw; }
 
-  /* Teks editorial panjang TIDAK boleh menimpa kolase foto yang posisinya tetap.
-     Karena itu teks yang lebih panjang tetap berada dalam kotak bergulir.
-
-     Kotak ini sebelumnya terasa "rusak" karena scrollbar-nya tidak terlihat
-     (default peramban menyembunyikannya saat tidak aktif) dan tidak ada isyarat
-     apa pun, sehingga teks tampak terpotong di tengah kalimat. Sekarang:
-     scrollbar selalu tampak, warnanya mengikuti palet, dan ada gradien pudar
-     di dasar kotak sebagai penanda "masih ada teks di bawah". */
+  /* Long editorial content must not move or cover the fixed photo slots.
+     Keep the approved short introduction unchanged; only longer text scrolls. */
   .scrollStory {
     max-height: 23cqw;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
-    /* Ruang ekstra di dasar supaya gradien tidak menutupi baris terakhir. */
-    padding-bottom: 3cqw;
-    padding-right: 0.8cqw;
-    /* Firefox */
-    scrollbar-width: thin;
-    scrollbar-color: var(--genbi-blue, #1e63ff) rgb(30 99 255 / 0.12);
-  }
-  /* WebKit (Chrome, Safari, Edge).
-     Lebar WAJIB dalam px: satuan `cqw` di dalam pseudo-element scrollbar tidak
-     didukung, dan akibatnya scrollbar tidak terender sama sekali (lebarnya 0). */
-  .scrollStory::-webkit-scrollbar {
-    width: 8px;
-  }
-  .scrollStory::-webkit-scrollbar-track {
-    background: rgb(30 99 255 / 0.12);
-    border-radius: 999px;
-  }
-  .scrollStory::-webkit-scrollbar-thumb {
-    background: var(--genbi-blue, #1e63ff);
-    border-radius: 999px;
   }
   .scrollStory::before { height: 22.9cqw; }
-
-  /* Penanda di dasar kotak: bilah tipis biru, bukan gradien putih.
-     Gradien putih-di-atas-latar-putih tidak terlihat, sehingga teks tetap
-     tampak "terpotong". Bilah berwarna membuat batas kotak jelas, dan
-     scrollbar di kanan menunjukkan ada isi lanjutan. */
-  .scrollWrap {
-    position: relative;
-  }
-  .scrollWrap::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    width: 100%;
-    bottom: 0;
-    height: 2px;
-    pointer-events: none;
-    background: linear-gradient(
-      to right,
-      rgb(30 99 255 / 0.35),
-      rgb(30 99 255 / 0.08)
-    );
-  }
 
   .photos {
     display: contents;

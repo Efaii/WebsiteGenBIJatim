@@ -68,7 +68,7 @@ export const profileContentSchema = z.object({
   vision: z.string(),
   missions: z.array(z.string()),
   highlights: z.array(highlightSchema),
-  /** Tepat empat slot; lihat `PROFILE_HIGHLIGHT_PHOTO_COUNT`. */
+  /** Empat hingga enam slot; lihat `PROFILE_HIGHLIGHT_PHOTO_MIN`/`MAX`. */
   highlightPhotos: z.array(mediaSchema),
   quote: z.string(),
   /** Tepat empat divisi, masing-masing minimal satu foto. */

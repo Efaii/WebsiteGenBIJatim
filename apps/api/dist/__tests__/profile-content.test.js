@@ -81,8 +81,27 @@ expectInvalid({ ...baseContent(), missions: [] }, /missions harus berisi 1-10 it
 expectInvalid({ ...baseContent(), missions: Array.from({ length: 11 }, () => 'Misi.') }, /missions harus berisi 1-10 item/);
 expectInvalid({ ...baseContent(), missions: [''] }, /missions\[0\] tidak boleh kosong/);
 expectInvalid({ ...baseContent(), missions: [123] }, /missions\[0\] harus berupa teks/);
-// Geometri halaman tidak bisa diubah dari CMS.
-expectInvalid({ ...baseContent(), highlightPhotos: [image('h1'), image('h2'), image('h3'), image('h4'), image('h5')] }, /highlightPhotos harus berisi tepat 4 item/);
+// Foto kegiatan unggulan menerima 4-6 foto (4 kompatibel dengan data awal, 6 penuh).
+strict_1.default.equal((0, profile_content_1.validateProfileContent)({ ...baseContent(), highlightPhotos: [image('h1'), image('h2'), image('h3'), image('h4'), image('h5')] }, SLUG).content.highlightPhotos.length, 5);
+const sixPhotos = (0, profile_content_1.validateProfileContent)({
+    ...baseContent(),
+    highlightPhotos: [image('h1'), image('h2'), image('h3'), image('h4'), image('h5'), image('h6')],
+}, SLUG);
+strict_1.default.equal(sixPhotos.content.highlightPhotos.length, 6);
+strict_1.default.equal(sixPhotos.referencedPaths.length, 21);
+expectInvalid({ ...baseContent(), highlightPhotos: [image('h1'), image('h2'), image('h3')] }, /highlightPhotos harus berisi 4-6 item/);
+expectInvalid({
+    ...baseContent(),
+    highlightPhotos: [
+        image('h1'),
+        image('h2'),
+        image('h3'),
+        image('h4'),
+        image('h5'),
+        image('h6'),
+        image('h7'),
+    ],
+}, /highlightPhotos harus berisi 4-6 item/);
 strict_1.default.equal((0, profile_content_1.validateProfileContent)({ ...baseContent(), divisions: baseContent().divisions.slice(0, 3) }, SLUG).content.divisions.length, 3);
 strict_1.default.deepEqual((0, profile_content_1.validateProfileContent)({ ...baseContent(), divisions: [] }, SLUG).content.divisions, []);
 strict_1.default.deepEqual((0, profile_content_1.validateProfileContent)({ ...baseContent(), divisions: undefined }, SLUG).content.divisions, []);

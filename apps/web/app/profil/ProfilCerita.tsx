@@ -51,21 +51,10 @@ export function ProfilCerita({
       <div className={styles.container}>
         <h2 className={`font-heading ${styles.heading}`}>{title}</h2>
         <div className={styles.composition}>
-          {/*
-            Teks panjang dibungkus wadah ber-posisi relatif supaya gradien pudar
-            di dasar kotak gulir ditempel ke wadah, bukan ke teks yang bergerak.
-          */}
-          <div className={scrollStory ? styles.scrollWrap : undefined}>
-            <div
-              className={`${styles.story} break-words ${scrollStory ? styles.scrollStory : ""}`}
-              tabIndex={scrollStory ? 0 : undefined}
-              role={scrollStory ? "region" : undefined}
-              aria-label={scrollStory ? `${title}, teks dapat digulir untuk membaca selengkapnya` : undefined}
-            >
-              {paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-            </div>
+          <div className={`${styles.story} break-words ${scrollStory ? styles.scrollStory : ""}`} tabIndex={scrollStory ? 0 : undefined} role={scrollStory ? "region" : undefined} aria-label={scrollStory ? `${title}, teks dapat digulir` : undefined}>
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
           </div>
           <div className={styles.photos}>
             {PHOTO_SLOTS.map((slot, index) => {

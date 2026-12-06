@@ -71,6 +71,52 @@ const ROW_TINT_HOVER = "hover:bg-genbi-light/60 focus-within:bg-genbi-light/60";
  */
 const BODY_TEXT = "text-slate-900";
 
+const FOUR_PHOTO_SPANS = [
+  "col-span-6",
+  "col-span-6",
+  "col-span-5",
+  "col-span-7",
+] as const;
+
+const SIX_PHOTO_SPANS = [
+  "col-span-7",
+  "col-span-5",
+  "col-span-5",
+  "col-span-7",
+  "col-span-8",
+  "col-span-4",
+] as const;
+
+const FIVE_PHOTO_SPANS = [
+  "col-span-7",
+  "col-span-5",
+  "col-span-5",
+  "col-span-7",
+  "col-span-12",
+] as const;
+
+const photoLayoutFor = (count: number) => {
+  if (count <= 4) {
+    return {
+      gridClass: "aspect-[4/3] grid-rows-[1.28fr_1fr]",
+      spans: FOUR_PHOTO_SPANS,
+    };
+  }
+  return {
+    gridClass:
+      "aspect-square md:aspect-[6/5] lg:aspect-[5/6] grid-rows-[1.18fr_0.95fr_1.12fr]",
+    spans: count === 5 ? FIVE_PHOTO_SPANS : SIX_PHOTO_SPANS,
+  };
+};
+
+const photoSizesFor = (span: string) => {
+  if (span === "col-span-12") return "(max-width: 1024px) 90vw, 44vw";
+  if (span === "col-span-8" || span === "col-span-7") {
+    return "(max-width: 1024px) 58vw, 28vw";
+  }
+  return "(max-width: 1024px) 45vw, 22vw";
+};
+
 export function ProfilHighlights({
   heading,
   items,
@@ -89,6 +135,8 @@ export function ProfilHighlights({
    * `-1` berarti tidak ada indeks yang cocok, jadi semua panel tertutup.
    */
   const [openIndex, setOpenIndex] = useState(-1);
+  const visiblePhotos = photos.filter((photo) => photo.src.trim().length > 0).slice(0, 6);
+  const { gridClass, spans } = photoLayoutFor(visiblePhotos.length);
 
   return (
     <section
@@ -102,31 +150,24 @@ export function ProfilHighlights({
             className={`relative z-10 rounded-t-feature rounded-bl-feature px-6 py-10 shadow-[0_16px_40px_rgba(15,48,105,0.10)] md:px-10 md:py-12 lg:px-14 lg:py-14 ${CARD_SURFACE}`}
           >
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
-              {/* Kiri: judul, lalu kolase foto asimetris ala Beranda. */}
+              {/* Kiri: judul, lalu kolase foto asimetris (2 baris utk 4 foto, 3 baris utk 5-6 foto). */}
               <div>
                 <h2 className="font-heading text-[1.75rem] font-bold tracking-tight text-genbi-ink md:text-[2rem]">
                   {heading}
                 </h2>
-                <div className="mt-8 grid aspect-[4/3] grid-cols-12 grid-rows-[1.28fr_1fr] gap-3 md:mt-10 md:gap-4">
-                  {photos.map((photo, index) => {
-                    /*
-                     * Span mengikuti NOMOR SLOT (0-3), bukan urutan foto yang
-                     * terisi, supaya komposisi asimetrisnya tidak berubah saat
-                     * sebagian slot masih kosong di pratinjau editor.
-                     */
-                    if (!photo.src) return null;
+                <div className={`mt-8 grid grid-cols-12 gap-3 md:mt-10 md:gap-4 ${gridClass}`}>
+                  {visiblePhotos.map((photo, index) => {
+                    const span = spans[index] ?? "col-span-6";
                     return (
                       <div
                         key={`${index}-${photo.src}`}
-                        className={`group relative overflow-hidden rounded-card bg-genbi-light ${
-                          index < 2 ? "col-span-6" : index === 2 ? "col-span-5" : "col-span-7"
-                        }`}
+                        className={`group relative overflow-hidden rounded-card bg-genbi-light ${span}`}
                       >
                         <Image
                           src={profileMediaSrc(photo.src)}
                           alt={photo.alt}
                           fill
-                          sizes="(max-width: 1024px) 45vw, 22vw"
+                          sizes={photoSizesFor(span)}
                           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
                         />
                       </div>

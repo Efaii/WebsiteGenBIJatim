@@ -7,7 +7,13 @@ import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
 import { ProfilSections } from "@/app/profil/ProfilSections";
 import { profileMediaSrc } from "@/lib/utils";
 import { periodSlug } from "@/lib/services/period.service";
-import { makeBlankProfileContent, validateProfileContent } from "@/lib/services/profile-content.mjs";
+import {
+  PROFILE_HIGHLIGHT_PHOTO_MIN,
+  makeBlankProfileContent,
+  normalizeProfileDraft,
+  prepareProfileContentForSave,
+  validateProfileContent,
+} from "@/lib/services/profile-content.mjs";
 import {
   getProfileDetail, profileContentSchema, saveProfileContent, uploadProfileMedia,
   type ProfileContent, type ProfileMedia,
@@ -16,6 +22,8 @@ import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FIELD, LABEL, PANEL, FILE_INPUT 
 
 type Props = { periods: string[]; initialPeriod: string; initialContent: ProfileContent | null };
 const blank = () => profileContentSchema.parse(makeBlankProfileContent());
+const toDraft = (content: ProfileContent | null): ProfileContent =>
+  content ? profileContentSchema.parse(normalizeProfileDraft(content)) : blank();
 
 /**
  * Nama label bagian dalam bahasa manusia, untuk pesan galat.
@@ -91,8 +99,10 @@ function PhotoField({ label, photo, onAlt, onUpload, busy, invalid }: {
 
 export function ProfileEditor({ periods, initialPeriod, initialContent }: Props) {
   const [period, setPeriod] = useState(initialPeriod);
-  const [saved, setSaved] = useState<ProfileContent | null>(initialContent);
-  const [draft, setDraft] = useState<ProfileContent>(() => initialContent ?? blank());
+  const [saved, setSaved] = useState<ProfileContent | null>(() =>
+    initialContent ? toDraft(initialContent) : null,
+  );
+  const [draft, setDraft] = useState<ProfileContent>(() => toDraft(initialContent));
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
@@ -122,7 +132,8 @@ export function ProfileEditor({ periods, initialPeriod, initialContent }: Props)
     setBusy(true); setErrors([]); setMessage("");
     try {
       const detail = await getProfileDetail(nextPeriod);
-      setPeriod(nextPeriod); setSaved(detail.content); setDraft(detail.content ?? blank()); setSubmitted(false);
+      const normalized = detail.content ? toDraft(detail.content) : null;
+      setPeriod(nextPeriod); setSaved(normalized); setDraft(normalized ?? blank()); setSubmitted(false);
     } catch (error) { setErrors([errorText(error)]); }
     finally { setBusy(false); }
   };
@@ -148,9 +159,11 @@ export function ProfileEditor({ periods, initialPeriod, initialContent }: Props)
     if (problems.length) { setErrors(problems); return; }
     setBusy(true); setErrors([]);
     try {
-      const result = await saveProfileContent(period, draft);
+      const payload = profileContentSchema.parse(prepareProfileContentForSave(draft));
+      const result = await saveProfileContent(period, payload);
       if (!result.content) throw new Error("Respons simpan tidak berisi konten.");
-      setSaved(result.content); setDraft(result.content); setSubmitted(false); setMessage(`Profil ${period} berhasil disimpan dan sudah tampil publik.`);
+      const normalized = toDraft(result.content);
+      setSaved(normalized); setDraft(normalized); setSubmitted(false); setMessage(`Profil ${period} berhasil disimpan dan sudah tampil publik.`);
     } catch (error) {
       /*
        * Galat jaringan/sesi juga wajib terbaca: beri awalan yang menegaskan
@@ -161,8 +174,13 @@ export function ProfileEditor({ periods, initialPeriod, initialContent }: Props)
     }
     finally { setBusy(false); }
   };
-  const photos = (items: ProfileMedia[], group: string, edit: (content: ProfileContent) => ProfileMedia[]) => <div className="grid gap-4 sm:grid-cols-2">
-    {items.map((photo, index) => <PhotoField key={index} label={`${group} ${index + 1}`} photo={photo} busy={busy} invalid={submitted} onAlt={alt => update(content => { edit(content)[index].alt = alt; })} onUpload={file => upload(file, (content, uploaded) => { const existing = edit(content)[index]; edit(content)[index] = { ...uploaded, alt: existing.alt || uploaded.alt }; })} />)}
+  const photos = (
+    items: ProfileMedia[],
+    group: string,
+    edit: (content: ProfileContent) => ProfileMedia[],
+    requiredCount = items.length,
+  ) => <div className="grid gap-4 sm:grid-cols-2">
+    {items.map((photo, index) => <PhotoField key={index} label={`${group} ${index + 1}`} photo={photo} busy={busy} invalid={submitted && index < requiredCount} onAlt={alt => update(content => { edit(content)[index].alt = alt; })} onUpload={file => upload(file, (content, uploaded) => { const existing = edit(content)[index]; edit(content)[index] = { ...uploaded, alt: existing.alt || uploaded.alt }; })} />)}
   </div>;
   const strings = (items: string[], group: string, edit: (content: ProfileContent) => string[], maxItems: number, maxLength: number) => <div className="space-y-4">
     {items.map((value, index) => <div key={index} className="rounded-thumb border border-genbi-line p-4">
@@ -203,7 +221,7 @@ export function ProfileEditor({ periods, initialPeriod, initialContent }: Props)
               <TextField label="Judul bagian kegiatan" value={draft.labels.activities} max={160} invalid={submitted} onChange={value => update(c => { c.labels.activities = value; })} />
               {draft.highlights.map((item, index) => <div key={index} className="space-y-3 rounded-thumb border border-genbi-line p-4"><TextField label={`Judul kegiatan ${index + 1}`} value={item.title} max={160} invalid={submitted} onChange={value => update(c => { c.highlights[index].title = value; })} /><TextField label={`Ringkasan kegiatan ${index + 1}`} value={item.summary} multiline max={1200} invalid={submitted} onChange={value => update(c => { c.highlights[index].summary = value; })} /><OrderButtons label={`kegiatan ${index + 1}`} index={index} length={draft.highlights.length} move={direction => update(c => reorder(c.highlights, index, direction))} remove={() => update(c => { c.highlights.splice(index, 1); })} /></div>)}
               <button type="button" className={BTN_SMALL} disabled={draft.highlights.length >= 12} onClick={() => update(c => { c.highlights.push({ title: "", summary: "" }); })}><Plus size={15} aria-hidden /> Tambah kegiatan</button>
-              {photos(draft.highlightPhotos, "Foto kegiatan", c => c.highlightPhotos)}
+              {photos(draft.highlightPhotos, "Foto kegiatan", c => c.highlightPhotos, PROFILE_HIGHLIGHT_PHOTO_MIN)}
               <TextField label="Kutipan" value={draft.quote} multiline max={600} invalid={submitted} onChange={value => update(c => { c.quote = value; })} />
             </section>
             {/*

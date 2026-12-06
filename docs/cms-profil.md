@@ -2,7 +2,7 @@
 
 ## Cakupan
 
-Menu **Konten → Profil** pada `/admin/profil` hanya untuk Admin Global. Seluruh teks dan foto mengikuti periode yang dipilih, termasuk visi/misi. Struktur desain, warna, animasi, jumlah/posisi empat foto kegiatan dan sepuluh slot kolase cerita tetap.
+Menu **Konten → Profil** pada `/admin/profil` hanya untuk Admin Global. Seluruh teks dan foto mengikuti periode yang dipilih, termasuk visi/misi. Struktur desain, warna, animasi, komposisi 4–6 foto kegiatan (slot 1–4 wajib, slot 5–6 opsional) dan sepuluh slot kolase cerita tetap.
 
 Admin dapat mengelola daftar misi, kegiatan, paragraf cerita, dan foto selain poster struktur organisasi. Poster struktur tersimpan 2025/2026 tetap tampil di halaman publik, tetapi tidak lagi dikelola melalui CMS. Periode baru tanpa poster struktur tidak menampilkan bagian tersebut.
 

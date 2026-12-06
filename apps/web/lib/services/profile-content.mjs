@@ -5,14 +5,19 @@
  * `node --test` tanpa menjalankan Next.js, dan supaya editor CMS serta halaman
  * publik memakai aturan bentuk data yang sama.
  *
- * Kontrak kanonik mempertahankan empat foto highlight dan sepuluh slot foto
- * cerita. Poster struktur dari konten lama tetap terbawa, tetapi periode baru
- * boleh tidak memiliki divisi karena bagian itu tidak dikelola melalui CMS.
+ * Kontrak kanonik menerima 4 sampai 6 foto highlight (slot 1-4 wajib, slot 5-6
+ * opsional) dan mempertahankan sepuluh slot foto cerita. Poster struktur dari
+ * konten lama tetap terbawa, tetapi periode baru boleh tidak memiliki divisi
+ * karena bagian itu tidak dikelola melalui CMS.
  *
  */
 
-/** Jumlah foto highlight yang tetap. */
-export const PROFILE_HIGHLIGHT_PHOTO_COUNT = 4;
+/** Jumlah minimum foto kegiatan yang wajib diisi. */
+export const PROFILE_HIGHLIGHT_PHOTO_MIN = 4;
+/** Jumlah maksimum foto kegiatan yang ditampilkan di kolase. */
+export const PROFILE_HIGHLIGHT_PHOTO_MAX = 6;
+/** Jumlah slot foto kegiatan yang tampil di editor CMS. */
+export const PROFILE_HIGHLIGHT_PHOTO_COUNT = PROFILE_HIGHLIGHT_PHOTO_MAX;
 /** Jumlah slot foto cerita yang tetap. */
 export const PROFILE_STORY_PHOTO_COUNT = 10;
 
@@ -240,11 +245,13 @@ export function validateProfileContent(content) {
     errors.push("Judul dan ringkasan setiap kegiatan unggulan wajib diisi.");
   }
 
-  if (
-    draft.highlightPhotos.some((photo) => !filled(photo.src))
-  ) {
+  const requiredHighlights = draft.highlightPhotos.slice(
+    0,
+    PROFILE_HIGHLIGHT_PHOTO_MIN,
+  );
+  if (requiredHighlights.some((photo) => !filled(photo.src))) {
     errors.push(
-      `Keempat foto kegiatan unggulan wajib diisi (slot 1-${PROFILE_HIGHLIGHT_PHOTO_COUNT}).`,
+      `Minimal empat foto kegiatan unggulan pertama wajib diisi (slot 1-${PROFILE_HIGHLIGHT_PHOTO_MIN}).`,
     );
   }
 
@@ -274,6 +281,23 @@ export function validateProfileContent(content) {
   }
 
   return errors;
+}
+
+/**
+ * Siapkan payload Simpan untuk API: rapikan draft dan buang slot foto
+ * kegiatan opsional yang masih kosong agar API menerima 4-6 media valid.
+ *
+ * @param {unknown} content
+ * @returns {Record<string, unknown>}
+ */
+export function prepareProfileContentForSave(content) {
+  const draft = normalizeProfileDraft(content);
+  return {
+    ...draft,
+    highlightPhotos: draft.highlightPhotos.filter(
+      (photo) => asText(photo.src).trim().length > 0,
+    ),
+  };
 }
 
 /**

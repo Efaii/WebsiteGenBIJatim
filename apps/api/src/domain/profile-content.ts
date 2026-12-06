@@ -68,7 +68,7 @@ export const PROFILE_LIMITS = {
   highlights: { min: 1, max: 12 },
   highlightTitle: 160,
   highlightSummary: 1200,
-  highlightPhotos: 4,
+  highlightPhotos: { min: 4, max: 6 },
   divisions: 4,
   divisionTitle: 120,
   divisionSlides: { min: 1, max: 12 },
@@ -259,7 +259,7 @@ const validateProfileContentWith = (
     },
   );
 
-  const highlightPhotos = requireExactArray(
+  const highlightPhotos = requireArray(
     root.highlightPhotos,
     'highlightPhotos',
     PROFILE_LIMITS.highlightPhotos,

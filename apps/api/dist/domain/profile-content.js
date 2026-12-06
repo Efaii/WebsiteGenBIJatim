@@ -32,7 +32,7 @@ exports.PROFILE_LIMITS = {
     highlights: { min: 1, max: 12 },
     highlightTitle: 160,
     highlightSummary: 1200,
-    highlightPhotos: 4,
+    highlightPhotos: { min: 4, max: 6 },
     divisions: 4,
     divisionTitle: 120,
     divisionSlides: { min: 1, max: 12 },
@@ -190,7 +190,7 @@ const validateProfileContentWith = (raw, periodSlug, requireImage) => {
             summary: requireText(object.summary, `highlights[${index}].summary`, exports.PROFILE_LIMITS.highlightSummary),
         };
     });
-    const highlightPhotos = requireExactArray(root.highlightPhotos, 'highlightPhotos', exports.PROFILE_LIMITS.highlightPhotos).map((item, index) => requireImage(item, `highlightPhotos[${index}]`, periodSlug));
+    const highlightPhotos = requireArray(root.highlightPhotos, 'highlightPhotos', exports.PROFILE_LIMITS.highlightPhotos).map((item, index) => requireImage(item, `highlightPhotos[${index}]`, periodSlug));
     const quote = requireText(root.quote, 'quote', exports.PROFILE_LIMITS.quote);
     const divisions = root.divisions === undefined
         ? []

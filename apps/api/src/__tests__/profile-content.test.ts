@@ -113,10 +113,41 @@ expectInvalid(
 expectInvalid({ ...baseContent(), missions: [''] }, /missions\[0\] tidak boleh kosong/);
 expectInvalid({ ...baseContent(), missions: [123] }, /missions\[0\] harus berupa teks/);
 
-// Geometri halaman tidak bisa diubah dari CMS.
+// Foto kegiatan unggulan menerima 4-6 foto (4 kompatibel dengan data awal, 6 penuh).
+assert.equal(
+  validateProfileContent(
+    { ...baseContent(), highlightPhotos: [image('h1'), image('h2'), image('h3'), image('h4'), image('h5')] },
+    SLUG,
+  ).content.highlightPhotos.length,
+  5,
+);
+const sixPhotos = validateProfileContent(
+  {
+    ...baseContent(),
+    highlightPhotos: [image('h1'), image('h2'), image('h3'), image('h4'), image('h5'), image('h6')],
+  },
+  SLUG,
+);
+assert.equal(sixPhotos.content.highlightPhotos.length, 6);
+assert.equal(sixPhotos.referencedPaths.length, 21);
 expectInvalid(
-  { ...baseContent(), highlightPhotos: [image('h1'), image('h2'), image('h3'), image('h4'), image('h5')] },
-  /highlightPhotos harus berisi tepat 4 item/,
+  { ...baseContent(), highlightPhotos: [image('h1'), image('h2'), image('h3')] },
+  /highlightPhotos harus berisi 4-6 item/,
+);
+expectInvalid(
+  {
+    ...baseContent(),
+    highlightPhotos: [
+      image('h1'),
+      image('h2'),
+      image('h3'),
+      image('h4'),
+      image('h5'),
+      image('h6'),
+      image('h7'),
+    ],
+  },
+  /highlightPhotos harus berisi 4-6 item/,
 );
 assert.equal(
   validateProfileContent({ ...baseContent(), divisions: baseContent().divisions.slice(0, 3) }, SLUG).content.divisions.length,
