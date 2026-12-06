@@ -207,3 +207,30 @@ test("release validator rejects an approved hostname that is not the approved or
   assert.equal(report.statusOf("site.urlApproved"), "fail");
   assert.equal(report.overall, "failed");
 });
+
+test("Compose image tags preserve local defaults and support independent GHCR image overrides", () => {
+  const defaults = composeConfig();
+  assert.equal(defaults.services.api.image, "genbi-jatim-api:local");
+  assert.equal(defaults.services.preflight.image, "genbi-jatim-api:local");
+  assert.equal(defaults.services.web.image, "genbi-jatim-web:local");
+
+  const webOnlyGhcr = composeConfig({
+    WEB_IMAGE: "ghcr.io/efaii/genbi-jatim-web:20261206-bbb2222",
+  });
+  assert.equal(webOnlyGhcr.services.api.image, "genbi-jatim-api:local");
+  assert.equal(webOnlyGhcr.services.web.image, "ghcr.io/efaii/genbi-jatim-web:20261206-bbb2222");
+
+  const bothGhcr = composeConfig({
+    API_IMAGE: "ghcr.io/efaii/genbi-jatim-api:20261206-aaa1111",
+    WEB_IMAGE: "ghcr.io/efaii/genbi-jatim-web:20261206-bbb2222",
+  });
+  assert.equal(bothGhcr.services.api.image, "ghcr.io/efaii/genbi-jatim-api:20261206-aaa1111");
+  assert.equal(bothGhcr.services.preflight.image, "ghcr.io/efaii/genbi-jatim-api:20261206-aaa1111");
+  assert.equal(bothGhcr.services.web.image, "ghcr.io/efaii/genbi-jatim-web:20261206-bbb2222");
+});
+
+test("Caddy configures proxy retry window to absorb short container restarts", () => {
+  const caddyfile = readFileSync(path.join(root, "Caddyfile"), "utf8");
+  assert.ok(caddyfile.includes("lb_try_duration 10s"));
+  assert.ok(caddyfile.includes("lb_try_interval 250ms"));
+});

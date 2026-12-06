@@ -1,0 +1,329 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - "apps/api/**"
+      - "packages/types/**"
+      - "package.json"
+      - "package-lock.json"
+      - "turbo.json"
+      - "tsconfig.json"
+      - "docker-compose.yml"
+      - "Caddyfile"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Service yang akan di-build & deploy"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - web
+          - api
+          - both
+      sync_config:
+        description: "Sinkronkan docker-compose.yml dan Caddyfile ke /opt/genbijatim"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  changes:
+    name: Detect changed services
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.filter.outputs.api }}
+      compose: ${{ steps.filter.outputs.compose }}
+      caddy: ${{ steps.filter.outputs.caddy }}
+      tag: ${{ steps.meta.outputs.tag }}
+      registry: ${{ steps.meta.outputs.registry }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Compute release tag and GHCR namespace
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          DATE_UTC=$(date -u +%Y%m%d)
+          echo "tag=${DATE_UTC}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "registry=ghcr.io/${OWNER_LOWER}/" >> "$GITHUB_OUTPUT"
+
+      - name: Determine affected surfaces
+        id: filter
+        run: |
+          EVENT="${{ github.event_name }}"
+          TARGET="${{ github.event.inputs.target || 'auto' }}"
+          SYNC_CFG="${{ github.event.inputs.sync_config || 'false' }}"
+
+          WEB=false
+          API=false
+          COMPOSE=false
+          CADDY=false
+
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$TARGET" != "auto" ]; then
+            [ "$TARGET" = "web" ] || [ "$TARGET" = "both" ] && WEB=true
+            [ "$TARGET" = "api" ] || [ "$TARGET" = "both" ] && API=true
+            if [ "$SYNC_CFG" = "true" ]; then
+              COMPOSE=true
+              CADDY=true
+            fi
+          else
+            if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+              CHANGED=$(git diff --name-only HEAD~1 HEAD)
+            else
+              CHANGED=$(git ls-files)
+            fi
+            echo "Changed files:"
+            echo "$CHANGED"
+
+            if echo "$CHANGED" | grep -qE '^(apps/web/|packages/types/|package\.json$|package-lock\.json$|turbo\.json$|tsconfig\.json$)'; then
+              WEB=true
+            fi
+            if echo "$CHANGED" | grep -qE '^(apps/api/|packages/types/|package\.json$|package-lock\.json$|turbo\.json$|tsconfig\.json$|scripts/check-migration-mode\.mjs$|scripts/check-schema-readiness\.mjs$)'; then
+              API=true
+            fi
+            if echo "$CHANGED" | grep -qE '^docker-compose\.yml$'; then
+              COMPOSE=true
+            fi
+            if echo "$CHANGED" | grep -qE '^Caddyfile$'; then
+              CADDY=true
+            fi
+            if [ "$SYNC_CFG" = "true" ]; then
+              COMPOSE=true
+              CADDY=true
+            fi
+          fi
+
+          echo "web=$WEB" >> "$GITHUB_OUTPUT"
+          echo "api=$API" >> "$GITHUB_OUTPUT"
+          echo "compose=$COMPOSE" >> "$GITHUB_OUTPUT"
+          echo "caddy=$CADDY" >> "$GITHUB_OUTPUT"
+
+  build-web:
+    name: Build & push web image
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify approved production domain build args
+        env:
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'genbijatim.com' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://genbijatim.com' }}
+        run: |
+          if [ "$SITE_DOMAIN" != "genbijatim.com" ] || [ "$SITE_URL" != "https://genbijatim.com" ]; then
+            echo "::error::SITE_DOMAIN ($SITE_DOMAIN) dan SITE_URL ($SITE_URL) tidak sesuai domain produksi resmi."
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: |
+            ${{ needs.changes.outputs.registry }}genbi-jatim-web:${{ needs.changes.outputs.tag }}
+            ${{ needs.changes.outputs.registry }}genbi-jatim-web:latest
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://${{ vars.SITE_DOMAIN || 'genbijatim.com' }}/api
+            SITE_URL=${{ vars.SITE_URL || 'https://genbijatim.com' }}
+            NEXT_PUBLIC_NEWS_PREVIEW=${{ vars.NEXT_PUBLIC_NEWS_PREVIEW || '0' }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  build-api:
+    name: Build & push api image
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: |
+            ${{ needs.changes.outputs.registry }}genbi-jatim-api:${{ needs.changes.outputs.tag }}
+            ${{ needs.changes.outputs.registry }}genbi-jatim-api:latest
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+  deploy:
+    name: Deploy to VPS (-p genbijatim)
+    needs: [changes, build-web, build-api]
+    if: >-
+      always() &&
+      needs.changes.result == 'success' &&
+      needs.build-web.result != 'failure' && needs.build-web.result != 'cancelled' &&
+      needs.build-api.result != 'failure' && needs.build-api.result != 'cancelled' &&
+      (
+        needs.changes.outputs.web == 'true' ||
+        needs.changes.outputs.api == 'true' ||
+        needs.changes.outputs.compose == 'true' ||
+        needs.changes.outputs.caddy == 'true'
+      )
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH access
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "::error::Secret VPS_HOST, VPS_USER, atau VPS_SSH_KEY belum diisi di GitHub Repository Secrets."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync updated Compose / Caddyfile when changed
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SYNC_COMPOSE: ${{ needs.changes.outputs.compose }}
+          SYNC_CADDY: ${{ needs.changes.outputs.caddy }}
+        run: |
+          SSH_OPTS="-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          if [ "$SYNC_COMPOSE" = "true" ]; then
+            scp $SSH_OPTS docker-compose.yml "${VPS_USER}@${VPS_HOST}:/opt/genbijatim/docker-compose.yml"
+          fi
+          if [ "$SYNC_CADDY" = "true" ]; then
+            scp $SSH_OPTS Caddyfile "${VPS_USER}@${VPS_HOST}:/opt/genbijatim/Caddyfile"
+            ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" \
+              "docker exec genbijatim-caddy-1 caddy validate --config /etc/caddy/Caddyfile && docker exec genbijatim-caddy-1 caddy reload --config /etc/caddy/Caddyfile"
+          fi
+
+      - name: Pull delta layers and recreate changed services
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_WEB: ${{ needs.changes.outputs.web }}
+          DEPLOY_API: ${{ needs.changes.outputs.api }}
+          RELEASE_TAG: ${{ needs.changes.outputs.tag }}
+          IMAGE_REGISTRY: ${{ needs.changes.outputs.registry }}
+        run: |
+          SSH_OPTS="-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          printf '%s' "$GHCR_TOKEN" | ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" \
+            "docker login ghcr.io -u '$GHCR_ACTOR' --password-stdin >/dev/null"
+          trap 'ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" "docker logout ghcr.io >/dev/null 2>&1 || true"' EXIT
+          ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" bash -s -- \
+            "$DEPLOY_WEB" "$DEPLOY_API" "$RELEASE_TAG" "$IMAGE_REGISTRY" <<'REMOTE'
+          set -euo pipefail
+          DEPLOY_WEB="$1"
+          DEPLOY_API="$2"
+          RELEASE_TAG="$3"
+          IMAGE_REGISTRY="$4"
+
+          cd /opt/genbijatim
+
+          upsert_env() {
+            local key="$1"
+            local val="$2"
+            if grep -qE "^${key}=" .env.production; then
+              sed -i "s|^${key}=.*|${key}=${val}|" .env.production
+            else
+              printf '\n%s=%s\n' "$key" "$val" >> .env.production
+            fi
+          }
+
+          SERVICES=""
+          if [ "$DEPLOY_API" = "true" ]; then
+            upsert_env "API_IMAGE" "${IMAGE_REGISTRY}genbi-jatim-api:${RELEASE_TAG}"
+            SERVICES="$SERVICES api"
+          fi
+          if [ "$DEPLOY_WEB" = "true" ]; then
+            upsert_env "WEB_IMAGE" "${IMAGE_REGISTRY}genbi-jatim-web:${RELEASE_TAG}"
+            SERVICES="$SERVICES web"
+          fi
+
+          if [ -n "$SERVICES" ]; then
+            echo "Pulling:$SERVICES (tag=$RELEASE_TAG)"
+            docker compose -p genbijatim --env-file .env.production pull $SERVICES
+            echo "Recreating:$SERVICES (project=-p genbijatim, --no-deps)"
+            docker compose -p genbijatim --env-file .env.production up -d --no-deps $SERVICES
+          fi
+
+          docker compose -p genbijatim --env-file .env.production ps --format '{{.Name}} | {{.Image}} | {{.Status}}'
+
+          # Pembersihan aman: HANYA hapus image GHCR GenBI lama (sisakan 3 tag terakhir).
+          # JANGAN pernah jalankan docker system/volume/network prune (host bersama).
+          for repo in "${IMAGE_REGISTRY}genbi-jatim-web" "${IMAGE_REGISTRY}genbi-jatim-api"; do
+            OLD_IMAGES=$(docker images "$repo" --format '{{.Repository}}:{{.Tag}}' \
+              | grep -v ':latest$' \
+              | grep -v ':<none>$' \
+              | tail -n +4 || true)
+            if [ -n "$OLD_IMAGES" ]; then
+              echo "$OLD_IMAGES" | xargs -r docker rmi || true
+            fi
+          done
+          REMOTE
+
+      - name: Verify live production endpoints
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://genbijatim.com' }}
+        run: |
+          ready=0
+          for i in $(seq 1 20); do
+            if curl -fsS --max-time 10 "${SITE_URL}/ready" >/dev/null \
+              && curl -fsS --max-time 10 "${SITE_URL}/api/v1/profile/2025-2026" >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 3
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "::error::Verifikasi pasca-deploy gagal pada ${SITE_URL}/ready atau /api/v1/profile/2025-2026."
+            exit 1
+          fi
+          echo "Production verified healthy at ${SITE_URL} (tag ${{ needs.changes.outputs.tag }})"

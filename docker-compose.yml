@@ -25,7 +25,7 @@ services:
     networks: [private]
 
   preflight:
-    image: genbi-jatim-api:${IMAGE_TAG:-local}
+    image: ${API_IMAGE:-genbi-jatim-api:${IMAGE_TAG:-local}}
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -49,7 +49,7 @@ services:
     networks: [private]
 
   api:
-    image: genbi-jatim-api:${IMAGE_TAG:-local}
+    image: ${API_IMAGE:-genbi-jatim-api:${IMAGE_TAG:-local}}
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -93,7 +93,7 @@ services:
     networks: [private]
 
   web:
-    image: genbi-jatim-web:${IMAGE_TAG:-local}
+    image: ${WEB_IMAGE:-genbi-jatim-web:${IMAGE_TAG:-local}}
     build:
       context: .
       dockerfile: apps/web/Dockerfile

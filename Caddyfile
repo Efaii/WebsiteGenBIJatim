@@ -15,6 +15,13 @@
 	auto_https {$CADDY_AUTO_HTTPS:off}
 }
 
+# Tahan sementara permintaan masuk saat container api/web restart (~3-5 detik)
+# agar pengunjung tidak melihat 502 Bad Gateway selama pergantian rilis.
+(proxy_retry) {
+	lb_try_duration 10s
+	lb_try_interval 250ms
+}
+
 http://{$SITE_DOMAIN} {
 	encode zstd gzip
 	request_body {
@@ -24,6 +31,7 @@ http://{$SITE_DOMAIN} {
 	@proker_hashed path_regexp ^/uploads/proker/.*/[0-9a-f]{64}\.webp$
 	handle @proker_hashed {
 		reverse_proxy web:3000 {
+			import proxy_retry
 			header_down Cache-Control "public, max-age=31536000, immutable"
 		}
 	}
@@ -31,6 +39,7 @@ http://{$SITE_DOMAIN} {
 	@proker path /uploads/proker/*
 	handle @proker {
 		reverse_proxy web:3000 {
+			import proxy_retry
 			header_down Cache-Control "public, max-age=0, must-revalidate"
 		}
 	}
@@ -38,16 +47,21 @@ http://{$SITE_DOMAIN} {
 	@uploads path /uploads/*
 	handle @uploads {
 		reverse_proxy api:5000 {
+			import proxy_retry
 			header_down Cache-Control "public, max-age=86400"
 		}
 	}
 
 	@api path /api/* /health /ready
 	handle @api {
-		reverse_proxy api:5000
+		reverse_proxy api:5000 {
+			import proxy_retry
+		}
 	}
 
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy web:3000 {
+			import proxy_retry
+		}
 	}
 }
