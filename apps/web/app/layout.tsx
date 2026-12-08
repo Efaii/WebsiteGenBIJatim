@@ -18,13 +18,61 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const siteUrl = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+const organizationLogoUrl = `${siteUrl}/assets/logos/genbi-jatim-square.jpg`;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "GenBI Jawa Timur",
+      alternateName: ["Generasi Baru Indonesia Jawa Timur", "GenBI Jatim"],
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: organizationLogoUrl,
+        width: 1080,
+        height: 1080,
+      },
+      image: organizationLogoUrl,
+      sameAs: ["https://www.instagram.com/genbi_jatim/"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "GenBI Jawa Timur",
+      alternateName: "GenBI Jatim",
+      description: "Energi Untuk Negeri",
+      publisher: { "@id": `${siteUrl}/#organization` },
+      inLanguage: "id-ID",
+    },
+  ],
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   alternates: {
     canonical: "./",
   },
-  title: "GenBI Jatim",
-  description: "Energi Baru untuk Indonesia",
+  title: "GenBI Jawa Timur - Energi Untuk Negeri",
+  description: "Energi Untuk Negeri",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+    },
+  },
+  openGraph: {
+    siteName: "GenBI Jawa Timur",
+    locale: "id_ID",
+    type: "website",
+  },
   /*
    * Ikon diambil dari konvensi berkas App Router: `app/icon.png` dan
    * `app/apple-icon.png` dipakai otomatis, jadi tidak didaftarkan di sini.
@@ -55,6 +103,10 @@ export default function RootLayout({
           "antialiased min-h-screen font-sans",
         )}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         {/*
           Popup "Hubungi Kami" dipasang di root agar tombolnya di navbar,
           menu mobile, dan footer bisa membuka kartu yang sama dari halaman

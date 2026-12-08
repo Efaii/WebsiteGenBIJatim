@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "GenBI Jawa Timur - Energi Baru untuk Indonesia";
+export const alt = "GenBI Jawa Timur - Energi Untuk Negeri";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -29,7 +29,7 @@ export default function OpengraphImage() {
           GenBI Jawa Timur
         </div>
         <div style={{ fontSize: 40, color: "#bfdbfe", marginTop: 24 }}>
-          Energi Baru untuk Indonesia
+          Energi Untuk Negeri
         </div>
       </div>
     ),

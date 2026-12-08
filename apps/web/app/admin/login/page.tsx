@@ -41,7 +41,7 @@ export default function AdminLoginPage() {
             Panel Konten
           </span>
           <h2 className="mt-5 font-heading text-3xl font-bold leading-tight text-white xl:text-4xl">
-            Energi Baru untuk Indonesia
+            Energi Untuk Negeri
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-genbi-haze/90">
             Satu tempat untuk mengelola konten dan operasional GenBI Jawa Timur,

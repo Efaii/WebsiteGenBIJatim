@@ -22,6 +22,11 @@
 	lb_try_interval 250ms
 }
 
+# Arahkan www ke domain utama (301) agar canonical SEO tetap tunggal.
+http://www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
 http://{$SITE_DOMAIN} {
 	encode zstd gzip
 	request_body {

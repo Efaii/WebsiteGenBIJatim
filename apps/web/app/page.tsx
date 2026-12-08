@@ -18,9 +18,29 @@ import { getFeaturedNews, getRecentNews } from "@/lib/services/news.service";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "GenBI Jatim | Energi Baru untuk Indonesia",
+  title: "GenBI Jawa Timur - Energi Untuk Negeri",
   description:
     "Komunitas penerima Beasiswa Bank Indonesia di Jawa Timur: profil organisasi, sembilan komisariat, program kerja, database awardee, dan berita terbaru.",
+  openGraph: {
+    title: "GenBI Jawa Timur - Energi Untuk Negeri",
+    description:
+      "Komunitas penerima Beasiswa Bank Indonesia di Jawa Timur: profil organisasi, sembilan komisariat, program kerja, database awardee, dan berita terbaru.",
+    images: [
+      {
+        url: "/assets/logos/genbi-jatim-square.jpg",
+        width: 1080,
+        height: 1080,
+        alt: "GenBI Jawa Timur - Energi Untuk Negeri",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "GenBI Jawa Timur - Energi Untuk Negeri",
+    description:
+      "Komunitas penerima Beasiswa Bank Indonesia di Jawa Timur: profil organisasi, sembilan komisariat, program kerja, database awardee, dan berita terbaru.",
+    images: ["/assets/logos/genbi-jatim-square.jpg"],
+  },
 };
 
 /**

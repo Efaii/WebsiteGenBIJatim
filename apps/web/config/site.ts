@@ -29,8 +29,8 @@ const navItems: NavItem[] = [
 ];
 
 export const siteConfig = {
-  name: "GenBI Jatim",
-  description: "Energi Baru untuk Indonesia",
+  name: "GenBI Jawa Timur",
+  description: "Energi Untuk Negeri",
   navItems,
   links: {
     // Akun resmi Korkom Jawa Timur. Akun `@genbijatim` (tanpa garis bawah)
